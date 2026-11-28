@@ -179,6 +179,11 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
         if (target is Locality && HallDrawings.ErrorKey(content) is string errorKey) return (0, errorKey, null);
         if (target is Module drawnModule && fileExtension == ModuleDrawings.FileExtension && ModuleDrawings.ErrorKey(content, drawnModule.Id) is string moduleErrorKey) return (0, moduleErrorKey, null);
         if (target is ModuleEndProfile drawnProfile && EndProfileDrawings.ErrorKey(content, drawnProfile.Id) is string profileErrorKey) return (0, profileErrorKey, null);
+        // A module takes what comes from its drawing: rail systems, measures and features (ModuleExtensionsForDrawings.TakeFromDrawing).
+        if (target is Module measuredModule && fileExtension == ModuleDrawings.FileExtension && ModuleDrawings.SharedData(content) is { } shared)
+        {
+            measuredModule.TakeFromDrawing(shared);
+        }
         // An end profile's width and height come from its drawing (2026-11-26); a measure the drawing doesn't have is kept.
         if (target is ModuleEndProfile measuredProfile && fileExtension == EndProfileDrawings.FileExtension)
         {

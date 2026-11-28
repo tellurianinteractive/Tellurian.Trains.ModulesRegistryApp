@@ -36,8 +36,6 @@ public static class ModuleFormExtensions
             IsSignalModule = entity.IsSignalModule,
             IsEndProfileSwitcher = entity.IsEndProfileSwitcher,
             IsEndOfLine = entity.IsEndOfLine,
-            HasNormalGauge = entity.HasNormalGauge,
-            HasNarrowGauge = entity.HasNarrowGauge,
             HasIntegratedLocoNet = entity.HasIntegratedLocoNet,
             Is2R = entity.Is2R,
             Is3R = entity.Is3R,
@@ -85,8 +83,6 @@ public static class ModuleFormExtensions
             entity.IsSignalModule = form.IsSignalModule;
             entity.IsEndProfileSwitcher = form.IsEndProfileSwitcher;
             entity.IsEndOfLine = form.IsEndOfLine;
-            entity.HasNormalGauge = form.HasNormalGauge;
-            entity.HasNarrowGauge = form.HasNarrowGauge;
             entity.HasIntegratedLocoNet = form.HasIntegratedLocoNet;
             entity.Is2R = form.Is2R;
             entity.Is3R = form.Is3R;

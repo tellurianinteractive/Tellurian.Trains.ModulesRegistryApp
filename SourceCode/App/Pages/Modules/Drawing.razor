@@ -2,7 +2,7 @@
 
 @attribute [Authorize(Policy = "User")]
 @* The module drawing from Module Draw, view only, for every signed-in user (ModuleService.FindDrawingAsync). Drawn with Module Draw's
-   ModuleView as SVG; the page is static, so the drawing is fitted to its frame without pan and zoom. The download is the module file
+   ModuleView as SVG, with its measures; the page is static, so the drawing is fitted to its frame without pan and zoom. The download is the module file
    with the Registry's id and the owners written into it. *@
 
 @using System.Globalization
@@ -25,7 +25,7 @@ else
     </p>
     @* Shaped as the drawing, so it fills the width; only a module taller than the window is limited by its height (site.css). *@
     <div class="@(AspectRatio is null ? "module-drawing" : "module-drawing-full")" style="@FrameStyle">
-        <ModuleView Json="@Json" Label="@Module.FullName" FitText="@Localizer["FitInView"]" Error="@Localizer["ModuleDrawingCannotBeShown"]" Width="ViewWidth" Height="ViewHeight" />
+        <ModuleView Json="@Json" Layers="ModuleLayers.All | ModuleLayers.Measures" Label="@Module.FullName" FitText="@Localizer["FitInView"]" Error="@Localizer["ModuleDrawingCannotBeShown"]" Width="ViewWidth" Height="ViewHeight" />
     </div>
 }
 

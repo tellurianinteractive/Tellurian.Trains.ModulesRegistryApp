@@ -32,8 +32,6 @@ public partial class Module
     public double Length { get; set; }
     public double? Width { get; set; }
     public short NumberOfThroughTracks { get; set; }
-    public bool HasNormalGauge { get; set; }
-    public bool HasNarrowGauge { get; set; }
     public bool Is2R { get; set; }
     public bool Is3R { get; set; }
     public bool IsTurntable { get; set; }
@@ -187,8 +185,6 @@ public static class ModuleExtensions
             FullName = me.CloneFullName(),
             FunctionalState = me.FunctionalState,
             HasIntegratedLocoNet = me.HasIntegratedLocoNet,
-            HasNarrowGauge = me.HasNarrowGauge,
-            HasNormalGauge = me.HasNormalGauge,
             Is2R = me.Is2R,
             Is3R = me.Is3R,
             IsDuckunder = me.IsDuckunder,
@@ -377,8 +373,9 @@ public static class ModuleMapping
             entity.HasMany(d => d.GroupLayoutModules)
                 .WithOne(d => d.Module)
                 .HasForeignKey(d => d.ModuleId);
-            entity.Property(e => e.HasNormalGauge).HasDatabaseDefault("1");
-            entity.Property(e => e.HasNarrowGauge).HasDatabaseDefault("0");
+            // The gauges are read from the module drawing (2026-11-28); the columns go in the next release.
+            entity.Property<bool>("HasNormalGauge").HasDatabaseDefault("1");
+            entity.Property<bool>("HasNarrowGauge").HasDatabaseDefault("0");
             entity.Property(e => e.Is2R).HasDatabaseDefault("1");
             entity.Property(e => e.Is3R).HasDatabaseDefault("0");
             entity.Property(e => e.IsTurntable).HasDatabaseDefault("0");

@@ -366,6 +366,9 @@
   <data name="Close" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="Gauges" xml:space="preserve">
+    <value>Gauges</value>
+  </data>
   <data name="Green" xml:space="preserve">
     <value>Green</value>
   </data>
@@ -908,12 +911,6 @@
   </data>
   <data name="HasIntegratedLocoNet" xml:space="preserve">
     <value>Has integrated LocoNet?</value>
-  </data>
-  <data name="HasNarrowGauge" xml:space="preserve">
-    <value>Has narrow gauge?</value>
-  </data>
-  <data name="HasNormalGauge" xml:space="preserve">
-    <value>Has normal gauge?</value>
   </data>
   <data name="HasRemoteCouplings" xml:space="preserve">
     <value>Has remote couplings?</value>

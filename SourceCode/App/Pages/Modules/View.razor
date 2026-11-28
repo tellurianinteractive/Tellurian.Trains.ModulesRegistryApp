@@ -51,6 +51,11 @@ else
                repeated below. *@
             <tr><th>@Localizer["Description"]</th><td>@Module.Description(compact: true)</td></tr>
             <tr><th>@Localizer["Scale"]</th><td>@Module.Scale?.Display()</td></tr>
+            @if (Gauges is { Length: > 0 } gauges)
+            {
+                @* Read from the drawing's end profiles; the Registry doesn't store them (2026-11-28). *@
+                <tr><th>@Localizer["Gauges"]</th><td>@gauges</td></tr>
+            }
             @if (Module.FremoName() is string fremoName)
             {
                 <tr><th>@Localizer["FremoNumber"]</th><td>@fremoName</td></tr>
@@ -118,7 +123,7 @@ else
         @* The module drawing from Module Draw, view only (as the drawing page, which shows it larger). *@
         <div class="col-xl-6">
             <div class="module-drawing">
-                <ModuleView Json="@DrawingJson" Label="@Module.FullName" FitText="@Localizer["FitInView"]" Error="@Localizer["ModuleDrawingCannotBeShown"]" />
+                <ModuleView Json="@DrawingJson" Layers="ModuleLayers.All | ModuleLayers.Measures" Label="@Module.FullName" FitText="@Localizer["FitInView"]" Error="@Localizer["ModuleDrawingCannotBeShown"]" />
             </div>
         </div>
     }
@@ -149,6 +154,7 @@ else
 
     Module? Module;
     string? DrawingJson;
+    string? Gauges;
     bool MayEdit;
 
     protected override async Task OnInitializedAsync()
@@ -159,18 +165,17 @@ else
         if (Module?.ModuleDrawingId is not null && await ModuleService.FindDrawingAsync(principal, Id) is var (_, content))
         {
             DrawingJson = ModuleDrawings.Text(content);
+            Gauges = ModuleDrawings.SharedData(content)?.Gauges is { Count: > 0 } gauges ? string.Join(", ", gauges.Select(g => $"{g:0.#} mm")) : null;
         }
     }
 
     // The checkboxes of the module form that are set, as the form labels them; not those the description tells (stand-alone,
-    // 2R/3R, duck-under, signal module, end profile switcher, end of line).
+    // 2R/3R, duck-under, signal module, end profile switcher, end of line). The gauges are read from the drawing.
     IEnumerable<string> Features => Module is null ? [] :
         new (bool IsSet, string Key)[]
         {
             (Module.IsUnavailable, "IsUnavailable"),
             (Module.IsTurntable, "IsTurntable"),
-            (Module.HasNormalGauge, "HasNormalGauge"),
-            (Module.HasNarrowGauge, "HasNarrowGauge"),
             (Module.HasIntegratedLocoNet, "HasIntegratedLocoNet"),
         }.Where(f => f.IsSet).Select(f => Text(f.Key));
 

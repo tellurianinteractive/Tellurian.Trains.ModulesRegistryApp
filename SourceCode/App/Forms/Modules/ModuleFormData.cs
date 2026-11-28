@@ -132,12 +132,6 @@ public class ModuleFormData : IValidatableObject
     [Display(Name = "IsEndOfLine")]
     public bool IsEndOfLine { get; set; }
 
-    [Display(Name = "HasNormalGauge")]
-    public bool HasNormalGauge { get; set; }
-
-    [Display(Name = "HasNarrowGauge")]
-    public bool HasNarrowGauge { get; set; }
-
     [Display(Name = "HasIntegratedLocoNet")]
     public bool HasIntegratedLocoNet { get; set; }
 

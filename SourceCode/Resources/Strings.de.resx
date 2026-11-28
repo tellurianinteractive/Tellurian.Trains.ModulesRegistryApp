@@ -366,6 +366,9 @@
   <data name="Close" xml:space="preserve">
     <value>Schließen</value>
   </data>
+  <data name="Gauges" xml:space="preserve">
+    <value>Spurweiten</value>
+  </data>
   <data name="Green" xml:space="preserve">
     <value>Grün</value>
   </data>
@@ -908,12 +911,6 @@
   </data>
   <data name="HasIntegratedLocoNet" xml:space="preserve">
     <value>Hat LocoNet integriert?</value>
-  </data>
-  <data name="HasNarrowGauge" xml:space="preserve">
-    <value>Hat Schmalspur?</value>
-  </data>
-  <data name="HasNormalGauge" xml:space="preserve">
-    <value>Hat Normalspur?</value>
   </data>
   <data name="HasRemoteCouplings" xml:space="preserve">
     <value>Fernkupplungen?</value>

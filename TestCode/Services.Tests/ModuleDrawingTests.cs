@@ -2,23 +2,28 @@ using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.Logging.Testing;
 using ModulesRegistry.Data;
 using ModulesRegistry.Data.Extensions;
+using ModulesRegistry.Services.Extensions;
 using ModulesRegistry.Services.Implementations;
 using System.Security.Claims;
 using System.Text;
 using Tellurian.Trains.Schedules.Exporters.Drawing;
 using Tellurian.Trains.Schedules.Exporters.Interfaces;
 using Tellurian.Trains.Schedules.Importers.Drawing;
-using Tellurian.Trains.Schedules.Model.Files;
 using Tellurian.Trains.Schedules.Model.Drawings.Files;
-using ExternalReferences = Tellurian.Trains.Schedules.Model.Layouts.ExternalReferences;
+using Tellurian.Trains.Schedules.Model.Files;
 using DrawnModule = Tellurian.Trains.Schedules.Model.Drawings.Module;
+using ExternalReferences = Tellurian.Trains.Schedules.Model.Layouts.ExternalReferences;
 using Module = ModulesRegistry.Data.Module;
+using ModuleMeasures = Tellurian.Trains.Schedules.Model.Drawings.Measures.ModuleMeasures;
+using ModuleRegistryData = Tellurian.Trains.Schedules.Model.Drawings.ModuleRegistryData;
+using RailSystem = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.RailSystem;
 
 namespace ModulesRegistry.Services.Tests;
 
 /// <summary>
 /// The drawing of a module: only a module file from Module Draw is accepted, not one that belongs to another module, and only from
-/// those who may edit the module. Every signed-in user gets it, with the Registry's id and the owners written into it.
+/// those who may edit the module, which then takes what comes from the drawing. Every signed-in user gets it, with what the
+/// Registry owns or shares written into it.
 /// </summary>
 [TestClass]
 public sealed class ModuleDrawingTests
@@ -39,9 +44,10 @@ public sealed class ModuleDrawingTests
     private static ClaimsPrincipal Owner => Principal(OwnerId);
     private static ClaimsPrincipal Other => Principal(OtherId);
 
-    private static byte[] ModuleFile(int? registryModuleId = null)
+    private static byte[] ModuleFile(int? registryModuleId = null, Action<DrawnModule>? edit = null)
     {
         var module = new DrawnModule { Id = Guid.NewGuid(), Name = "Drawn name" };
+        edit?.Invoke(module);
         if (registryModuleId is int id) module.ExternalReferences = ExternalReferences.WithModuleRegistryId(null, ExternalReferences.ModuleId, id);
         return Encoding.UTF8.GetBytes(new ModuleExporter().Write(new ModuleFileContent { Module = module }, ExportOptions.Default));
     }
@@ -91,21 +97,76 @@ public sealed class ModuleDrawingTests
         Assert.AreEqual("ModuleDrawingOfAnotherModule", ModuleDrawings.ErrorKey(ModuleFile(OtherModuleId), ModuleId));
     }
 
+    private static Module Registered => new() { Id = ModuleId, FullName = "Tellby", SpeedLimit = 60, IsStandAlone = false, FunctionalState = 2 };
+
     [TestMethod]
     public void TheRegistrysDataIsWrittenIntoTheFile()
     {
-        var module = Read(ModuleDrawings.WithRegistryData(ModuleFile(), ModuleId, "Anna Ägare"));
+        var module = Read(ModuleDrawings.WithRegistryData(ModuleFile(), Registered, "Anna Ägare"));
 
         Assert.AreEqual(ModuleId, ExternalReferences.ModuleRegistryId(module.ExternalReferences, ExternalReferences.ModuleId));
         Assert.AreEqual("Anna Ägare", module.ModuleOwners);
-        Assert.AreEqual("Drawn name", module.Name);
+        Assert.AreEqual("Tellby", module.Name);
+        Assert.AreEqual(60, module.SpeedLimit);
+        Assert.IsFalse(module.IsStandAlone);
+        Assert.AreEqual(2, module.FunctionalState);
+    }
+
+    [TestMethod]
+    public void ASharedValueTheRegistryLacksKeepsTheDrawings()
+    {
+        var module = Read(ModuleDrawings.WithRegistryData(ModuleFile(edit: m => { m.PackageLabel = "Tellby package"; m.ModuleOwners = "Drawn owner"; }), Registered, null));
+
+        Assert.AreEqual("Tellby package", module.PackageLabel);
+        Assert.AreEqual("Drawn owner", module.ModuleOwners);
     }
 
     [TestMethod]
     public void AFileThatCantBeReadIsGivenAsStored()
     {
         byte[] content = [1, 2, 3];
-        CollectionAssert.AreEqual(content, ModuleDrawings.WithRegistryData(content, ModuleId, "Anna Ägare"));
+        Assert.AreSequenceEqual(content, ModuleDrawings.WithRegistryData(content, Registered, "Anna Ägare"));
+    }
+
+    [TestMethod]
+    public void TheModuleTakesWhatComesFromTheDrawing()
+    {
+        var module = new Module { Is2R = true, IsDuckunder = false, Length = 1, PackageLabel = "Registry package" };
+        var shared = new ModuleRegistryData
+        {
+            Name = "Drawn name",
+            PackageLabel = "Drawn package",
+            SpeedLimit = 80,
+            RailSystems = [RailSystem.ThreeRail],
+            IsDuckunder = true,
+            NumberOfThroughTracks = 2,
+            Measures = new ModuleMeasures { Radius = 2000, Angle = 15, Length = 523.6, Width = 500, NumberOfSections = 2 },
+        };
+
+        module.TakeFromDrawing(shared);
+
+        Assert.IsFalse(module.Is2R);
+        Assert.IsTrue(module.Is3R);
+        Assert.IsTrue(module.IsDuckunder);
+        Assert.AreEqual(2, module.NumberOfThroughTracks);
+        Assert.AreEqual(2000, module.Radius);
+        Assert.AreEqual(15, module.Angle);
+        Assert.AreEqual(523.6, module.Length);
+        Assert.AreEqual(500, module.Width);
+        Assert.AreEqual((short)2, module.NumberOfSections);
+        Assert.AreEqual("Registry package", module.PackageLabel, "What goes both ways is only taken where the Registry has none.");
+        Assert.AreEqual((short)80, module.SpeedLimit);
+    }
+
+    [TestMethod]
+    public void ADrawingWithoutEndProfilesLeavesTheRailSystems()
+    {
+        var module = new Module { Is2R = true, Is3R = true };
+
+        module.TakeFromDrawing(new ModuleRegistryData { Name = "Drawn name" });
+
+        Assert.IsTrue(module.Is2R);
+        Assert.IsTrue(module.Is3R);
     }
 
     [TestMethod]
@@ -123,6 +184,17 @@ public sealed class ModuleDrawingTests
         Assert.AreEqual(1, Math.Sign(count));
         Assert.AreEqual(ModuleDrawings.ContentType, document!.ContentType);
         Assert.AreEqual(document.Id, (await _factory.FindAsync<Module>(ModuleId))!.ModuleDrawingId);
+    }
+
+    [TestMethod]
+    public async Task AnUploadedDrawingSetsWhatComesFromIt()
+    {
+        await Documents.SaveAsync(Owner, new FakeFile(ModuleFile(edit: m => { m.NumberOfThroughTracks = 2; m.PackageLabel = "Tellby package"; })), new Module { Id = ModuleId }, ModuleDrawings.FileExtension, 100_000);
+
+        var module = (await _factory.FindAsync<Module>(ModuleId))!;
+        Assert.AreEqual(2, module.NumberOfThroughTracks);
+        Assert.AreEqual("Tellby package", module.PackageLabel);
+        Assert.AreEqual("Tellby", module.FullName, "The Registry's name stays.");
     }
 
     [TestMethod]

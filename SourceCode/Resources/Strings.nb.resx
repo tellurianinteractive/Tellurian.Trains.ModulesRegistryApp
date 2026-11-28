@@ -366,6 +366,9 @@
   <data name="Close" xml:space="preserve">
     <value>Lukk</value>
   </data>
+  <data name="Gauges" xml:space="preserve">
+    <value>Sporvidder</value>
+  </data>
   <data name="Green" xml:space="preserve">
     <value>Grønn</value>
   </data>
@@ -908,12 +911,6 @@
   </data>
   <data name="HasIntegratedLocoNet" xml:space="preserve">
     <value>Har integrert LocoNet?</value>
-  </data>
-  <data name="HasNarrowGauge" xml:space="preserve">
-    <value>Har smalspor?</value>
-  </data>
-  <data name="HasNormalGauge" xml:space="preserve">
-    <value>Har normalspor?</value>
   </data>
   <data name="HasRemoteCouplings" xml:space="preserve">
     <value>Har fjernkoblinger?</value>

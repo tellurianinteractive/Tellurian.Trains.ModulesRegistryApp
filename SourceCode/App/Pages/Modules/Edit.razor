@@ -73,8 +73,6 @@
             <AppInputCheck Label="IsSignalModule" @bind-Value="Form!.IsSignalModule" />
             <AppInputCheck Label="IsEndProfileSwitcher" @bind-Value="Form!.IsEndProfileSwitcher" />
             <AppInputCheck Label="IsEndOfLine" @bind-Value="Form!.IsEndOfLine" />
-            <AppInputCheck Label="HasNormalGauge" @bind-Value="Form!.HasNormalGauge" />
-            <AppInputCheck Label="HasNarrowGauge" @bind-Value="Form!.HasNarrowGauge" />
             <AppInputCheck Label="HasIntegratedLocoNet" @bind-Value="Form!.HasIntegratedLocoNet" />
             @* Always shown: a hidden checkbox isn't posted, and would be saved as unchecked. *@
             <AppInputCheck Label="Is2R" @bind-Value="Form!.Is2R" />
@@ -197,7 +195,7 @@
             return;
         }
         // On a POST, Form holds the posted values, also when they are invalid and the form is shown again.
-        Form ??= (Existing ?? new Module { Is2R = true, HasNormalGauge = true, NumberOfThroughTracks = 1, ObjectVisibilityId = (int)ObjectVisibility.GroupMembers, PrimaryThemeId = 0 }).AsFormData();
+        Form ??= (Existing ?? new Module { Is2R = true, NumberOfThroughTracks = 1, ObjectVisibilityId = (int)ObjectVisibility.GroupMembers, PrimaryThemeId = 0 }).AsFormData();
         ModuleStandardItems = await ModuleStandardService.ModuleListboxItemsAsync(Principal, Id, OwnershipRef); // National standards only of the owners' countries.
         StorageItems = await LocalityService.StorageListboxItemsAsync(Principal, Id, OwnershipRef);
         if (IsStorageHidden)

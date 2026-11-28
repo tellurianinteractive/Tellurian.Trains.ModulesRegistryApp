@@ -329,7 +329,7 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
     }
 
     /// <summary>
-    /// The drawing of a module (<see cref="ModuleDrawings"/>), for every signed-in user, with the Registry's id and the owners written
+    /// The drawing of a module (<see cref="ModuleDrawings"/>), for every signed-in user, with what the Registry owns or shares written
     /// into it (<see cref="ModuleDrawings.WithRegistryData"/>); null when the module has none.
     /// </summary>
     public async Task<(Module Module, byte[] Content)?> FindDrawingAsync(ClaimsPrincipal? principal, int moduleId)
@@ -344,7 +344,7 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
         var content = await dbContext.Documents.Where(d => d.Id == documentId).Select(d => d.Content).SingleOrDefaultAsync();
         if (content is null) return null;
         var ownerNames = module.ModuleOwnerships.Any(mo => mo.OwnedShare > 0) ? module.ModuleOwnerships.OwnerNames() : null;
-        return (module, ModuleDrawings.WithRegistryData(content, module.Id, ownerNames));
+        return (module, ModuleDrawings.WithRegistryData(content, module, ownerNames));
     }
 
     /// <summary>

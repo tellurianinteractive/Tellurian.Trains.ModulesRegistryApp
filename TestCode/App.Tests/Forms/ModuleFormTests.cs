@@ -1,6 +1,6 @@
-using System.ComponentModel.DataAnnotations;
 using ModulesRegistry.Data;
 using ModulesRegistry.Forms.Modules;
+using System.ComponentModel.DataAnnotations;
 
 namespace ModulesRegistry.AppTests.Forms;
 
@@ -14,7 +14,7 @@ public sealed class ModuleFormTests
     private static Module ExistingModule() => new()
     {
         Id = 3, FullName = "Nedre Ullerud", ScaleId = 3, StandardId = 2, Theme = "Sweden 1970s", RepresentsFromYear = 1965, RepresentsUptoYear = 1980,
-        Radius = 2000, Angle = 15, Straight = 200, Length = 724, Width = 500, NumberOfThroughTracks = 1, HasNormalGauge = true, HasNarrowGauge = false,
+        Radius = 2000, Angle = 15, Straight = 200, Length = 724, Width = 500, NumberOfThroughTracks = 1,
         Is2R = true, Is3R = false, IsTurntable = false, IsDuckunder = true, IsStandAlone = false, IsEndOfLine = false, IsEndProfileSwitcher = true,
         IsSignalModule = false, IsUnavailable = false, HasIntegratedLocoNet = true, ObjectVisibilityId = (int)ObjectVisibility.Users,
         FunctionalState = 2, LandscapeState = 3, DwgDrawingId = 7, SkpDrawingId = 8, PdfDocumentationId = 9, Note = "A note", StationId = 4,
