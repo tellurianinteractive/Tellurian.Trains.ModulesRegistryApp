@@ -56,7 +56,7 @@ else
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
     ModuleEndProfile? EndProfile;
-    (Tellurian.Trains.Schedules.Model.Layouts.EndProfiles.EndProfile Profile, Tellurian.Trains.Drawing.Editing.EndProfiles.SheetLayout Sheet)? Drawing;
+    (Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.EndProfile Profile, Tellurian.Trains.Drawing.Editing.EndProfiles.SheetLayout Sheet)? Drawing;
 
     protected override async Task OnInitializedAsync()
     {

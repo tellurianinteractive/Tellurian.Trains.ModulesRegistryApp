@@ -58,7 +58,7 @@ public static class EndProfileDrawings
     {
         var result = new EndProfileImporter().Import(Text(content));
         if (result.IsFailure) return (null, null);
-        var properties = Tellurian.Trains.Schedules.Model.Layouts.EndProfiles.EndProfileAnalysis.Analyze(result.Item);
+        var properties = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.EndProfileAnalysis.Analyze(result.Item);
         return (Millimetres(properties.PlateWidth), Millimetres(properties.PlateHeight));
 
         static int? Millimetres(double value) => value >= 1 ? (int)Math.Round(value) : null;

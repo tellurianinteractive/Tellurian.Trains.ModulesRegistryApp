@@ -9,9 +9,9 @@ using System.Text;
 using Tellurian.Trains.Schedules.Exporters.Drawing;
 using Tellurian.Trains.Schedules.Exporters.Interfaces;
 using Tellurian.Trains.Schedules.Importers.Drawing;
-using DrawnEndProfile = Tellurian.Trains.Schedules.Model.Layouts.EndProfiles.EndProfile;
+using DrawnEndProfile = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.EndProfile;
 using GeometryPoint = Tellurian.Trains.Schedules.Model.Geometry.Point;
-using PlateShape = Tellurian.Trains.Schedules.Model.Layouts.EndProfiles.PlateShape;
+using PlateShape = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.PlateShape;
 using ExternalReferences = Tellurian.Trains.Schedules.Model.Layouts.ExternalReferences;
 
 namespace ModulesRegistry.Services.Tests;

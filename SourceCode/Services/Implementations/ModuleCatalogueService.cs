@@ -3,11 +3,11 @@ using System.Text;
 using Tellurian.Trains.Schedules.Exporters.Drawing;
 using Tellurian.Trains.Schedules.Exporters.Interfaces;
 using Tellurian.Trains.Schedules.Importers.Drawing;
-using Tellurian.Trains.Schedules.Model.Layouts.Catalogues;
-using Tellurian.Trains.Schedules.Model.Layouts.Drawings;
+using Tellurian.Trains.Schedules.Model.Drawings.Catalogues;
+using DocumentReference = Tellurian.Trains.Schedules.Model.Drawings.DocumentReference;
 using CatalogueScale = Tellurian.Trains.Schedules.Model.Layouts.Scale;
-using CatalogueStandard = Tellurian.Trains.Schedules.Model.Layouts.ModuleStandard;
-using DrawnEndProfile = Tellurian.Trains.Schedules.Model.Layouts.EndProfiles.EndProfile;
+using CatalogueStandard = Tellurian.Trains.Schedules.Model.Drawings.ModuleStandard;
+using DrawnEndProfile = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.EndProfile;
 using ExternalReferences = Tellurian.Trains.Schedules.Model.Layouts.ExternalReferences;
 
 namespace ModulesRegistry.Services.Implementations;

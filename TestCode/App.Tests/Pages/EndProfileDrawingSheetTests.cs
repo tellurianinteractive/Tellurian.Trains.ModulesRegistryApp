@@ -2,8 +2,8 @@ using ModulesRegistry.Extensions;
 using Tellurian.Trains.Schedules.Exporters.Drawing;
 using Tellurian.Trains.Schedules.Exporters.Interfaces;
 using Tellurian.Trains.Schedules.Model.Geometry;
-using Circle = Tellurian.Trains.Schedules.Model.Layouts.Drawings.Circle;
-using DrawnEndProfile = Tellurian.Trains.Schedules.Model.Layouts.EndProfiles.EndProfile;
+using Circle = Tellurian.Trains.Schedules.Model.Drawings.Circle;
+using DrawnEndProfile = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.EndProfile;
 
 namespace ModulesRegistry.AppTests.Pages;
 

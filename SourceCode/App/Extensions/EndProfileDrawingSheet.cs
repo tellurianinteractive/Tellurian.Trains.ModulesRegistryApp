@@ -1,5 +1,5 @@
 using Tellurian.Trains.Drawing.Editing.EndProfiles;
-using Tellurian.Trains.Schedules.Model.Layouts.EndProfiles;
+using Tellurian.Trains.Schedules.Model.Drawings.EndProfiles;
 using Tellurian.Trains.Drawing.Model.Files;
 
 namespace ModulesRegistry.Extensions;

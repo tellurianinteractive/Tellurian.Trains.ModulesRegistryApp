@@ -4,11 +4,11 @@ using ModulesRegistry.Services.Implementations;
 using Tellurian.Trains.Schedules.Exporters.Drawing;
 using Tellurian.Trains.Schedules.Exporters.Interfaces;
 using Tellurian.Trains.Schedules.Importers.Drawing;
-using Tellurian.Trains.Schedules.Model.Layouts.Catalogues;
-using DrawnEndProfile = Tellurian.Trains.Schedules.Model.Layouts.EndProfiles.EndProfile;
+using Tellurian.Trains.Schedules.Model.Drawings.Catalogues;
+using DrawnEndProfile = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.EndProfile;
 using ExternalReferences = Tellurian.Trains.Schedules.Model.Layouts.ExternalReferences;
 using GeometryPoint = Tellurian.Trains.Schedules.Model.Geometry.Point;
-using PlateShape = Tellurian.Trains.Schedules.Model.Layouts.EndProfiles.PlateShape;
+using PlateShape = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.PlateShape;
 
 namespace ModulesRegistry.Services.Tests;
 

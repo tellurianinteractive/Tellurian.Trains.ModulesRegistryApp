@@ -9,8 +9,9 @@ using Tellurian.Trains.Schedules.Exporters.Drawing;
 using Tellurian.Trains.Schedules.Exporters.Interfaces;
 using Tellurian.Trains.Schedules.Importers.Drawing;
 using Tellurian.Trains.Schedules.Model.Files;
+using Tellurian.Trains.Schedules.Model.Drawings.Files;
 using ExternalReferences = Tellurian.Trains.Schedules.Model.Layouts.ExternalReferences;
-using DrawnModule = Tellurian.Trains.Schedules.Model.Layouts.Module;
+using DrawnModule = Tellurian.Trains.Schedules.Model.Drawings.Module;
 using Module = ModulesRegistry.Data.Module;
 
 namespace ModulesRegistry.Services.Tests;

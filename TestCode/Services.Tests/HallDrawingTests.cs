@@ -9,7 +9,7 @@ using System.Text.Json;
 using Tellurian.Trains.Schedules.Exporters.Drawing;
 using Tellurian.Trains.Schedules.Exporters.Interfaces;
 using Tellurian.Trains.Schedules.Importers.Drawing;
-using Tellurian.Trains.Schedules.Model.Layouts.Halls;
+using Tellurian.Trains.Schedules.Model.Drawings.Halls;
 
 namespace ModulesRegistry.Services.Tests;
 
