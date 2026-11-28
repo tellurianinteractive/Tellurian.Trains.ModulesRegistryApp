@@ -119,3 +119,7 @@ Starting the app requires the SQL Server database (local copy or dev access to p
 This repo consumes `Tellurian.Localization` and `Tellurian.Utilities`, which may come from the local feed `C:\NuGets` during development. When iterating on those libraries locally (repos `Tellurian/Tellurian.Localization` and `Tellurian/Tellurian.Utilities`), bump this repo's `<PackageReference Version="..." />` (Localization: `Resources.csproj` and `Services.csproj`; Utilities: `Data.csproj`) to the library's local patch version. CI will reject any local-only version with NU1101: the library must be published to nuget.org before the app can ship with its changes.
 
 Full workflow: user-level `local-nuget-development` skill.
+
+## Code Review
+
+Reviews and the definition of done follow the user-level `tellurian-review` skill, the strict baseline common to all Tellurian.Trains repos. Rules in this file add to it; where they contradict it, raise the conflict.
