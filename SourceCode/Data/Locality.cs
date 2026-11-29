@@ -21,12 +21,12 @@ public class Locality
     public decimal? Longitude { get; set; }
     public string? Description { get; set; }
     public int? UsedByGroupId { get; set; }
-    /// <summary>The hall drawing of a venue, a hall file from Module Draw.</summary>
-    public int? HallDrawingId { get; set; }
+    /// <summary>The locality drawing of a meeting venue, a locality drawing file from Module Draw.</summary>
+    public int? DrawingId { get; set; }
 
     public Country Country { get; set; } = null!;
     public Group? UsedByGroup { get; set; }
-    public Document? HallDrawing { get; set; }
+    public Document? Drawing { get; set; }
 }
 
 public static class LocalityExtensions
@@ -69,10 +69,10 @@ public static class LocalityExtensions
                     .HasConstraintName("FK_Locality_UsedByGroup")
                     .OnDelete(DeleteBehavior.NoAction);
 
-                entity.HasOne(l => l.HallDrawing)
+                entity.HasOne(l => l.Drawing)
                     .WithMany()
-                    .HasForeignKey(l => l.HallDrawingId)
-                    .HasConstraintName("FK_Locality_HallDrawing")
+                    .HasForeignKey(l => l.DrawingId)
+                    .HasConstraintName("FK_Locality_Drawing")
                     .OnDelete(DeleteBehavior.NoAction);
             });
     }

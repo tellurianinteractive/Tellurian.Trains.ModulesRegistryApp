@@ -1,16 +1,17 @@
+@page "/Localities/{id:int}/Drawing"
 @page "/Localities/{id:int}/Hall"
 
 @attribute [Authorize(Policy = "User")]
-@* The hall drawing of a venue, view only, for everyone who sees the locality (LocalityService.FindHallDrawingAsync). Drawn with
-   Module Draw's HallView as SVG; the page is static, so the drawing is fitted to its frame without pan and zoom. The download
-   is the hall file with the Registry's name, address and reference written into it. *@
+@* The drawing of a locality (a meeting venue), view only, for everyone who sees the locality (LocalityService.FindLocalityDrawingAsync). Drawn with
+   LocalityDrawingView as SVG; the page is static, so the drawing is fitted to its frame without pan and zoom. The download
+   is the locality drawing file with the Registry's name, address and reference written into it. The former address ending in /Hall is kept for bookmarks. *@
 
 @using Tellurian.Trains.Models.Drawings.Components
 
 @inject IStringLocalizer<Strings> Localizer
 @inject LocalityService LocalityService
 
-<PageHeading Label="HallDrawing" IconClass="@FontAwesome.MeetingVenue" BackHref="@BackHref" />
+<PageHeading Label="LocalityDrawing" IconClass="@FontAwesome.MeetingVenue" BackHref="@BackHref" />
 
 @if (Locality is null || Json is null)
 {
@@ -25,10 +26,10 @@ else
         {
             <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" />
         }
-        <DocumentLink DocumentId="Locality.HallDrawingId" FileExtension="@HallDrawings.FileExtension" />
+        <DocumentLink DocumentId="Locality.DrawingId" FileExtension="@LocalityDrawings.FileExtension" />
     </p>
-    <div class="hall-drawing">
-        <LocalityDrawingView Json="@Json" Label="@Locality.Name" FitText="@Localizer["FitInView"]" Error="@Localizer["HallDrawingCannotBeShown"]" />
+    <div class="locality-drawing">
+        <LocalityDrawingView Json="@Json" Label="@Locality.Name" FitText="@Localizer["FitInView"]" Error="@Localizer["LocalityDrawingCannotBeShown"]" />
     </div>
 }
 
@@ -42,10 +43,10 @@ else
     protected override async Task OnInitializedAsync()
     {
         var principal = await AuthenticationStateTask.GetClaimsPrincipalAsync();
-        if (await LocalityService.FindHallDrawingAsync(principal, Id) is var (locality, content))
+        if (await LocalityService.FindLocalityDrawingAsync(principal, Id) is var (locality, content))
         {
             Locality = locality;
-            Json = HallDrawings.Text(content);
+            Json = LocalityDrawings.Text(content);
         }
     }
 

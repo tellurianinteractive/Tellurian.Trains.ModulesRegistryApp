@@ -192,13 +192,13 @@ public sealed class LocalityServiceTests
     }
 
     [TestMethod]
-    public async Task DeletingAVenueDeletesItsHallDrawing()
+    public async Task DeletingAMeetingVenueDeletesItsDrawing()
     {
         await _factory.SeedAsync(new Document { Id = 1, FileExtension = "json", ContentType = "application/json", Content = [1] });
         await using (var dbContext = _factory.CreateDbContext())
         {
             var venue = await dbContext.Localities.FindAsync(ClubVenueId);
-            venue!.HallDrawingId = 1;
+            venue!.DrawingId = 1;
             await dbContext.SaveChangesAsync();
         }
 

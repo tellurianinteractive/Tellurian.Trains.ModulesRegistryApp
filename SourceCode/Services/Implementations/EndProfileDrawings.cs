@@ -13,8 +13,8 @@ namespace ModulesRegistry.Services.Implementations;
 /// </summary>
 public static class EndProfileDrawings
 {
-    public const string FileExtension = HallDrawings.FileExtension;
-    public const string ContentType = HallDrawings.ContentType;
+    public const string FileExtension = LocalityDrawings.FileExtension;
+    public const string ContentType = LocalityDrawings.ContentType;
 
     /// <summary>
     /// The resource key of why <paramref name="content"/> isn't a drawing of the end profile <paramref name="endProfileId"/>, or null
@@ -70,7 +70,7 @@ public static class EndProfileDrawings
     }
 
     /// <summary>The text of an end profile file, without a byte order mark.</summary>
-    public static string Text(byte[] content) => HallDrawings.Text(content);
+    public static string Text(byte[] content) => LocalityDrawings.Text(content);
 }
 
 /// <summary>How an end profile drawing sent through the public API went (<see cref="DocumentService.SaveEndProfileDrawingAsync"/>).</summary>

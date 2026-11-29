@@ -64,9 +64,9 @@
             {
                 <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" />
             }
-            @if (item.Locality.HallDrawingId.HasValue)
+            @if (item.Locality.DrawingId.HasValue)
             {
-                <AppButton Label="HallDrawing" Href="@($"Localities/{item.Locality.Id}/Hall")" IconName="@FontAwesome.MeetingVenue" />
+                <AppButton Label="LocalityDrawing" Href="@($"Localities/{item.Locality.Id}/Drawing")" IconName="@FontAwesome.MeetingVenue" />
             }
             @if (item.MayEdit)
             {

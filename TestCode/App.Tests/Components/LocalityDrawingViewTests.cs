@@ -11,13 +11,13 @@ using Tellurian.Trains.Models.Drawings;
 namespace ModulesRegistry.AppTests.Components;
 
 /// <summary>
-/// Module Draw's <see cref="LocalityDrawingView"/>, as the hall drawing page uses it: rendered statically (no circuit), it draws the hall as SVG.
+/// Module Draw's <see cref="LocalityDrawingView"/>, as the locality drawing page uses it: rendered statically (no circuit), it draws the locality as SVG.
 /// </summary>
 [TestClass]
-public sealed class HallViewTests
+public sealed class LocalityDrawingViewTests
 {
     [TestMethod]
-    public async Task AHallFileIsDrawnAsSvgWithoutInteractivity()
+    public async Task ALocalityDrawingFileIsDrawnAsSvgWithoutInteractivity()
     {
         var json = new LocalityDrawingExporter().Write(LocalityDrawing.Rectangle("Sporthallen", 30000, 20000), ExportOptions.Default);
 

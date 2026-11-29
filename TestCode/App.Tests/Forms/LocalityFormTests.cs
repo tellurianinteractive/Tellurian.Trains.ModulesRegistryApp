@@ -12,7 +12,7 @@ public sealed class LocalityFormTests
     {
         Id = 5, CountryId = 1, Name = "Sporthallen", IsModuleStorage = false, IsMeetingVenue = true, StreetAddress = "Storgatan 1",
         PostalCode = "331 30", CityName = "Värnamo", Latitude = 57.1829m, Longitude = 14.0474m, Description = "Lastkaj på baksidan",
-        UsedByGroupId = 3, HallDrawingId = 9,
+        UsedByGroupId = 3, DrawingId = 9,
     };
 
     [TestMethod]
@@ -45,9 +45,9 @@ public sealed class LocalityFormTests
     }
 
     [TestMethod]
-    public void TheHallDrawingStays()
+    public void TheLocalityDrawingStays()
     {
-        Assert.AreEqual(9, Existing().AsFormData().AsEntity(Existing()).HallDrawingId);
+        Assert.AreEqual(9, Existing().AsFormData().AsEntity(Existing()).DrawingId);
     }
 
     [TestMethod]

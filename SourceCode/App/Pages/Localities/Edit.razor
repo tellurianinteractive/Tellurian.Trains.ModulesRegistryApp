@@ -47,15 +47,15 @@
 
 @if (Existing is { IsMeetingVenue: true })
 {
-    @* The hall drawing: a hall file from Module Draw, checked when uploaded (DocumentService, HallDrawings). *@
+    @* The locality drawing: a locality drawing file from Module Draw, checked when uploaded (DocumentService, LocalityDrawings). *@
     <DocumentsUpload DocumentedObject="Existing">
         <Uploads>
-            <DocumentUploadForm FileExtension="@HallDrawings.FileExtension" DocumentedObject="Existing" Label="HallDrawing" MaxFileSizeKb="1024" ReturnHref="@SelfHref" />
+            <DocumentUploadForm FileExtension="@LocalityDrawings.FileExtension" DocumentedObject="Existing" Label="LocalityDrawing" MaxFileSizeKb="1024" ReturnHref="@SelfHref" />
         </Uploads>
     </DocumentsUpload>
-    @if (Existing.HallDrawingId.HasValue)
+    @if (Existing.DrawingId.HasValue)
     {
-        <AppButton Label="HallDrawing" Href="@($"Localities/{Existing.Id}/Hall")" IconName="@FontAwesome.MeetingVenue" AlwaysShowLabel="true" />
+        <AppButton Label="LocalityDrawing" Href="@($"Localities/{Existing.Id}/Drawing")" IconName="@FontAwesome.MeetingVenue" AlwaysShowLabel="true" />
     }
 }
 

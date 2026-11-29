@@ -11,11 +11,11 @@
     [Longitude]         DECIMAL (9, 6)  NULL,
     [Description]       NVARCHAR (MAX)  NULL,
     [UsedByGroupId]     INT             NULL,
-    [HallDrawingId]     INT             NULL,
+    [DrawingId]         INT             NULL,
     CONSTRAINT [PK_Locality] PRIMARY KEY CLUSTERED ([Id] ASC),
     CONSTRAINT [FK_Locality_Country] FOREIGN KEY ([CountryId]) REFERENCES [dbo].[Country] ([Id]),
     CONSTRAINT [FK_Locality_UsedByGroup] FOREIGN KEY ([UsedByGroupId]) REFERENCES [dbo].[Group] ([Id]),
-    CONSTRAINT [FK_Locality_HallDrawing] FOREIGN KEY ([HallDrawingId]) REFERENCES [dbo].[Document] ([Id])
+    CONSTRAINT [FK_Locality_Drawing] FOREIGN KEY ([DrawingId]) REFERENCES [dbo].[Document] ([Id])
 );
 
 GO

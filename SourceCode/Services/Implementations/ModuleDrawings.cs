@@ -15,8 +15,8 @@ namespace ModulesRegistry.Services.Implementations;
 /// </summary>
 public static class ModuleDrawings
 {
-    public const string FileExtension = HallDrawings.FileExtension;
-    public const string ContentType = HallDrawings.ContentType;
+    public const string FileExtension = LocalityDrawings.FileExtension;
+    public const string ContentType = LocalityDrawings.ContentType;
 
     /// <summary>
     /// The resource key of why <paramref name="content"/> isn't a drawing of the module <paramref name="moduleId"/>, or null when it is:
@@ -102,5 +102,5 @@ public static class ModuleDrawings
     }
 
     /// <summary>The text of a module file, without a byte order mark.</summary>
-    public static string Text(byte[] content) => HallDrawings.Text(content);
+    public static string Text(byte[] content) => LocalityDrawings.Text(content);
 }

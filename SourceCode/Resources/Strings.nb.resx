@@ -2910,19 +2910,19 @@
   <data name="VenueLocality" xml:space="preserve">
     <value>Registrert treffsted</value>
   </data>
-  <data name="HallDrawing" xml:space="preserve">
+  <data name="LocalityDrawing" xml:space="preserve">
     <value>Lokaletegning</value>
   </data>
   <data name="FitInView" xml:space="preserve">
     <value>Tilpass til visningen</value>
   </data>
-  <data name="HallDrawingCannotBeShown" xml:space="preserve">
+  <data name="LocalityDrawingCannotBeShown" xml:space="preserve">
     <value>Lokaletegningen kan ikke vises.</value>
   </data>
-  <data name="NotAHallDrawing" xml:space="preserve">
+  <data name="NotALocalityDrawing" xml:space="preserve">
     <value>Filen er ikke en lokaletegning fra Module Draw.</value>
   </data>
-  <data name="HallDrawingNewerVersion" xml:space="preserve">
+  <data name="LocalityDrawingNewerVersion" xml:space="preserve">
     <value>Lokaletegningen er fra en nyere versjon av Module Draw enn modulregisteret kan lese.</value>
   </data>
   <data name="ModuleDrawing" xml:space="preserve">

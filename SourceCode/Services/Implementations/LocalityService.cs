@@ -82,7 +82,7 @@ public sealed class LocalityService(IDbContextFactory<ModulesDbContext> factory)
                 entity.CountryId = await dbContext.Groups.Where(g => g.Id == groupId).Select(g => g.CountryId).SingleAsync();
             }
             if (!await IsGroupInCountryAsync(dbContext, entity.UsedByGroupId, entity.CountryId)) return Strings.SaveFailed.SaveResult(entity);
-            entity.HallDrawingId = null; // Set only by uploading the drawing.
+            entity.DrawingId = null; // Set only by uploading the drawing.
             dbContext.Localities.Add(entity);
             return (await dbContext.SaveChangesAsync()).SaveResult(entity);
         }
@@ -97,7 +97,7 @@ public sealed class LocalityService(IDbContextFactory<ModulesDbContext> factory)
         }
         else if (!principal.IsCountryAdministratorInCountry(entity.CountryId)) return principal.SaveNotAuthorised<Locality>();
         if (!await IsGroupInCountryAsync(dbContext, entity.UsedByGroupId, entity.CountryId)) return Strings.SaveFailed.SaveResult(entity);
-        entity.HallDrawingId = existing.HallDrawingId; // Changed only by uploading or deleting the drawing.
+        entity.DrawingId = existing.DrawingId; // Changed only by uploading or deleting the drawing.
         dbContext.Entry(existing).CurrentValues.SetValues(entity);
         if (dbContext.Entry(existing).State == EntityState.Unchanged) return (-1).SaveResult(existing);
         return (await dbContext.SaveChangesAsync()).SaveResult(existing);
@@ -118,7 +118,7 @@ public sealed class LocalityService(IDbContextFactory<ModulesDbContext> factory)
         return localities.Where(l => MayEdit(principal, l, groupIds)).Select(l => l.Id).ToHashSet();
     }
 
-    /// <summary>Deletes a locality and its hall drawing, under the same conditions as <see cref="DeletableIdsAsync"/>.</summary>
+    /// <summary>Deletes a locality and its drawing, under the same conditions as <see cref="DeletableIdsAsync"/>.</summary>
     public async Task<(int Count, string Message)> DeleteAsync(ClaimsPrincipal? principal, int id)
     {
         if (!principal.IsAuthenticated() || principal.IsReadOnly()) return principal.NotAuthorized<Locality>();
@@ -127,7 +127,7 @@ public sealed class LocalityService(IDbContextFactory<ModulesDbContext> factory)
         if (locality is null) return (0, Strings.NothingToDelete);
         if (!MayEdit(principal, locality, await DataAdministratedGroupIdsAsync(dbContext, principal))) return principal.NotAuthorized<Locality>();
         if (!await Unreferenced(dbContext).AnyAsync(l => l.Id == id)) return (0, Strings.MayNotBeDeleted);
-        var drawing = locality.HallDrawingId.HasValue ? await dbContext.Documents.FindAsync(locality.HallDrawingId.Value) : null;
+        var drawing = locality.DrawingId.HasValue ? await dbContext.Documents.FindAsync(locality.DrawingId.Value) : null;
         dbContext.Localities.Remove(locality);
         if (drawing is not null) dbContext.Documents.Remove(drawing);
         return (await dbContext.SaveChangesAsync()).DeleteResult();
@@ -152,29 +152,29 @@ public sealed class LocalityService(IDbContextFactory<ModulesDbContext> factory)
     }
 
     /// <summary>
-    /// The hall drawing of a locality the user sees, with what the Registry knows written into it (<see cref="HallDrawings.WithRegistryData"/>);
+    /// The drawing of a locality the user sees, with what the Registry knows written into it (<see cref="LocalityDrawings.WithRegistryData"/>);
     /// null when there is none or the user doesn't see the locality.
     /// </summary>
-    public async Task<(Locality Locality, byte[] Content)?> FindHallDrawingAsync(ClaimsPrincipal? principal, int localityId)
+    public async Task<(Locality Locality, byte[] Content)?> FindLocalityDrawingAsync(ClaimsPrincipal? principal, int localityId)
     {
         if (!principal.IsAuthenticated()) return null;
         using var dbContext = Factory.CreateDbContext();
         var locality = await dbContext.VisibleLocalities(principal).AsNoTracking().SingleOrDefaultAsync(l => l.Id == localityId);
-        if (locality?.HallDrawingId is not int documentId) return null;
+        if (locality?.DrawingId is not int documentId) return null;
         var content = await dbContext.Documents.Where(d => d.Id == documentId).Select(d => d.Content).SingleOrDefaultAsync();
-        return content is null ? null : (locality, HallDrawings.WithRegistryData(content, locality));
+        return content is null ? null : (locality, LocalityDrawings.WithRegistryData(content, locality));
     }
 
     /// <summary>
-    /// For downloading a document: whether it is a locality's hall drawing, and if so its content as <see cref="FindHallDrawingAsync"/>
+    /// For downloading a document: whether it is a locality drawing, and if so its content as <see cref="FindLocalityDrawingAsync"/>
     /// gives it, or null content when the user doesn't see the locality.
     /// </summary>
-    public async Task<(bool IsHallDrawing, byte[]? Content)> FindHallDrawingByDocumentIdAsync(ClaimsPrincipal? principal, int documentId)
+    public async Task<(bool IsLocalityDrawing, byte[]? Content)> FindLocalityDrawingByDocumentIdAsync(ClaimsPrincipal? principal, int documentId)
     {
         using var dbContext = Factory.CreateDbContext();
-        var localityId = await dbContext.Localities.Where(l => l.HallDrawingId == documentId).Select(l => (int?)l.Id).SingleOrDefaultAsync();
+        var localityId = await dbContext.Localities.Where(l => l.DrawingId == documentId).Select(l => (int?)l.Id).SingleOrDefaultAsync();
         if (localityId is null) return (false, null);
-        return (true, (await FindHallDrawingAsync(principal, localityId.Value))?.Content);
+        return (true, (await FindLocalityDrawingAsync(principal, localityId.Value))?.Content);
     }
 
     /// <summary>

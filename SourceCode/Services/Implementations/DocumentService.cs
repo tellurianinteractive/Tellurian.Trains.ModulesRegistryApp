@@ -7,7 +7,7 @@ namespace ModulesRegistry.Services.Implementations;
 
 public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory, ITimeProvider timeProvider, ILogger<DocumentService> logger)
 {
-    public static readonly IEnumerable<string> PermittedFileExtenstions = new[] { "pdf", "dwg", "skp", HallDrawings.FileExtension };
+    public static readonly IEnumerable<string> PermittedFileExtenstions = new[] { "pdf", "dwg", "skp", LocalityDrawings.FileExtension };
     public static readonly IEnumerable<Type> ValidDocumentObjects = new[] { typeof(Module), typeof(Station), typeof(Locality), typeof(ModuleEndProfile) };
 
     /// <summary>
@@ -62,7 +62,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             .SingleOrDefaultAsync();
         if (name is not null) return name;
         name = await dbContext.Localities.AsNoTracking()
-            .Where(l => l.HallDrawingId == id)
+            .Where(l => l.DrawingId == id)
             .Select(l => l.Name)
             .SingleOrDefaultAsync();
         if (name is not null) return $"{name}.locality"; // As Module Draw names locality drawing files: .locality.json.
@@ -89,7 +89,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
         var modules = await dbContext.Modules.Where(m => m.PdfDocumentationId == documentId || m.DwgDrawingId == documentId || m.SkpDrawingId == documentId || m.ModuleDrawingId == documentId).ToListAsync();
         var stations = await dbContext.Stations.Where(s => s.PdfInstructionId == documentId).ToListAsync();
         var endProfiles = await dbContext.ModuleEndProfiles.Where(e => e.PdfDocumentId == documentId || e.DrawingId == documentId).ToListAsync();
-        var localities = await dbContext.Localities.Where(l => l.HallDrawingId == documentId).ToListAsync();
+        var localities = await dbContext.Localities.Where(l => l.DrawingId == documentId).ToListAsync();
         var references = modules.Count + stations.Count + endProfiles.Count + localities.Count;
         if (references == 0) return 0.DeleteResult();
 
@@ -120,7 +120,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             if (endProfile.PdfDocumentId == documentId) endProfile.PdfDocumentId = null;
             if (endProfile.DrawingId == documentId) endProfile.DrawingId = null;
         }
-        foreach (var locality in localities) locality.HallDrawingId = null;
+        foreach (var locality in localities) locality.DrawingId = null;
         dbContext.Documents.Remove(document);
         return (await dbContext.SaveChangesAsync()).DeleteResult();
     }
@@ -160,7 +160,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             _ => null
         };
         if (target is null) return (0, "UploadFailed", null);
-        if (target is Locality { IsMeetingVenue: false }) return (0, "UploadFailed", null); // Only a venue has a hall drawing.
+        if (target is Locality { IsMeetingVenue: false }) return (0, "UploadFailed", null); // Only a meeting venue has a locality drawing.
         if (!await MayChangeDocumentsOfAsync(dbContext, principal, target))
         {
             Denied(principal, "upload", typeName, id);
@@ -174,9 +174,9 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
         }
 
         var content = await readContent();
-        // A hall drawing must be a hall file Module Draw can read, a module drawing a module file of this module and an end profile
+        // A locality drawing must be a locality drawing file Module Draw can read, a module drawing a module file of this module and an end profile
         // drawing an end profile file of this end profile; the user is told why not.
-        if (target is Locality && HallDrawings.ErrorKey(content) is string errorKey) return (0, errorKey, null);
+        if (target is Locality && LocalityDrawings.ErrorKey(content) is string errorKey) return (0, errorKey, null);
         if (target is Module drawnModule && fileExtension == ModuleDrawings.FileExtension && ModuleDrawings.ErrorKey(content, drawnModule.Id) is string moduleErrorKey) return (0, moduleErrorKey, null);
         if (target is ModuleEndProfile drawnProfile && EndProfileDrawings.ErrorKey(content, drawnProfile.Id) is string profileErrorKey) return (0, profileErrorKey, null);
         // A module takes what comes from its drawing: rail systems, measures and features (ModuleExtensionsForDrawings.TakeFromDrawing).
@@ -218,7 +218,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
               {
                   "dwg" => "image/vnd.dwg",
                   "pdf" => "application/pdf",
-                  HallDrawings.FileExtension => HallDrawings.ContentType,
+                  LocalityDrawings.FileExtension => LocalityDrawings.ContentType,
                   _ => "application/octet-stream"
               };
     }
@@ -281,7 +281,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
 
     /// <summary>
     /// The kind of document, as the referring property is named: <c>DwgDrawing</c>, <c>PdfDocumentation</c>,
-    /// <c>SkpDrawing</c>, <c>ModuleDrawing</c>, <c>PdfInstruction</c>, <c>HallDrawing</c> or <c>Drawing</c> (of an end profile).
+    /// <c>SkpDrawing</c>, <c>ModuleDrawing</c>, <c>PdfInstruction</c> or <c>Drawing</c> (of a locality or an end profile).
     /// </summary>
     public static string DocumentKind(object? documentObject, string? fileExtension) =>
         (documentObject, fileExtension) switch
@@ -291,7 +291,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             (Module, "skp") => nameof(Module.SkpDrawing),
             (Module, ModuleDrawings.FileExtension) => nameof(Module.ModuleDrawing),
             (Station, "pdf") => nameof(Station.PdfInstruction),
-            (Locality, HallDrawings.FileExtension) => nameof(Locality.HallDrawing),
+            (Locality, LocalityDrawings.FileExtension) => nameof(Locality.Drawing),
             (ModuleEndProfile, EndProfileDrawings.FileExtension) => nameof(ModuleEndProfile.Drawing),
             _ => fileExtension ?? string.Empty
         };
@@ -313,7 +313,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             case (Module module, "skp"): module.SkpDrawing = document; break;
             case (Module module, ModuleDrawings.FileExtension): module.ModuleDrawing = document; break;
             case (Station station, "pdf"): station.PdfInstruction = document; break;
-            case (Locality locality, HallDrawings.FileExtension): locality.HallDrawing = document; break;
+            case (Locality locality, LocalityDrawings.FileExtension): locality.Drawing = document; break;
             case (ModuleEndProfile profile, EndProfileDrawings.FileExtension): profile.Drawing = document; break;
         }
     }
@@ -363,7 +363,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             case (Module module, "skp"): module.SkpDrawingId = null; return true;
             case (Module module, ModuleDrawings.FileExtension): module.ModuleDrawingId = null; return true;
             case (Station station, "pdf"): station.PdfInstructionId = null; return true;
-            case (Locality locality, HallDrawings.FileExtension): locality.HallDrawingId = null; return true;
+            case (Locality locality, LocalityDrawings.FileExtension): locality.DrawingId = null; return true;
             case (ModuleEndProfile profile, EndProfileDrawings.FileExtension): profile.DrawingId = null; return true;
             default: return false;
         }
@@ -393,7 +393,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             },
             Locality locality => fileExtension switch
             {
-                HallDrawings.FileExtension => (locality.Id, locality.HallDrawingId, nameof(Locality)),
+                LocalityDrawings.FileExtension => (locality.Id, locality.DrawingId, nameof(Locality)),
                 _ => (0, null, string.Empty)
             },
             ModuleEndProfile profile => fileExtension switch

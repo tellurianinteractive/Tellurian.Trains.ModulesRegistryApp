@@ -90,8 +90,8 @@ public interface IDocumentSource
 }
 
 /// <remarks>
-/// A locality's hall drawing is given only to a user who sees the locality, with what the Registry knows about the venue written
-/// into it (<see cref="LocalityService.FindHallDrawingByDocumentIdAsync"/>); a module's drawing with the Registry's id and the
+/// A locality drawing is given only to a user who sees the locality, with what the Registry knows about the locality written
+/// into it (<see cref="LocalityService.FindLocalityDrawingByDocumentIdAsync"/>); a module's drawing with the Registry's id and the
 /// owners written into it (<see cref="ModuleService.FindDrawingByDocumentIdAsync"/>); an end profile's drawing with the Registry's id
 /// written into it (<see cref="ModuleEndProfileService.FindDrawingByDocumentIdAsync"/>).
 /// </remarks>
@@ -102,11 +102,11 @@ public sealed class DocumentSource(DocumentService documentService, LocalityServ
         var document = await documentService.FindByIdAsync(id);
         if (document is null) return null;
         var content = document.Content;
-        var hallDrawing = await localityService.FindHallDrawingByDocumentIdAsync(user, id);
-        if (hallDrawing.IsHallDrawing)
+        var localityDrawing = await localityService.FindLocalityDrawingByDocumentIdAsync(user, id);
+        if (localityDrawing.IsLocalityDrawing)
         {
-            if (hallDrawing.Content is null) return null;
-            content = hallDrawing.Content;
+            if (localityDrawing.Content is null) return null;
+            content = localityDrawing.Content;
         }
         var moduleDrawing = await moduleService.FindDrawingByDocumentIdAsync(user, id);
         if (moduleDrawing.IsModuleDrawing)

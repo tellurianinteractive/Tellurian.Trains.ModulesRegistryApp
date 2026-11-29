@@ -87,7 +87,7 @@ public static class LocalityFormExtensions
     extension(LocalityFormData form)
     {
         /// <summary>
-        /// Form data → entity. Edit: <c>form.AsEntity(existing)</c> only touches the fields the form owns; the hall drawing stays.
+        /// Form data → entity. Edit: <c>form.AsEntity(existing)</c> only touches the fields the form owns; the locality drawing stays.
         /// Create: <c>form.AsEntity()</c>. Call it only with validated form data; the service corrects the texts.
         /// </summary>
         public Locality AsEntity(Locality? existing = null)

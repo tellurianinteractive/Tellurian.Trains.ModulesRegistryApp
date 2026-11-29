@@ -14,7 +14,7 @@ AS
 			SELECT PdfInstructionId FROM Station UNION
 			SELECT PdfDocumentId FROM ModuleEndProfile UNION
 			SELECT DrawingId FROM ModuleEndProfile UNION
-			SELECT HallDrawingId FROM Locality
+			SELECT DrawingId FROM Locality
 			-- Add additional SELECT of document references here
 		) 
 		AS DocumentRef ON Document.Id = DocumentRef.Id

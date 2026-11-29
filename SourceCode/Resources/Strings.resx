@@ -2910,20 +2910,20 @@
   <data name="VenueLocality" xml:space="preserve">
     <value>Registered venue</value>
   </data>
-  <data name="HallDrawing" xml:space="preserve">
-    <value>Hall drawing</value>
+  <data name="LocalityDrawing" xml:space="preserve">
+    <value>Locality drawing</value>
   </data>
   <data name="FitInView" xml:space="preserve">
     <value>Fit in view</value>
   </data>
-  <data name="HallDrawingCannotBeShown" xml:space="preserve">
-    <value>The hall drawing can't be shown.</value>
+  <data name="LocalityDrawingCannotBeShown" xml:space="preserve">
+    <value>The locality drawing can't be shown.</value>
   </data>
-  <data name="NotAHallDrawing" xml:space="preserve">
-    <value>The file is not a hall drawing from Module Draw.</value>
+  <data name="NotALocalityDrawing" xml:space="preserve">
+    <value>The file is not a locality drawing from Module Draw.</value>
   </data>
-  <data name="HallDrawingNewerVersion" xml:space="preserve">
-    <value>The hall drawing is from a newer version of Module Draw than the Module Registry can read.</value>
+  <data name="LocalityDrawingNewerVersion" xml:space="preserve">
+    <value>The locality drawing is from a newer version of Module Draw than the Module Registry can read.</value>
   </data>
   <data name="ModuleDrawing" xml:space="preserve">
     <value>Module drawing</value>
