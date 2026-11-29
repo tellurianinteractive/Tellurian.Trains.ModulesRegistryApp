@@ -373,9 +373,6 @@ public static class ModuleMapping
             entity.HasMany(d => d.GroupLayoutModules)
                 .WithOne(d => d.Module)
                 .HasForeignKey(d => d.ModuleId);
-            // The gauges are read from the module drawing (2026-11-28); the columns go in the next release.
-            entity.Property<bool>("HasNormalGauge").HasDatabaseDefault("1");
-            entity.Property<bool>("HasNarrowGauge").HasDatabaseDefault("0");
             entity.Property(e => e.Is2R).HasDatabaseDefault("1");
             entity.Property(e => e.Is3R).HasDatabaseDefault("0");
             entity.Property(e => e.IsTurntable).HasDatabaseDefault("0");

@@ -12,8 +12,6 @@
     [Length]                FLOAT (53)     NOT NULL,
     [Width]                 FLOAT (53)     NULL,
     [NumberOfThroughTracks] SMALLINT       DEFAULT ((1)) NOT NULL,
-    [HasNormalGauge]        BIT            DEFAULT ((1)) NOT NULL,
-    [HasNarrowGauge]        BIT            DEFAULT ((0)) NOT NULL,
     [Is2R]                  BIT            DEFAULT ((1)) NOT NULL,
     [Is3R]                  BIT            DEFAULT ((0)) NOT NULL,
     [IsTurntable]           BIT            DEFAULT ((0)) NOT NULL,

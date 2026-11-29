@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 1.20.1
+Released 2026-11-29
+- Maintenance update.
 ## Release 1.20.0
 Released 2026-11-28
 - Uploading a module drawing from Module Draw sets the module's rail systems (2R/3R), measures, number of through tracks, and whether it is a duck-under, an end of line, a turntable or a signal module. Labels, note, period and speed limit are taken from the drawing where the module has none.
