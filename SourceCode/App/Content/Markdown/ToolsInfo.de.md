@@ -1,4 +1,4 @@
-﻿<!-- LastModified: 2026-11-21T14:00:00Z -->
+﻿<!-- LastModified: 2026-11-29T00:00:00Z -->
 Diese Seite enthält einige nützliche Links zu Tools und Hilfsmitteln für vorbereitung die Modultreffen.
 
 #### Anleitung zur Lokomotivvorbereitung
@@ -24,7 +24,7 @@ wie Du die Uhr in Deine eigenen Anwendungen integrierst.
 
 
 #### Module Draw
-[Module Draw](https://victorious-ocean-0a8bfd603.4.azurestaticapps.net/) ist eine App zum Zeichnen von Modulen und ihren Endprofilen, Hallen und Hallenplänen (der Anlage für ein bestimmtes Treffen), direkt im Browser.
+[Module Draw](https://victorious-ocean-0a8bfd603.4.azurestaticapps.net/) ist eine App zum Zeichnen von Modulen und ihren Endprofilen, Räumen und Anlagen für ein bestimmtes Treffen, direkt im Browser.
 
 #### Timetable Planner
 [Timetable Planner](https://happy-island-09315cf03.7.azurestaticapps.net/) ist eine App zur Planung des Fahrplans für die Anlage eines Modultreffens, direkt im Browser.

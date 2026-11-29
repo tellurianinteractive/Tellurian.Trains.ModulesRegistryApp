@@ -1,4 +1,4 @@
-﻿<!-- LastModified: 2026-11-21T14:00:00Z -->
+﻿<!-- LastModified: 2026-11-29T00:00:00Z -->
 Denne siden inneholder noen nyttige lenker til dokumenter og verktøy for forberedelse av modultreffet.
 
 #### Forberede lokomotiver
@@ -24,7 +24,7 @@ hvordan du integrerer klokken med dine egne applikasjoner.
 
 
 #### Module Draw
-[Module Draw](https://victorious-ocean-0a8bfd603.4.azurestaticapps.net/) er en app for å tegne moduler og endeprofilene deres, haller og hallplaner (anlegget for et bestemt treff), direkte i nettleseren.
+[Module Draw](https://victorious-ocean-0a8bfd603.4.azurestaticapps.net/) er en app for å tegne moduler og endeprofilene deres, lokaler og anlegg for et bestemt treff, direkte i nettleseren.
 
 #### Timetable Planner
 [Timetable Planner](https://happy-island-09315cf03.7.azurestaticapps.net/) er en app for å planlegge ruteplanen for et modultreffs anlegg, direkte i nettleseren.
