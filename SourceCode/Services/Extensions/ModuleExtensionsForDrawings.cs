@@ -1,5 +1,5 @@
-using ModuleRegistryData = Tellurian.Trains.Schedules.Model.Drawings.ModuleRegistryData;
-using RailSystem = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.RailSystem;
+using ModuleRegistryData = Tellurian.Trains.Models.Drawings.ModuleRegistryData;
+using RailSystem = Tellurian.Trains.Models.Drawings.RailSystem;
 
 namespace ModulesRegistry.Services.Extensions;
 

@@ -1,14 +1,14 @@
 using System.Text;
 using ModulesRegistry.Data;
 using ModulesRegistry.Services.Implementations;
-using Tellurian.Trains.Schedules.Exporters.Drawing;
-using Tellurian.Trains.Schedules.Exporters.Interfaces;
-using Tellurian.Trains.Schedules.Importers.Drawing;
-using Tellurian.Trains.Schedules.Model.Drawings.Catalogues;
-using DrawnEndProfile = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.EndProfile;
-using ExternalReferences = Tellurian.Trains.Schedules.Model.Layouts.ExternalReferences;
-using GeometryPoint = Tellurian.Trains.Schedules.Model.Geometry.Point;
-using PlateShape = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.PlateShape;
+using Tellurian.Trains.Models.Drawings.Json;
+using ExportOptions = Tellurian.Trains.Models.Layouts.ExportOptions;
+using Catalogue = Tellurian.Trains.Models.Drawings.Catalogue;
+using CatalogueReference = Tellurian.Trains.Models.Drawings.CatalogueReference;
+using DrawnEndProfile = Tellurian.Trains.Models.Drawings.EndProfile;
+using ExternalReferences = Tellurian.Trains.Models.Layouts.ExternalReferences;
+using GeometryPoint = Tellurian.Trains.Models.Drawings.Geometry.Point;
+using PlateShape = Tellurian.Trains.Models.Drawings.PlateShape;
 
 namespace ModulesRegistry.Services.Tests;
 

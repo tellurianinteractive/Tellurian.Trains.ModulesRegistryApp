@@ -65,7 +65,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             .Where(l => l.HallDrawingId == id)
             .Select(l => l.Name)
             .SingleOrDefaultAsync();
-        if (name is not null) return $"{name}.hall"; // As Module Draw names hall files: .hall.json.
+        if (name is not null) return $"{name}.locality"; // As Module Draw names locality drawing files: .locality.json.
         return id.ToString();
     }
 

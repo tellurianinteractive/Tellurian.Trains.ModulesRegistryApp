@@ -5,7 +5,7 @@
    Module Draw's HallView as SVG; the page is static, so the drawing is fitted to its frame without pan and zoom. The download
    is the hall file with the Registry's name, address and reference written into it. *@
 
-@using Tellurian.Trains.Drawing.Components.Views
+@using Tellurian.Trains.Models.Drawings.Components
 
 @inject IStringLocalizer<Strings> Localizer
 @inject LocalityService LocalityService
@@ -28,7 +28,7 @@ else
         <DocumentLink DocumentId="Locality.HallDrawingId" FileExtension="@HallDrawings.FileExtension" />
     </p>
     <div class="hall-drawing">
-        <HallView Json="@Json" Label="@Locality.Name" FitText="@Localizer["FitInView"]" Error="@Localizer["HallDrawingCannotBeShown"]" />
+        <LocalityDrawingView Json="@Json" Label="@Locality.Name" FitText="@Localizer["FitInView"]" Error="@Localizer["HallDrawingCannotBeShown"]" />
     </div>
 }
 

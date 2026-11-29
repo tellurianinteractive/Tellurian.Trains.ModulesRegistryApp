@@ -1,9 +1,7 @@
 using System.Text;
-using Tellurian.Trains.Schedules.Exporters.Drawing;
-using Tellurian.Trains.Schedules.Exporters.Interfaces;
-using Tellurian.Trains.Schedules.Importers.Drawing;
-using Tellurian.Trains.Schedules.Model.Files;
-using Tellurian.Trains.Schedules.Model.Layouts;
+using Tellurian.Trains.Models.Drawings.Json;
+using Tellurian.Trains.Models.Layouts;
+using Tellurian.Trains.Models.Layouts.Json;
 
 namespace ModulesRegistry.Services.Implementations;
 
@@ -58,7 +56,7 @@ public static class EndProfileDrawings
     {
         var result = new EndProfileImporter().Import(Text(content));
         if (result.IsFailure) return (null, null);
-        var properties = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.EndProfileAnalysis.Analyze(result.Item);
+        var properties = Tellurian.Trains.Models.Drawings.EndProfileAnalysis.Analyze(result.Item);
         return (Millimetres(properties.PlateWidth), Millimetres(properties.PlateHeight));
 
         static int? Millimetres(double value) => value >= 1 ? (int)Math.Round(value) : null;

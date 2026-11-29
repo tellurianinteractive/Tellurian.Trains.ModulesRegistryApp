@@ -3,15 +3,15 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.JSInterop;
-using Tellurian.Trains.Drawing.Components.Views;
-using Tellurian.Trains.Schedules.Exporters.Drawing;
-using Tellurian.Trains.Schedules.Exporters.Interfaces;
-using Tellurian.Trains.Schedules.Model.Drawings.Halls;
+using Tellurian.Trains.Models.Drawings.Components;
+using Tellurian.Trains.Models.Drawings.Json;
+using Tellurian.Trains.Models.Layouts;
+using Tellurian.Trains.Models.Drawings;
 
 namespace ModulesRegistry.AppTests.Components;
 
 /// <summary>
-/// Module Draw's <see cref="HallView"/>, as the hall drawing page uses it: rendered statically (no circuit), it draws the hall as SVG.
+/// Module Draw's <see cref="LocalityDrawingView"/>, as the hall drawing page uses it: rendered statically (no circuit), it draws the hall as SVG.
 /// </summary>
 [TestClass]
 public sealed class HallViewTests
@@ -19,7 +19,7 @@ public sealed class HallViewTests
     [TestMethod]
     public async Task AHallFileIsDrawnAsSvgWithoutInteractivity()
     {
-        var json = new HallExporter().Write(Hall.Rectangle("Sporthallen", 30000, 20000), ExportOptions.Default);
+        var json = new LocalityDrawingExporter().Write(LocalityDrawing.Rectangle("Sporthallen", 30000, 20000), ExportOptions.Default);
 
         var html = await RenderAsync(json);
 
@@ -44,7 +44,7 @@ public sealed class HallViewTests
         await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
         var parameters = ParameterView.FromDictionary(new Dictionary<string, object?> { ["Json"] = json, ["Error"] = "Can't show" });
         return await renderer.Dispatcher.InvokeAsync(async () =>
-            System.Net.WebUtility.HtmlDecode((await renderer.RenderComponentAsync<HallView>(parameters)).ToHtmlString()));
+            System.Net.WebUtility.HtmlDecode((await renderer.RenderComponentAsync<LocalityDrawingView>(parameters)).ToHtmlString()));
     }
 
     // Static rendering has no JavaScript; the component must not need it to render.

@@ -1,5 +1,5 @@
-using Tellurian.Trains.Drawing.Model.Files;
-using Tellurian.Trains.Schedules.Model.Geometry;
+using Tellurian.Trains.Models.Drawings.Json;
+using Tellurian.Trains.Models.Drawings.Geometry;
 
 namespace ModulesRegistry.Extensions;
 

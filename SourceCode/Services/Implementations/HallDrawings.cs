@@ -1,9 +1,8 @@
 using System.Text;
 using System.Text.Json;
-using Tellurian.Trains.Schedules.Exporters.Drawing;
-using Tellurian.Trains.Schedules.Exporters.Interfaces;
-using Tellurian.Trains.Schedules.Importers.Drawing;
-using Tellurian.Trains.Schedules.Model.Files;
+using Tellurian.Trains.Models.Drawings.Json;
+using Tellurian.Trains.Models.Layouts;
+using Tellurian.Trains.Models.Layouts.Json;
 
 namespace ModulesRegistry.Services.Implementations;
 
@@ -22,7 +21,7 @@ public static class HallDrawings
     /// <summary>The resource key of why <paramref name="content"/> isn't a hall drawing that can be read, or null when it is.</summary>
     public static string? ErrorKey(byte[] content)
     {
-        var result = new HallImporter().Import(Text(content));
+        var result = new LocalityDrawingImporter().Import(Text(content));
         if (result.IsSuccess) return null;
         return result.Messages.FirstOrDefault()?.Code switch
         {
@@ -37,7 +36,7 @@ public static class HallDrawings
     /// </summary>
     public static byte[] WithRegistryData(byte[] content, Locality locality)
     {
-        var result = new HallImporter().Import(Text(content));
+        var result = new LocalityDrawingImporter().Import(Text(content));
         if (result.IsFailure) return content;
         var hall = result.Item;
         hall.Name = locality.Name;
@@ -45,7 +44,7 @@ public static class HallDrawings
         hall.ExternalReferences ??= [];
         using var reference = JsonDocument.Parse($$"""{"localityId":{{locality.Id}}}""");
         hall.ExternalReferences[ExternalReferenceKey] = reference.RootElement.Clone();
-        return Encoding.UTF8.GetBytes(new HallExporter().Write(hall, ExportOptions.Default));
+        return Encoding.UTF8.GetBytes(new LocalityDrawingExporter().Write(hall, ExportOptions.Default));
     }
 
     /// <summary>The text of a hall file, without a byte order mark.</summary>

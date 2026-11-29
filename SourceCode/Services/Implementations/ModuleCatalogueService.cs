@@ -1,14 +1,13 @@
 using System.Security.Cryptography;
 using System.Text;
-using Tellurian.Trains.Schedules.Exporters.Drawing;
-using Tellurian.Trains.Schedules.Exporters.Interfaces;
-using Tellurian.Trains.Schedules.Importers.Drawing;
-using Tellurian.Trains.Schedules.Model.Drawings.Catalogues;
-using DocumentReference = Tellurian.Trains.Schedules.Model.Drawings.DocumentReference;
-using CatalogueScale = Tellurian.Trains.Schedules.Model.Layouts.Scale;
-using CatalogueStandard = Tellurian.Trains.Schedules.Model.Drawings.ModuleStandard;
-using DrawnEndProfile = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.EndProfile;
-using ExternalReferences = Tellurian.Trains.Schedules.Model.Layouts.ExternalReferences;
+using Tellurian.Trains.Models.Drawings.Json;
+using Catalogue = Tellurian.Trains.Models.Drawings.Catalogue;
+using DocumentReference = Tellurian.Trains.Models.Drawings.DocumentReference;
+using CatalogueScale = Tellurian.Trains.Models.Layouts.Scale;
+using CatalogueStandard = Tellurian.Trains.Models.Drawings.ModuleStandard;
+using DrawnEndProfile = Tellurian.Trains.Models.Drawings.EndProfile;
+using ExternalReferences = Tellurian.Trains.Models.Layouts.ExternalReferences;
+using ExportOptions = Tellurian.Trains.Models.Layouts.ExportOptions;
 
 namespace ModulesRegistry.Services.Implementations;
 

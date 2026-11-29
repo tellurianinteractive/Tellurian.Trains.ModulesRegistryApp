@@ -1,12 +1,9 @@
 using System.Text;
-using Tellurian.Trains.Schedules.Exporters.Drawing;
-using Tellurian.Trains.Schedules.Exporters.Interfaces;
-using Tellurian.Trains.Schedules.Importers.Drawing;
-using Tellurian.Trains.Schedules.Model.Drawings.Files;
-using Tellurian.Trains.Schedules.Model.Files;
-using Tellurian.Trains.Schedules.Model.Layouts;
-using ModuleRegistryData = Tellurian.Trains.Schedules.Model.Drawings.ModuleRegistryData;
-using ModuleRegistryDataWriting = Tellurian.Trains.Schedules.Model.Drawings.ModuleRegistryDataWriting;
+using Tellurian.Trains.Models.Drawings.Json;
+using Tellurian.Trains.Models.Layouts;
+using Tellurian.Trains.Models.Layouts.Json;
+using ModuleRegistryData = Tellurian.Trains.Models.Drawings.ModuleRegistryData;
+using ModuleRegistryDataWriting = Tellurian.Trains.Models.Drawings.ModuleRegistryDataWriting;
 
 namespace ModulesRegistry.Services.Implementations;
 

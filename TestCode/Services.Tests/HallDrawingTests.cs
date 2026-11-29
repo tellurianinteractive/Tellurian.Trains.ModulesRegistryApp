@@ -6,10 +6,9 @@ using ModulesRegistry.Services.Implementations;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
-using Tellurian.Trains.Schedules.Exporters.Drawing;
-using Tellurian.Trains.Schedules.Exporters.Interfaces;
-using Tellurian.Trains.Schedules.Importers.Drawing;
-using Tellurian.Trains.Schedules.Model.Drawings.Halls;
+using Tellurian.Trains.Models.Drawings.Json;
+using ExportOptions = Tellurian.Trains.Models.Layouts.ExportOptions;
+using LocalityDrawing = Tellurian.Trains.Models.Drawings.LocalityDrawing;
 
 namespace ModulesRegistry.Services.Tests;
 
@@ -39,7 +38,7 @@ public sealed class HallDrawingTests
     private static ClaimsPrincipal User => Principal();
 
     private static byte[] HallFile(string name = "Drawn name") =>
-        Encoding.UTF8.GetBytes(new HallExporter().Write(Hall.Rectangle(name, 30000, 20000), ExportOptions.Default));
+        Encoding.UTF8.GetBytes(new LocalityDrawingExporter().Write(LocalityDrawing.Rectangle(name, 30000, 20000), ExportOptions.Default));
 
     private DocumentService Documents => new(_factory, new SystemTimeProvider(), new FakeLogger<DocumentService>());
     private LocalityService Localities => new(_factory);
@@ -83,7 +82,7 @@ public sealed class HallDrawingTests
 
         var written = HallDrawings.WithRegistryData(HallFile(), locality);
 
-        var hall = new HallImporter().Import(Encoding.UTF8.GetString(written)).Item;
+        var hall = new LocalityDrawingImporter().Import(Encoding.UTF8.GetString(written)).Item;
         Assert.AreEqual("Sporthallen", hall.Name);
         Assert.AreEqual("Storgatan 1, 331 30 Värnamo", hall.Address);
         Assert.AreEqual(Venue, hall.ExternalReferences![HallDrawings.ExternalReferenceKey].GetProperty("localityId").GetInt32());
@@ -105,6 +104,7 @@ public sealed class HallDrawingTests
         Assert.AreEqual(1, Math.Sign(count));
         Assert.AreEqual(HallDrawings.ContentType, document!.ContentType);
         Assert.AreEqual(document.Id, (await _factory.FindAsync<Locality>(Venue))!.HallDrawingId);
+        Assert.AreEqual("Sporthallen.locality", await Documents.GetDocumentName(document.Id));
     }
 
     [TestMethod]
@@ -175,7 +175,7 @@ public sealed class HallDrawingTests
 
     private sealed class FakeFile(byte[] content) : IBrowserFile
     {
-        public string Name => "hall.json";
+        public string Name => "Sporthallen.locality.json";
         public DateTimeOffset LastModified => DateTimeOffset.UnixEpoch;
         public long Size => content.Length;
         public string ContentType => "application/json";

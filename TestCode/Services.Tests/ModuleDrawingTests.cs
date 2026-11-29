@@ -6,17 +6,15 @@ using ModulesRegistry.Services.Extensions;
 using ModulesRegistry.Services.Implementations;
 using System.Security.Claims;
 using System.Text;
-using Tellurian.Trains.Schedules.Exporters.Drawing;
-using Tellurian.Trains.Schedules.Exporters.Interfaces;
-using Tellurian.Trains.Schedules.Importers.Drawing;
-using Tellurian.Trains.Schedules.Model.Drawings.Files;
-using Tellurian.Trains.Schedules.Model.Files;
-using DrawnModule = Tellurian.Trains.Schedules.Model.Drawings.Module;
-using ExternalReferences = Tellurian.Trains.Schedules.Model.Layouts.ExternalReferences;
+using Tellurian.Trains.Models.Drawings.Json;
+using ExportOptions = Tellurian.Trains.Models.Layouts.ExportOptions;
+using Tellurian.Trains.Models.Layouts.Json;
+using DrawnModule = Tellurian.Trains.Models.Drawings.Module;
+using ExternalReferences = Tellurian.Trains.Models.Layouts.ExternalReferences;
 using Module = ModulesRegistry.Data.Module;
-using ModuleMeasures = Tellurian.Trains.Schedules.Model.Drawings.Measures.ModuleMeasures;
-using ModuleRegistryData = Tellurian.Trains.Schedules.Model.Drawings.ModuleRegistryData;
-using RailSystem = Tellurian.Trains.Schedules.Model.Drawings.EndProfiles.RailSystem;
+using ModuleMeasures = Tellurian.Trains.Models.Drawings.ModuleMeasures;
+using ModuleRegistryData = Tellurian.Trains.Models.Drawings.ModuleRegistryData;
+using RailSystem = Tellurian.Trains.Models.Drawings.RailSystem;
 
 namespace ModulesRegistry.Services.Tests;
 
