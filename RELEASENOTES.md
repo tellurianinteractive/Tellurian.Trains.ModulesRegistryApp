@@ -3,14 +3,15 @@
 The release notes are summaries of important changes and fixes in each release. 
 ## Release 1.20.1
 Released 2026-11-29
-- Maintenance update.
+- "Hall drawing" is now "Locality drawing"; its page is at /Localities/{id}/Drawing, and the old address still works.
+- Downloaded locality drawings are named .locality.json; drawings saved under the old name .hall.json can still be uploaded.
 ## Release 1.20.0
 Released 2026-11-28
 - Uploading a module drawing from Module Draw sets the module's rail systems (2R/3R), measures, number of through tracks, and whether it is a duck-under, an end of line, a turntable or a signal module. Labels, note, period and speed limit are taken from the drawing where the module has none.
 - A downloaded module drawing carries the module's name, labels, note, period, speed limit, owners, and stand-alone, end profile switcher, functional and landscape states from the Registry.
 - Gauges are no longer entered: the module page shows the gauges read from the drawing's end profiles, and the checkboxes for normal and narrow gauge are removed.
 - Module drawings are shown with their measures.
-- Uses Tellurian.Trains.Schedules 5.0.0 and Module Draw components 0.12.0.
+- Uses the Tellurian.Trains.Models.Drawings package (version to be set at release).
 ## Release 1.19.2
 Released 2026-11-26
 - The catalogue API states which standard an extended module standard extends, so Module Draw gives it the end profiles of that standard.
