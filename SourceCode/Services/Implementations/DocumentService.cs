@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using ModulesRegistry.Resources;
 using ModulesRegistry.Services.Diagnostics;
+using Tellurian.Trains.Models.Drawings.Json;
 
 namespace ModulesRegistry.Services.Implementations;
 
@@ -40,7 +41,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             .Where(m => m.ModuleDrawingId == id)
             .Select(m => m.FullName)
             .SingleOrDefaultAsync();
-        if (name is not null) return $"{name}.module"; // As Module Draw names module files: .module.json.
+        if (name is not null) return DrawingFileNameWithoutJsonExtension(name, DrawingFileKind.Module);
         name = await dbContext.Modules.AsNoTracking()
             .Where(m => m.PdfDocumentationId == id || m.DwgDrawingId == id || m.SkpDrawingId == id)
             .Select(m => m.FullName)
@@ -55,7 +56,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             .Where(mgt => mgt.DrawingId == id)
             .Select(mgt => mgt.Designation)
             .SingleOrDefaultAsync();
-        if (name is not null) return $"{name}.endprofile"; // As Module Draw names end profile files: .endprofile.json.
+        if (name is not null) return DrawingFileNameWithoutJsonExtension(name, DrawingFileKind.EndProfile);
         name = await dbContext.ModuleEndProfiles.AsNoTracking()
             .Where(mgt => mgt.PdfDocumentId == id)
             .Select(mgt => mgt.Designation)
@@ -65,9 +66,12 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             .Where(l => l.DrawingId == id)
             .Select(l => l.Name)
             .SingleOrDefaultAsync();
-        if (name is not null) return $"{name}.locality"; // As Module Draw names locality drawing files: .locality.json.
+        if (name is not null) return DrawingFileNameWithoutJsonExtension(name, DrawingFileKind.Locality);
         return id.ToString();
     }
+
+    private static string DrawingFileNameWithoutJsonExtension(string name, DrawingFileKind kind) =>
+        $"{name}{DrawingFileFormat.Extension(kind)[..^DrawingFileFormat.JsonExtension.Length]}";
 
     /// <summary>
     /// Deletes a document and clears the references to it, in one save. Only for a user who may edit
