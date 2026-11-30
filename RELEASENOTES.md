@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 1.20.2
+Released 2026-11-30
+- More photos from module meetings on the start page, with captions in all languages.
 ## Release 1.20.1
 Released 2026-11-30
 - "Hall drawing" is now "Locality drawing"; its page is at /Localities/{id}/Drawing, and the old address still works.
