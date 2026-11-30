@@ -426,6 +426,9 @@
   <data name="CopyAllMailAddresses" xml:space="preserve">
     <value>alle E-Mail-Adressen kopieren</value>
   </data>
+  <data name="CopyToClipboard" xml:space="preserve">
+    <value>In die Zwischenablage kopieren</value>
+  </data>
   <data name="CopyMailAdressesTo" xml:space="preserve">
     <value>E-Mail-Adressen {0} kopieren</value>
   </data>
@@ -2954,6 +2957,12 @@
   </data>
   <data name="EndProfileDrawingOfAnotherEndProfile" xml:space="preserve">
     <value>Die Endprofilzeichnung gehört zu einem anderen Endprofil im Modulregister.</value>
+  </data>
+  <data name="LocalityDrawingOfAnotherLocality" xml:space="preserve">
+    <value>Die Raumzeichnung gehört zu einem anderen Raum im Modulregister.</value>
+  </data>
+  <data name="LocalityDrawingIsOlder" xml:space="preserve">
+    <value>Die Raumzeichnung ist älter als die im Modulregister, die jemand anderes gespeichert haben kann. Importieren Sie den Katalog erneut und ändern Sie die neueste Zeichnung.</value>
   </data>
   <data name="EndProfileDrawingIsOlder" xml:space="preserve">
     <value>Die Endprofilzeichnung ist älter als die im Modulregister, die jemand anderes gespeichert haben kann. Importieren Sie den Katalog erneut und ändern Sie die neueste Zeichnung.</value>

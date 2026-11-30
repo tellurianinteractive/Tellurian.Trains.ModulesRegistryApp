@@ -426,6 +426,9 @@
   <data name="CopyAllMailAddresses" xml:space="preserve">
     <value>Copy all mail addresses</value>
   </data>
+  <data name="CopyToClipboard" xml:space="preserve">
+    <value>Copy to clipboard</value>
+  </data>
   <data name="CopyMailAdressesTo" xml:space="preserve">
     <value>Copy mail addresses to {0}</value>
   </data>
@@ -2954,6 +2957,12 @@
   </data>
   <data name="EndProfileDrawingOfAnotherEndProfile" xml:space="preserve">
     <value>The end profile drawing belongs to another end profile in the Module Registry.</value>
+  </data>
+  <data name="LocalityDrawingOfAnotherLocality" xml:space="preserve">
+    <value>The locality drawing belongs to another locality in the Module Registry.</value>
+  </data>
+  <data name="LocalityDrawingIsOlder" xml:space="preserve">
+    <value>The locality drawing is older than the one in the Module Registry, which someone else may have saved. Import the catalogue again and make the change on the latest drawing.</value>
   </data>
   <data name="EndProfileDrawingIsOlder" xml:space="preserve">
     <value>The end profile drawing is older than the one in the Module Registry, which someone else may have saved. Import the catalogue again and make the change on the latest drawing.</value>

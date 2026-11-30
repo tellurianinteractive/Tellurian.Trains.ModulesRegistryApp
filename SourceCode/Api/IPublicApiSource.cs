@@ -17,6 +17,8 @@ public interface IPublicApiSource
     Task<string> CatalogueAsync(string? scale, string? country);
     /// <summary>Saves the drawing of an existing end profile from Module Draw, for the API key's user.</summary>
     Task<EndProfileDrawingUpload> SaveEndProfileDrawingAsync(ClaimsPrincipal principal, int endProfileId, byte[] content);
+    /// <summary>Saves the drawing of an existing meeting venue from Module Draw, for the API key's user.</summary>
+    Task<LocalityDrawingUpload> SaveLocalityDrawingAsync(ClaimsPrincipal principal, int localityId, byte[] content);
 }
 
 internal sealed class PublicApiSource(CargoService cargoService, ILanguageService languageService, MeetingService meetingService, ModuleCatalogueService catalogueService, DocumentService documentService) : IPublicApiSource
@@ -33,4 +35,7 @@ internal sealed class PublicApiSource(CargoService cargoService, ILanguageServic
 
     public Task<EndProfileDrawingUpload> SaveEndProfileDrawingAsync(ClaimsPrincipal principal, int endProfileId, byte[] content) =>
         documentService.SaveEndProfileDrawingAsync(principal, endProfileId, content);
+
+    public Task<LocalityDrawingUpload> SaveLocalityDrawingAsync(ClaimsPrincipal principal, int localityId, byte[] content) =>
+        documentService.SaveLocalityDrawingAsync(principal, localityId, content);
 }

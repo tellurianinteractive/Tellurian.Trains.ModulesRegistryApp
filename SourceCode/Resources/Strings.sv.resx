@@ -426,6 +426,9 @@
   <data name="CopyAllMailAddresses" xml:space="preserve">
     <value>Kopiera alla mailadresser</value>
   </data>
+  <data name="CopyToClipboard" xml:space="preserve">
+    <value>Kopiera till urklipp</value>
+  </data>
   <data name="CopyMailAdressesTo" xml:space="preserve">
     <value>Kopiera e-postadresser till {0}</value>
   </data>
@@ -2954,6 +2957,12 @@
   </data>
   <data name="EndProfileDrawingOfAnotherEndProfile" xml:space="preserve">
     <value>Ändprofilritningen hör till en annan ändprofil i modulregistret.</value>
+  </data>
+  <data name="LocalityDrawingOfAnotherLocality" xml:space="preserve">
+    <value>Lokalritningen hör till en annan lokal i modulregistret.</value>
+  </data>
+  <data name="LocalityDrawingIsOlder" xml:space="preserve">
+    <value>Lokalritningen är äldre än den i modulregistret, som någon annan kan ha sparat. Importera katalogen igen och gör ändringen på den senaste ritningen.</value>
   </data>
   <data name="EndProfileDrawingIsOlder" xml:space="preserve">
     <value>Ändprofilritningen är äldre än den i modulregistret, som någon annan kan ha sparat. Importera katalogen igen och gör ändringen på den senaste ritningen.</value>

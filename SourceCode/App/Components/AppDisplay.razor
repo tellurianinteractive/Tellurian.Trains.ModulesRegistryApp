@@ -5,7 +5,16 @@
     {
         <label class="form-control-label" for="@Label">@Localizer[Label]: </label>
     }
-    @if (Value.HasValue)
+    @if (Value.HasValue && HasCopyButton)
+    {
+        @* The click listener in App.razor copies data-copy-text (every page is static SSR). *@
+        <div class="input-group">
+            <div class="form-control" style="font-weight:bold; color: @TextColor; background-color: @BackColor"> @Value</div>
+            <button type="button" class="btn btn-outline-secondary noprint" title="@Localizer["CopyToClipboard"]" aria-label="@Localizer["CopyToClipboard"]"
+                    data-copy-text="@Value" data-copied="@Localizer["Copied"]"><span class="@FontAwesome.Copy" /></button>
+        </div>
+    }
+    else if (Value.HasValue)
     {
         <div class="form-control" style="font-weight:bold; color: @TextColor; background-color: @BackColor"> @Value</div>
 
@@ -20,6 +29,8 @@
     [Parameter] public string TextColor { get; set; } = "black";
     [Parameter] public string? BackColor { get; set; }
     [Parameter] public bool HideLabelIfValueIsEmpty { get; set; }
+    /// <summary>A button beside the value that copies it to the clipboard.</summary>
+    [Parameter] public bool HasCopyButton { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     string WidthCss => FormColumn.Css(Width);

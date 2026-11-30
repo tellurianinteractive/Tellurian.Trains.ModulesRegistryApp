@@ -5,6 +5,7 @@ using Catalogue = Tellurian.Trains.Models.Drawings.Catalogue;
 using DocumentReference = Tellurian.Trains.Models.Drawings.DocumentReference;
 using CatalogueScale = Tellurian.Trains.Models.Layouts.Scale;
 using CatalogueStandard = Tellurian.Trains.Models.Drawings.ModuleStandard;
+using CatalogueLocality = Tellurian.Trains.Models.Drawings.CatalogueLocality;
 using DrawnEndProfile = Tellurian.Trains.Models.Drawings.EndProfile;
 using ExternalReferences = Tellurian.Trains.Models.Layouts.ExternalReferences;
 using ExportOptions = Tellurian.Trains.Models.Layouts.ExportOptions;
@@ -12,8 +13,8 @@ using ExportOptions = Tellurian.Trains.Models.Layouts.ExportOptions;
 namespace ModulesRegistry.Services.Implementations;
 
 /// <summary>
-/// The module standards and end profiles as a Module Draw catalogue file (<c>.catalogue.json</c>), which Module Draw imports as it
-/// imports any catalogue file. It is public: no sign-in and no API key, since standards and end profiles are shared by everyone.
+/// The module standards and end profiles, and the meeting venues of a country, as a Module Draw catalogue file (<c>.catalogue.json</c>),
+/// which Module Draw imports as it imports any catalogue file. Any user with an API key may fetch it, since standards and end profiles are shared by everyone.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -25,6 +26,9 @@ namespace ModulesRegistry.Services.Implementations;
 /// anyway, for readers that don't follow the reference.</item>
 /// <item>An end profile with a drawing is the drawing, with the Registry's designation, scale and standard; one without a drawing,
 /// or with a drawing that can't be read, has no shape, only designation, scale and standard.</item>
+/// <item>With a country, the meeting venues in it are localities, with name, address, country and the Registry's id, and the locality
+/// drawing when there is one that can be read, with what the Registry knows written into it (<see cref="LocalityDrawings.WithRegistryData"/>).
+/// Storage places aren't there: they are no places to set up a layout, and some are seen only by a group.</item>
 /// </list>
 /// </remarks>
 public sealed class ModuleCatalogueService(IDbContextFactory<ModulesDbContext> factory, TimeProvider timeProvider)
@@ -34,14 +38,53 @@ public sealed class ModuleCatalogueService(IDbContextFactory<ModulesDbContext> f
 
     /// <summary>
     /// The catalogue file, limited to the standards and end profiles of <paramref name="scale"/> (a scale's short name) and to
-    /// those that apply in <paramref name="country"/> (a two-letter code) when given; the scales are always all there.
+    /// those that apply in <paramref name="country"/> (a two-letter code) when given, with the meeting venues in that country; the
+    /// scales are always all there.
     /// </summary>
     public async Task<string> CatalogueFileAsync(string? scale = null, string? country = null)
     {
         var catalogue = (await CatalogueAsync()).ForScale(scale?.Trim().OrNullIfEmpty);
-        // Without a country, ForCountry would leave out every national standard; here no country means all of them.
-        if (country?.Trim().OrNullIfEmpty is string code) catalogue = catalogue.ForCountry(code);
+        // Without a country, ForCountry would leave out every national standard; here no country means all of them, and no venues.
+        if (country?.Trim().OrNullIfEmpty is string code) catalogue = catalogue.ForCountry(code) with { Localities = await VenuesAsync(code) };
         return new CatalogueExporter().Write(catalogue, ExportOptions.Default);
+    }
+
+    /// <summary>The meeting venues in <paramref name="country"/> (a two-letter code), with their drawings.</summary>
+    internal async Task<IReadOnlyList<CatalogueLocality>> VenuesAsync(string country)
+    {
+        using var dbContext = Factory.CreateDbContext();
+        var isoCode = country.Trim().ToLowerInvariant();
+        var venues = await dbContext.Localities.AsNoTracking()
+            .Include(l => l.Country)
+            .Where(l => l.IsMeetingVenue && l.Country.IsoCode.ToLower() == isoCode)
+            .OrderBy(l => l.Name).ThenBy(l => l.CityName)
+            .ToListAsync();
+        var drawingIds = venues.Where(l => l.DrawingId.HasValue).Select(l => l.DrawingId!.Value).ToList();
+        var drawings = await dbContext.Documents.AsNoTracking()
+            .Where(d => drawingIds.Contains(d.Id))
+            .Select(d => new { d.Id, d.Content })
+            .ToDictionaryAsync(d => d.Id, d => d.Content);
+        return [.. venues.Select(l => ToCatalogue(l, l.DrawingId is int id ? drawings.GetValueOrDefault(id) : null))];
+    }
+
+    private static CatalogueLocality ToCatalogue(Locality locality, byte[]? drawing)
+    {
+        var entry = new CatalogueLocality
+        {
+            Id = CatalogueIds.Locality(locality.Id),
+            Name = locality.Name,
+            Address = locality.FullAddress.OrNullIfEmpty,
+            Country = locality.Country.IsoCode.ToUpperInvariant(),
+            ExternalReferences = ExternalReferences.WithModuleRegistryId(null, ExternalReferences.LocalityId, locality.Id),
+        };
+        return Drawn(drawing) is { } drawn ? entry.WithDrawing(drawn) : entry;
+
+        Tellurian.Trains.Models.Drawings.LocalityDrawing? Drawn(byte[]? content)
+        {
+            if (content is null) return null;
+            var result = new LocalityDrawingImporter().Import(LocalityDrawings.Text(LocalityDrawings.WithRegistryData(content, locality)));
+            return result.IsFailure ? null : result.Item;
+        }
     }
 
     internal async Task<Catalogue> CatalogueAsync()
@@ -122,7 +165,7 @@ public sealed class ModuleCatalogueService(IDbContextFactory<ModulesDbContext> f
 }
 
 /// <summary>
-/// The GUIDs of the Registry's standards and end profiles in Module Draw's catalogue: name-based (RFC 9562, version 5) from the kind
+/// The GUIDs of the Registry's standards, end profiles and localities in Module Draw's catalogue: name-based (RFC 9562, version 5) from the kind
 /// and the Registry's id, so they are the same in every download. Never change <see cref="Namespace"/> or the names, or every
 /// entry gets a new GUID and Module Draw sees new entries. When the Registry stores GUIDs (Schedules repository,
 /// Documentation/OperationLocations.md section 6.8), the existing rows get these.
@@ -133,6 +176,7 @@ public static class CatalogueIds
 
     public static Guid Standard(int id) => NameBased($"moduleStandard/{id}");
     public static Guid EndProfile(int id) => NameBased($"moduleEndProfile/{id}");
+    public static Guid Locality(int id) => NameBased($"locality/{id}");
 
     private static Guid NameBased(string name)
     {

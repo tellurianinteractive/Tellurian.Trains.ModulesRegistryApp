@@ -9,6 +9,7 @@ using System.Text.Json;
 using Tellurian.Trains.Models.Drawings.Json;
 using ExportOptions = Tellurian.Trains.Models.Layouts.ExportOptions;
 using LocalityDrawing = Tellurian.Trains.Models.Drawings.LocalityDrawing;
+using ExternalReferences = Tellurian.Trains.Models.Layouts.ExternalReferences;
 
 namespace ModulesRegistry.Services.Tests;
 
@@ -37,8 +38,55 @@ public sealed class LocalityDrawingTests
     private static ClaimsPrincipal NorwegianAdministrator => Principal(Norway, new Claim(AppClaimTypes.CountryAdministrator, "true"));
     private static ClaimsPrincipal User => Principal();
 
-    private static byte[] LocalityDrawingFile(string name = "Drawn name") =>
-        Encoding.UTF8.GetBytes(new LocalityDrawingExporter().Write(LocalityDrawing.Rectangle(name, 30000, 20000), ExportOptions.Default));
+    private static byte[] LocalityDrawingFile(string name = "Drawn name", int revision = 0, int? registryLocalityId = null)
+    {
+        var drawing = LocalityDrawing.Rectangle(name, 30000, 20000);
+        drawing.Revision = revision;
+        if (registryLocalityId is int id) drawing.ExternalReferences = ExternalReferences.WithModuleRegistryId(null, ExternalReferences.LocalityId, id);
+        return Encoding.UTF8.GetBytes(new LocalityDrawingExporter().Write(drawing, ExportOptions.Default));
+    }
+
+    [TestMethod]
+    public async Task ThroughTheApiAnAdministratorSavesTheDrawingOfAMeetingVenue()
+    {
+        var result = await Documents.SaveLocalityDrawingAsync(CountryAdministrator, MeetingVenue, LocalityDrawingFile(revision: 1, registryLocalityId: MeetingVenue));
+
+        Assert.AreEqual(new LocalityDrawingUpload(LocalityDrawingUploadStatus.Saved), result);
+        Assert.IsNotNull((await _factory.FindAsync<Locality>(MeetingVenue))!.DrawingId);
+    }
+
+    [TestMethod]
+    public async Task ThroughTheApiOthersMayNotSaveADrawing()
+    {
+        foreach (var principal in new[] { User, NorwegianAdministrator })
+            Assert.AreEqual(LocalityDrawingUploadStatus.NotAuthorised, (await Documents.SaveLocalityDrawingAsync(principal, MeetingVenue, LocalityDrawingFile())).Status);
+        Assert.IsNull((await _factory.FindAsync<Locality>(MeetingVenue))!.DrawingId);
+    }
+
+    [TestMethod]
+    public async Task ThroughTheApiOnlyAMeetingVenueIsFound()
+    {
+        Assert.AreEqual(LocalityDrawingUploadStatus.NotFound, (await Documents.SaveLocalityDrawingAsync(CountryAdministrator, Storage, LocalityDrawingFile())).Status);
+        Assert.AreEqual(LocalityDrawingUploadStatus.NotFound, (await Documents.SaveLocalityDrawingAsync(CountryAdministrator, 99, LocalityDrawingFile())).Status);
+    }
+
+    [TestMethod]
+    public async Task ThroughTheApiOnlyALocalityDrawingOfTheLocalityIsSaved()
+    {
+        Assert.AreEqual(new LocalityDrawingUpload(LocalityDrawingUploadStatus.Invalid, "NotALocalityDrawing"), await Documents.SaveLocalityDrawingAsync(CountryAdministrator, MeetingVenue, Encoding.UTF8.GetBytes("{}")));
+        Assert.AreEqual(new LocalityDrawingUpload(LocalityDrawingUploadStatus.Invalid, "LocalityDrawingOfAnotherLocality"), await Documents.SaveLocalityDrawingAsync(CountryAdministrator, MeetingVenue, LocalityDrawingFile(registryLocalityId: Storage)));
+    }
+
+    [TestMethod]
+    public async Task ThroughTheApiAnOlderRevisionIsAConflictButTheSameContentIsNot()
+    {
+        var stored = LocalityDrawingFile(revision: 3);
+        await Documents.SaveLocalityDrawingAsync(CountryAdministrator, MeetingVenue, stored);
+
+        Assert.AreEqual(new LocalityDrawingUpload(LocalityDrawingUploadStatus.Conflict, "LocalityDrawingIsOlder"), await Documents.SaveLocalityDrawingAsync(CountryAdministrator, MeetingVenue, LocalityDrawingFile(revision: 3)));
+        Assert.AreEqual(LocalityDrawingUploadStatus.Saved, (await Documents.SaveLocalityDrawingAsync(CountryAdministrator, MeetingVenue, stored)).Status);
+        Assert.AreEqual(LocalityDrawingUploadStatus.Saved, (await Documents.SaveLocalityDrawingAsync(CountryAdministrator, MeetingVenue, LocalityDrawingFile(revision: 4))).Status);
+    }
 
     private DocumentService Documents => new(_factory, new SystemTimeProvider(), new FakeLogger<DocumentService>());
     private LocalityService Localities => new(_factory);

@@ -5,7 +5,14 @@ Contact your *country administrator* for changing your other settings.
 Note that the first email you enter also will be your **login user name**.
 Be sure that you enter your email adresses correctly, otherwise you will not be able to reset your password..
 
-- With a **personal API-key** you can fetch data from **The Module Registry** to your own application or any other pupose.
-To enable your API-key, please contact your *country administrator*.
-Also note that your API-key will change autimatically when you change your password.
+- With a **personal API key**, other apps can use **The Module Registry** in your name.
+**Module Draw** needs it to fetch the module standards, end profiles and meeting venues,
+and to save the drawings you correct or add, when you may edit them, back to the Registry, where everyone can use them.
+You can also use it to fetch data to your own application.
 
+- **To get an API key**, ask your *country administrator* to permit API access for you.
+Your key is then shown in the field **API key** on this page.
+In Module Draw, enter it under **Settings**, in **Module Registry API key**.
+
+- **Keep your API key to yourself.** Anything sent with it is done in your name and with your permissions, so don't share or publish it.
+The key changes when you change your password; then enter the new key in Module Draw and in your other applications.

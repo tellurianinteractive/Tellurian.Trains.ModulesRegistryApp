@@ -71,6 +71,7 @@ public sealed class PublicApiEndpointsTests
 
     [TestMethod]
     [DataRow("/api/cargoes")]
+    [DataRow("/api/catalogue")]
     [DataRow("/api/languages/all/supported")]
     [DataRow("/api/meetings")]
     [DataRow("/api/meetings/1")]
@@ -181,9 +182,9 @@ public sealed class PublicApiEndpointsTests
     }
 
     [TestMethod]
-    public async Task TheCatalogueNeedsNoApiKey()
+    public async Task TheCatalogueIsModuleDrawsFile()
     {
-        var response = await _client.GetAsync("/api/catalogue");
+        var response = await GetAsync("/api/catalogue");
 
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
         Assert.AreEqual("application/json; charset=utf-8", response.Content.Headers.ContentType?.ToString());
@@ -196,7 +197,7 @@ public sealed class PublicApiEndpointsTests
     [DataRow("/api/catalogue?scale=N&country=se", "N", "se")]
     public async Task TheCataloguePassesItsFilters(string url, string? scale, string? country)
     {
-        await _client.GetAsync(url);
+        await GetAsync(url);
 
         Assert.AreEqual((scale, country), _source.LastCatalogueQuery);
     }
@@ -205,6 +206,7 @@ public sealed class PublicApiEndpointsTests
     public async Task ModuleDrawMayFetchTheCatalogue()
     {
         var request = new HttpRequestMessage(HttpMethod.Get, "/api/catalogue");
+        request.Headers.Add(ApiKeyFilter.HeaderName, ValidKey);
         request.Headers.Add("Origin", ModuleDrawOrigin);
 
         var response = await _client.SendAsync(request);
@@ -213,9 +215,20 @@ public sealed class PublicApiEndpointsTests
     }
 
     [TestMethod]
+    public async Task ModuleDrawMaySendTheApiKeyForTheCatalogue()
+    {
+        var response = await PreflightAsync(ModuleDrawOrigin, "GET", "/api/catalogue", ApiKeyFilter.HeaderName);
+
+        Assert.AreEqual(ModuleDrawOrigin, response.Headers.GetValues("Access-Control-Allow-Origin").Single());
+        StringAssert.Contains(string.Join(",", response.Headers.GetValues("Access-Control-Allow-Headers")), ApiKeyFilter.HeaderName, StringComparison.OrdinalIgnoreCase);
+        Assert.IsFalse(response.Headers.Contains("Access-Control-Allow-Credentials"), "No cookies: the user is the API key's.");
+    }
+
+    [TestMethod]
     public async Task OtherOriginsMayNotFetchTheCatalogue()
     {
         var request = new HttpRequestMessage(HttpMethod.Get, "/api/catalogue");
+        request.Headers.Add(ApiKeyFilter.HeaderName, ValidKey);
         request.Headers.Add("Origin", "https://other.example.net");
 
         var response = await _client.SendAsync(request);
@@ -326,12 +339,73 @@ public sealed class PublicApiEndpointsTests
         Assert.IsFalse(response.Headers.Contains("Access-Control-Allow-Origin"));
     }
 
-    private Task<HttpResponseMessage> PreflightAsync(string origin)
+    private const string LocalityDrawingUrl = "/api/localities/9/drawing";
+    private static readonly byte[] LocalityDrawingFile = Encoding.UTF8.GetBytes("""{ "format": "tellurian-drawing", "kind": "Hall" }""");
+
+    [TestMethod]
+    public async Task SavingALocalityDrawingNeedsAnApiKey()
     {
-        var request = new HttpRequestMessage(HttpMethod.Options, DrawingUrl);
+        var response = await PostDrawingAsync(LocalityDrawingFile, apiKey: null, url: LocalityDrawingUrl);
+
+        Assert.AreEqual(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.IsFalse(_source.WasCalled);
+    }
+
+    [TestMethod]
+    public async Task ALocalityDrawingIsSavedForTheKeysUser()
+    {
+        var response = await PostDrawingAsync(LocalityDrawingFile, url: LocalityDrawingUrl);
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        var (userId, localityId, content) = _source.LastLocalityDrawingUpload!.Value;
+        Assert.AreEqual(KeyUserId, userId, "The user of the request is the API key's.");
+        Assert.AreEqual(9, localityId);
+        CollectionAssert.AreEqual(LocalityDrawingFile, content);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.AreEqual(9, json.RootElement.GetProperty("localityId").GetInt32());
+    }
+
+    [TestMethod]
+    [DataRow(LocalityDrawingUploadStatus.NotFound, null, HttpStatusCode.NotFound, "NotFound")]
+    [DataRow(LocalityDrawingUploadStatus.NotAuthorised, null, HttpStatusCode.Forbidden, "NotAuthorized")]
+    [DataRow(LocalityDrawingUploadStatus.Invalid, "NotALocalityDrawing", HttpStatusCode.BadRequest, "NotALocalityDrawing")]
+    [DataRow(LocalityDrawingUploadStatus.Conflict, "LocalityDrawingIsOlder", HttpStatusCode.Conflict, "LocalityDrawingIsOlder")]
+    [DataRow(LocalityDrawingUploadStatus.TooLarge, "UploadFileToLarge", HttpStatusCode.RequestEntityTooLarge, "UploadFileToLarge")]
+    public async Task ALocalityDrawingThatIsNotSavedIsAProblemWithItsReason(LocalityDrawingUploadStatus status, string? messageKey, HttpStatusCode expected, string expectedKey)
+    {
+        _source.LocalityDrawingUploadResult = new(status, messageKey);
+
+        var response = await PostDrawingAsync(LocalityDrawingFile, url: LocalityDrawingUrl);
+
+        Assert.AreEqual(expected, response.StatusCode);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.AreEqual(expectedKey, json.RootElement.GetProperty("key").GetString());
+        Assert.IsFalse(string.IsNullOrWhiteSpace(json.RootElement.GetProperty("title").GetString()));
+    }
+
+    [TestMethod]
+    public async Task ALocalityDrawingLargerThanTheLimitIsNotRead()
+    {
+        var response = await PostDrawingAsync(new byte[DocumentService.MaxLocalityDrawingSize + 1], url: LocalityDrawingUrl);
+
+        Assert.AreEqual(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.IsNull(_source.LastLocalityDrawingUpload);
+    }
+
+    [TestMethod]
+    public async Task ModuleDrawMaySendALocalityDrawing()
+    {
+        var response = await PreflightAsync(ModuleDrawOrigin, url: LocalityDrawingUrl);
+
+        Assert.AreEqual(ModuleDrawOrigin, response.Headers.GetValues("Access-Control-Allow-Origin").Single());
+    }
+
+    private Task<HttpResponseMessage> PreflightAsync(string origin, string method = "POST", string url = DrawingUrl, string headers = $"{ApiKeyFilter.HeaderName},content-type")
+    {
+        var request = new HttpRequestMessage(HttpMethod.Options, url);
         request.Headers.Add("Origin", origin);
-        request.Headers.Add("Access-Control-Request-Method", "POST");
-        request.Headers.Add("Access-Control-Request-Headers", $"{ApiKeyFilter.HeaderName},content-type");
+        request.Headers.Add("Access-Control-Request-Method", method);
+        request.Headers.Add("Access-Control-Request-Headers", headers);
         return _client.SendAsync(request);
     }
 
@@ -368,6 +442,8 @@ public sealed class PublicApiEndpointsTests
         public (string?, string?)? LastCatalogueQuery { get; private set; }
         public (int UserId, int EndProfileId, byte[] Content)? LastDrawingUpload { get; private set; }
         public EndProfileDrawingUpload DrawingUploadResult { get; set; } = new(EndProfileDrawingUploadStatus.Saved, null, 500, 200);
+        public (int UserId, int LocalityId, byte[] Content)? LastLocalityDrawingUpload { get; private set; }
+        public LocalityDrawingUpload LocalityDrawingUploadResult { get; set; } = new(LocalityDrawingUploadStatus.Saved);
         public const string CatalogueFile = """{ "format": "tellurian-drawing", "kind": "Catalogue", "schemaVersion": 2, "content": {} }""";
 
         public Task<EndProfileDrawingUpload> SaveEndProfileDrawingAsync(ClaimsPrincipal principal, int endProfileId, byte[] content)
@@ -375,6 +451,13 @@ public sealed class PublicApiEndpointsTests
             WasCalled = true;
             LastDrawingUpload = (principal.UserId(), endProfileId, content);
             return Task.FromResult(DrawingUploadResult);
+        }
+
+        public Task<LocalityDrawingUpload> SaveLocalityDrawingAsync(ClaimsPrincipal principal, int localityId, byte[] content)
+        {
+            WasCalled = true;
+            LastLocalityDrawingUpload = (principal.UserId(), localityId, content);
+            return Task.FromResult(LocalityDrawingUploadResult);
         }
 
         public List<CargoType> CargoTypes { get; } =

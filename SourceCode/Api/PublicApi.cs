@@ -23,9 +23,9 @@ namespace ModulesRegistry.Api;
 /// for the API key's user and only what that user may change in the app (decided 2026-11-26). A POST answers in the default JSON
 /// format, and its errors are problem details whose <c>key</c> is the resource key of the reason and whose title is its English text.</item>
 /// </list>
-/// One exception, outside the group: the catalogue (<see cref="CataloguePath"/>), a Module Draw catalogue file with the module
-/// standards and end profiles. It needs no API key, since Module Draw fetches it before the user has one, and only the browser app
-/// Module Draw on another origin calls it, so it has a CORS policy (<see cref="CatalogueCorsPolicy"/>) for Module Draw's origins.
+/// The catalogue (<see cref="CataloguePath"/>), a Module Draw catalogue file with the module standards and end profiles, needs an
+/// API key too (since 2026-11-30). The browser app Module Draw on another origin calls it, so it has a CORS policy
+/// (<see cref="CatalogueCorsPolicy"/>) for Module Draw's origins that allows the API key header.
 /// The app's own browser calls are under <c>/app</c> (<c>ModulesRegistry.Endpoints.AppEndpoints</c>), with the sign-in cookie.
 /// </remarks>
 public static class PublicApi
@@ -45,11 +45,18 @@ public static class PublicApi
         "Its revision must be higher than the stored drawing's, unless the content is the same; otherwise 409, since someone else may have saved a newer drawing. " +
         "The end profile gets the drawing's width and height, which the response gives.";
 
+    private const string LocalityDrawingDescription =
+        "The body is a locality drawing file from Module Draw (format tellurian-drawing, kind Hall, at most 1 MB), described by its JSON Schema: " +
+        "https://github.com/tellurianinteractive/Tellurian.Trains.Drawing/blob/master/schemas/hall.v2.json. " +
+        "The locality must exist in the Registry and be a meeting venue, and the file must not name another locality in externalReferences.moduleRegistry.localityId. " +
+        "Its revision must be higher than the stored drawing's, unless the content is the same; otherwise 409, since someone else may have saved a newer drawing.";
+
     private const string CatalogueDescription =
         "A Module Draw catalogue file (format tellurian-drawing, kind Catalogue) with the module standards and the end profiles, " +
         "those with a drawing with their shape. Its format is Module Draw's, described by its JSON Schema: " + CatalogueSchemaUrl + ". " +
         "Each standard and end profile has a GUID derived from the Registry's id, which is also in externalReferences.moduleRegistry. " +
-        "Optional filters: scale, a scale's short name such as H0, and country, a two-letter code, which leaves out the national standards of other countries.";
+        "Optional filters: scale, a scale's short name such as H0, and country, a two-letter code, which leaves out the national standards of other countries. " +
+        "With a country, the catalogue also has the meeting venues in that country as localities, those with a drawing with it.";
 
     extension(IServiceCollection services)
     {
@@ -63,8 +70,8 @@ public static class PublicApi
             .AddScoped<IApiKeyValidator, ApiKeyValidator>()
             .AddCors(options =>
             {
-                options.AddPolicy(CatalogueCorsPolicy, policy => policy.WithOrigins([.. moduleDrawOrigins]).WithMethods(HttpMethods.Get));
                 // No cookies (no AllowCredentials): the user is the API key's.
+                options.AddPolicy(CatalogueCorsPolicy, policy => policy.WithOrigins([.. moduleDrawOrigins]).WithMethods(HttpMethods.Get).WithHeaders(ApiKeyFilter.HeaderName));
                 options.AddPolicy(UploadCorsPolicy, policy => policy.WithOrigins([.. moduleDrawOrigins]).WithMethods(HttpMethods.Post).WithHeaders(ApiKeyFilter.HeaderName, "Content-Type"));
             });
     }
@@ -73,14 +80,13 @@ public static class PublicApi
     {
         public RouteGroupBuilder MapPublicApi()
         {
-            // Outside the group, so without the API key filter; a literal route wins over the group's catch-all.
-            endpoints.MapGet(CataloguePath, GetCatalogueAsync)
+            var api = endpoints.MapGroup(Prefix).AddEndpointFilter<ApiKeyFilter>();
+            api.MapGet("catalogue", GetCatalogueAsync)
                 .WithTags("Catalogue")
-                .WithSummary("The module standards and end profiles as a Module Draw catalogue file. No API key.")
+                .WithSummary("The module standards and end profiles as a Module Draw catalogue file.")
                 .WithDescription(CatalogueDescription)
                 .Produces<System.Text.Json.JsonElement>(StatusCodes.Status200OK, "application/json") // Any JSON: the schema is Module Draw's.
                 .RequireCors(CatalogueCorsPolicy);
-            var api = endpoints.MapGroup(Prefix).AddEndpointFilter<ApiKeyFilter>();
             api.MapGet("cargoes", GetCargoTypesAsync).WithTags("Cargo");
             api.MapGet("languages/all/supported", GetSupportedLanguages).WithTags("Language");
             api.MapGet("meetings/{countryId:int?}", GetMeetingsAsync).WithTags("Meeting");
@@ -88,6 +94,17 @@ public static class PublicApi
                 .WithTags("End profile")
                 .WithSummary("Saves the drawing of an existing end profile from Module Draw. For global administrators and users who may manage end profiles.")
                 .WithDescription(EndProfileDrawingDescription)
+                .Accepts<System.Text.Json.JsonElement>("application/json")
+                .ProducesProblem(StatusCodes.Status400BadRequest)
+                .ProducesProblem(StatusCodes.Status403Forbidden)
+                .ProducesProblem(StatusCodes.Status404NotFound)
+                .ProducesProblem(StatusCodes.Status409Conflict)
+                .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
+                .RequireCors(UploadCorsPolicy);
+            api.MapPost("localities/{id:int}/drawing", PostLocalityDrawingAsync)
+                .WithTags("Locality")
+                .WithSummary("Saves the drawing of an existing meeting venue from Module Draw. For users who may edit the locality.")
+                .WithDescription(LocalityDrawingDescription)
                 .Accepts<System.Text.Json.JsonElement>("application/json")
                 .ProducesProblem(StatusCodes.Status400BadRequest)
                 .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -127,10 +144,28 @@ public static class PublicApi
             EndProfileDrawingUploadStatus.Conflict => Problem(StatusCodes.Status409Conflict, result.MessageKey ?? "EndProfileDrawingIsOlder"),
             _ => Problem(StatusCodes.Status400BadRequest, result.MessageKey ?? "UploadFailed"),
         };
-
-        static ProblemHttpResult Problem(int statusCode, string key) =>
-            TypedResults.Problem(title: key.GetLocalizedString("en"), statusCode: statusCode, extensions: new Dictionary<string, object?> { ["key"] = key });
     }
+
+    /// <summary>Saves a meeting venue's locality drawing from Module Draw (<see cref="DocumentService.SaveLocalityDrawingAsync"/>) for the API key's user.</summary>
+    private static async Task<Results<Ok<LocalityDrawingSaved>, ProblemHttpResult>> PostLocalityDrawingAsync(int id, HttpContext context, IPublicApiSource source)
+    {
+        var content = await ReadBodyAsync(context.Request, DocumentService.MaxLocalityDrawingSize);
+        if (content is null) return Problem(StatusCodes.Status413PayloadTooLarge, DocumentService.FileTooLargeMessage);
+        var result = await source.SaveLocalityDrawingAsync(context.User, id, content);
+        return result.Status switch
+        {
+            LocalityDrawingUploadStatus.Saved => TypedResults.Ok(new LocalityDrawingSaved(id)),
+            LocalityDrawingUploadStatus.NotFound => Problem(StatusCodes.Status404NotFound, "NotFound"),
+            LocalityDrawingUploadStatus.NotAuthorised => Problem(StatusCodes.Status403Forbidden, "NotAuthorized"),
+            LocalityDrawingUploadStatus.TooLarge => Problem(StatusCodes.Status413PayloadTooLarge, result.MessageKey ?? DocumentService.FileTooLargeMessage),
+            LocalityDrawingUploadStatus.Conflict => Problem(StatusCodes.Status409Conflict, result.MessageKey ?? "LocalityDrawingIsOlder"),
+            _ => Problem(StatusCodes.Status400BadRequest, result.MessageKey ?? "UploadFailed"),
+        };
+    }
+
+    /// <summary>A problem details answer whose <c>key</c> is the resource key of the reason and whose title is its English text.</summary>
+    private static ProblemHttpResult Problem(int statusCode, string key) =>
+        TypedResults.Problem(title: key.GetLocalizedString("en"), statusCode: statusCode, extensions: new Dictionary<string, object?> { ["key"] = key });
 
     /// <summary>The request body, or null when it is longer than <paramref name="maxLength"/>; never read further than that.</summary>
     private static async Task<byte[]?> ReadBodyAsync(HttpRequest request, long maxLength)

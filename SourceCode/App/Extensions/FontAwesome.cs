@@ -9,6 +9,7 @@ public static class FontAwesome
     public const string Clone = "fa fa-clone";
     public const string Close = "fa fa-times-circle";
     public const string ClubEvent = "fa fa-home";
+    public const string Copy = "fa fa-copy";
     public const string Country = "fa fa-flag";
     public const string Customer = "fa fa-industry";
     public const string Delete = "fa fa-trash-alt";
@@ -78,6 +79,7 @@ public static class FontAwesome
             {nameof(Clone), Clone },
             {nameof(Close), Close },
             {nameof(ClubEvent), ClubEvent },
+            {nameof(Copy), Copy },
             {nameof(Customer), Customer },
             {nameof(Delete), Delete },
             {nameof(Drawing), Drawing },

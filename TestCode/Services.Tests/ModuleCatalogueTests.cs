@@ -7,6 +7,7 @@ using Catalogue = Tellurian.Trains.Models.Drawings.Catalogue;
 using CatalogueReference = Tellurian.Trains.Models.Drawings.CatalogueReference;
 using DrawnEndProfile = Tellurian.Trains.Models.Drawings.EndProfile;
 using ExternalReferences = Tellurian.Trains.Models.Layouts.ExternalReferences;
+using LocalityDrawing = Tellurian.Trains.Models.Drawings.LocalityDrawing;
 using GeometryPoint = Tellurian.Trains.Models.Drawings.Geometry.Point;
 using PlateShape = Tellurian.Trains.Models.Drawings.PlateShape;
 
@@ -19,7 +20,8 @@ namespace ModulesRegistry.Services.Tests;
 [TestClass]
 public sealed class ModuleCatalogueTests
 {
-    private const int Sweden = 1;
+    private const int Sweden = 1, Denmark = 2;
+    private const int Venue = 1, DrawnVenue = 2, Storage = 3, DanishVenue = 4;
     private const int H0 = 1, N = 2;
     private const int Fremo = 1, Mmm = 2, MmmSummer = 3, FremoN = 4;
     private const int B96 = 1, Mmm480 = 2, Undefined = 3, F1 = 4;
@@ -33,7 +35,9 @@ public sealed class ModuleCatalogueTests
     {
         _factory = new SqliteDbContextFactory();
         await _factory.SeedAsync(new Scale { Id = H0, ShortName = "H0", Denominator = 87 }, new Scale { Id = N, ShortName = "N", Denominator = 160 });
-        await _factory.SeedAsync(new Country { Id = Sweden, EnglishName = "Sweden", IsoCode = "se", DomainSuffix = "se", Languages = "sv" });
+        await _factory.SeedAsync(
+            new Country { Id = Sweden, EnglishName = "Sweden", IsoCode = "se", DomainSuffix = "se", Languages = "sv" },
+            new Country { Id = Denmark, EnglishName = "Denmark", IsoCode = "dk", DomainSuffix = "dk", Languages = "da" });
         await _factory.SeedAsync(
             new Feature { Id = Nem310, Category = FeatureCategories.Wheels, Description = "NEM310" },
             new Feature { Id = Fl6511, Category = FeatureCategories.Couplings, Description = "FL6511" });
@@ -48,7 +52,14 @@ public sealed class ModuleCatalogueTests
         await _factory.SeedAsync(
             new ExternalLink { Id = 1, OwnerType = ExternalLinkOwners.ModuleStandard, OwnerId = Mmm, Purpose = ExternalLinkPurpose.StandardDocument, Href = "https://example.se/mmm.pdf", ContentType = ExternalLinkContentTypes.Pdf, Language = "sv", IsDefault = true },
             new ExternalLink { Id = 2, OwnerType = ExternalLinkOwners.ModuleStandard, OwnerId = Mmm, Purpose = ExternalLinkPurpose.Website, Href = "https://example.se", ContentType = ExternalLinkContentTypes.Html });
-        await _factory.SeedAsync(new Document { Id = 1, FileExtension = "json", ContentType = "application/json", Content = EndProfileFile() });
+        await _factory.SeedAsync(
+            new Document { Id = 1, FileExtension = "json", ContentType = "application/json", Content = EndProfileFile() },
+            new Document { Id = 2, FileExtension = "json", ContentType = "application/json", Content = LocalityDrawingFile() });
+        await _factory.SeedAsync(
+            new Locality { Id = Venue, CountryId = Sweden, Name = "Sporthallen", StreetAddress = "Storgatan 1", PostalCode = "331 30", CityName = "Värnamo", IsMeetingVenue = true },
+            new Locality { Id = DrawnVenue, CountryId = Sweden, Name = "Folkets hus", CityName = "Borås", IsMeetingVenue = true, DrawingId = 2 },
+            new Locality { Id = Storage, CountryId = Sweden, Name = "Garage", CityName = "Jönköping", IsModuleStorage = true },
+            new Locality { Id = DanishVenue, CountryId = Denmark, Name = "Hallen", CityName = "Odense", IsMeetingVenue = true });
         await _factory.SeedAsync(
             new ModuleEndProfile { Id = B96, ScaleId = H0, Designation = "B96", ModuleStandardId = Fremo, DrawingId = 1 },
             new ModuleEndProfile { Id = Mmm480, ScaleId = H0, Designation = "MMM480", ModuleStandardId = Mmm },
@@ -75,6 +86,64 @@ public sealed class ModuleCatalogueTests
             GroundLine = plate.GroundLine(),
         };
         return Encoding.UTF8.GetBytes(new EndProfileExporter().Write(profile, ExportOptions.Default));
+    }
+
+    /// <summary>A locality drawing with its own GUID and name, as drawn in someone's Module Draw.</summary>
+    private static byte[] LocalityDrawingFile()
+    {
+        var drawing = LocalityDrawing.Rectangle("Drawn name", 30000, 20000);
+        drawing.Revision = 4;
+        return Encoding.UTF8.GetBytes(new LocalityDrawingExporter().Write(drawing, ExportOptions.Default));
+    }
+
+    [TestMethod]
+    public async Task WithoutACountryThereAreNoLocalities()
+    {
+        Assert.IsEmpty((await ReadAsync()).Localities);
+    }
+
+    [TestMethod]
+    public async Task TheMeetingVenuesOfTheCountryAreLocalities()
+    {
+        var catalogue = await ReadAsync(country: "SE");
+
+        CollectionAssert.AreEqual(new[] { "Folkets hus", "Sporthallen" }, catalogue.Localities.Select(l => l.Name).ToArray(), "Not storage places, nor venues in other countries.");
+    }
+
+    [TestMethod]
+    public async Task AVenueWithoutDrawingHasOnlyItsData()
+    {
+        var venue = (await ReadAsync(country: "se")).FindLocality(CatalogueIds.Locality(Venue))!;
+
+        Assert.AreEqual("Sporthallen", venue.Name);
+        Assert.AreEqual("Storgatan 1, 331 30 Värnamo", venue.Address);
+        Assert.AreEqual("SE", venue.Country);
+        Assert.AreEqual(Venue, ExternalReferences.ModuleRegistryId(venue.ExternalReferences, ExternalReferences.LocalityId));
+        Assert.IsNull(venue.Drawing);
+    }
+
+    [TestMethod]
+    public async Task ADrawnVenueHasItsDrawingWithTheRegistrysData()
+    {
+        var venue = (await ReadAsync(country: "SE")).FindLocality(CatalogueIds.Locality(DrawnVenue))!;
+
+        Assert.IsNotNull(venue.Drawing);
+        Assert.AreEqual(CatalogueIds.Locality(DrawnVenue), venue.Drawing.Id, "The drawing has the locality's id.");
+        Assert.AreEqual("Folkets hus", venue.Drawing.Name);
+        Assert.AreEqual(4, venue.Drawing.Revision);
+        Assert.AreEqual(DrawnVenue, ExternalReferences.ModuleRegistryId(venue.Drawing.ExternalReferences, ExternalReferences.LocalityId));
+    }
+
+    [TestMethod]
+    public async Task AVenueDrawingThatCantBeReadGivesAVenueWithoutDrawing()
+    {
+        await using (var dbContext = _factory.CreateDbContext())
+        {
+            (await dbContext.Documents.FindAsync(2))!.Content = [1, 2, 3];
+            await dbContext.SaveChangesAsync();
+        }
+
+        Assert.IsNull((await ReadAsync(country: "SE")).FindLocality(CatalogueIds.Locality(DrawnVenue))!.Drawing);
     }
 
     private async Task<Catalogue> ReadAsync(string? scale = null, string? country = null)

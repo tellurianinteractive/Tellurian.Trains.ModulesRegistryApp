@@ -268,6 +268,39 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
         return new(EndProfileDrawingUploadStatus.Saved, null, width, height);
     }
 
+    /// <summary>The largest locality drawing accepted, as on the locality page.</summary>
+    public const long MaxLocalityDrawingSize = 1024 * 1024;
+
+    /// <summary>
+    /// Saves the drawing of an existing meeting venue from Module Draw, through the public API: only for those who may edit the
+    /// locality (as on the locality page), only a locality drawing file that the locality drawing importer reads and that names no
+    /// other locality, and only when it isn't older than the stored drawing: its revision must be higher than the stored one's,
+    /// unless the content is the same, so a drawing saved by someone else in between isn't replaced.
+    /// </summary>
+    public async Task<LocalityDrawingUpload> SaveLocalityDrawingAsync(ClaimsPrincipal? principal, int localityId, byte[] content)
+    {
+        using var dbContext = Factory.CreateDbContext();
+        var locality = await dbContext.Localities.AsNoTracking().SingleOrDefaultAsync(l => l.Id == localityId);
+        if (locality is not { IsMeetingVenue: true }) return new(LocalityDrawingUploadStatus.NotFound);
+        if (!await dbContext.MayEditLocalityAsync(principal, locality))
+        {
+            Denied(principal, "upload", nameof(Locality), localityId);
+            return new(LocalityDrawingUploadStatus.NotAuthorised);
+        }
+        if (content.LongLength > MaxLocalityDrawingSize) return new(LocalityDrawingUploadStatus.TooLarge, FileTooLargeMessage);
+        if (LocalityDrawings.ErrorKey(content) is string errorKey) return new(LocalityDrawingUploadStatus.Invalid, errorKey);
+        if (LocalityDrawings.NamedLocalityId(content) is int named && named != localityId) return new(LocalityDrawingUploadStatus.Invalid, "LocalityDrawingOfAnotherLocality");
+        if (locality.DrawingId is int drawingId)
+        {
+            var stored = await dbContext.Documents.AsNoTracking().Where(d => d.Id == drawingId).Select(d => d.Content).SingleOrDefaultAsync();
+            if (stored is not null && !stored.AsSpan().SequenceEqual(content) &&
+                LocalityDrawings.Revision(stored) is int storedRevision && LocalityDrawings.Revision(content) <= storedRevision)
+                return new(LocalityDrawingUploadStatus.Conflict, "LocalityDrawingIsOlder");
+        }
+        var (count, message, _) = await SaveAsync(principal, content, locality, LocalityDrawings.FileExtension, MaxLocalityDrawingSize);
+        return count == 0 ? new(LocalityDrawingUploadStatus.Invalid, message) : new(LocalityDrawingUploadStatus.Saved);
+    }
+
     /// <summary>
     /// For deleting a module or station: removes the documents it refers to, saved by the caller in the same save as
     /// the delete, so no orphans are left. A document belongs to one object only (by design), so nothing else refers

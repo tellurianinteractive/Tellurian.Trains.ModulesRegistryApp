@@ -42,13 +42,42 @@ public static class LocalityDrawings
         var drawing = result.Item;
         drawing.Name = locality.Name;
         drawing.Address = locality.FullAddress.OrNullIfEmpty;
-        drawing.ExternalReferences ??= [];
-        using var reference = JsonDocument.Parse($$"""{"localityId":{{locality.Id}}}""");
-        drawing.ExternalReferences[ExternalReferenceKey] = reference.RootElement.Clone();
+        drawing.ExternalReferences = ExternalReferences.WithModuleRegistryId(drawing.ExternalReferences, ExternalReferences.LocalityId, locality.Id);
         return Encoding.UTF8.GetBytes(new LocalityDrawingExporter().Write(drawing, ExportOptions.Default));
+    }
+
+    /// <summary>The drawing's revision, which Module Draw steps up when it is saved; none for a file that can't be read.</summary>
+    public static int? Revision(byte[] content)
+    {
+        var result = new LocalityDrawingImporter().Import(Text(content));
+        return result.IsFailure ? null : result.Item.Revision;
+    }
+
+    /// <summary>
+    /// The Registry's id of the locality the drawing names in its external reference, or null when it names none. A drawing sent
+    /// for one locality must not name another.
+    /// </summary>
+    public static int? NamedLocalityId(byte[] content)
+    {
+        var result = new LocalityDrawingImporter().Import(Text(content));
+        return result.IsFailure ? null : ExternalReferences.ModuleRegistryId(result.Item.ExternalReferences, ExternalReferences.LocalityId);
     }
 
     /// <summary>The text of a drawing file, without a byte order mark.</summary>
     public static string Text(byte[] content) =>
         content.AsSpan().StartsWith(Encoding.UTF8.Preamble) ? Encoding.UTF8.GetString(content, 3, content.Length - 3) : Encoding.UTF8.GetString(content);
 }
+/// <summary>How a locality drawing sent through the public API went (<see cref="DocumentService.SaveLocalityDrawingAsync"/>).</summary>
+public enum LocalityDrawingUploadStatus
+{
+    Saved,
+    /// <summary>No such locality, or it isn't a meeting venue, which alone has a locality drawing.</summary>
+    NotFound,
+    NotAuthorised,
+    TooLarge,
+    Invalid,
+    Conflict,
+}
+
+/// <summary>The result of a locality drawing sent through the public API: the status, and the resource key of why it wasn't saved.</summary>
+public sealed record LocalityDrawingUpload(LocalityDrawingUploadStatus Status, string? MessageKey = null);
