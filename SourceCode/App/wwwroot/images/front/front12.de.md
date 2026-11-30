@@ -1,0 +1,1 @@
+﻿*Ørmen ist ein schöner kleiner Haltepunkt mit einem Ladegleis für Güter.*

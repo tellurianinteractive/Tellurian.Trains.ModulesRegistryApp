@@ -1,0 +1,1 @@
+﻿*Green Cargo mit Re und der berühmten Rc 1290, 2006 in der ursprünglichen Farbgebung neu lackiert.*

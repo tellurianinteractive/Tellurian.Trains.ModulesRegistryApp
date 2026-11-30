@@ -1,0 +1,1 @@
+﻿*Ørmen is a beautiful small halt with a siding for cargo.*

@@ -1,0 +1,1 @@
+﻿*Ørmen er en vakker liten holdeplass med et sidespor for gods.*
