@@ -144,7 +144,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             return await GetContent(stream, (int)file.Size);
         }, documentedObject, fileExtension, maxFileSize);
 
-    /// <summary>As <see cref="SaveAsync(ClaimsPrincipal?, IBrowserFile, object?, string?, long)"/>, with content already read, as from the public API.</summary>
+    /// <summary>As <see cref="SaveAsync(ClaimsPrincipal?, IBrowserFile, object?, string?, long)"/>, with content already read, as from the public API (which checks first that an end profile drawing names no other end profile).</summary>
     public Task<(int Count, string Message, Document? Entity)> SaveAsync(ClaimsPrincipal? principal, byte[] content, object? documentedObject, string? fileExtension, long maxFileSize) =>
         SaveAsync(principal, content.LongLength, () => Task.FromResult(content), documentedObject, fileExtension, maxFileSize);
 
@@ -179,10 +179,15 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
 
         var content = await readContent();
         // A locality drawing must be a locality drawing file Module Draw can read, a module drawing a module file of this module and an end profile
-        // drawing an end profile file of this end profile; the user is told why not.
+        // drawing an end profile file; the user is told why not. An end profile drawing may name another end profile, when it was
+        // started from that one's drawing: it is stored naming this one (the public API refuses it before calling this).
         if (target is Locality && LocalityDrawings.ErrorKey(content) is string errorKey) return (0, errorKey, null);
         if (target is Module drawnModule && fileExtension == ModuleDrawings.FileExtension && ModuleDrawings.ErrorKey(content, drawnModule.Id) is string moduleErrorKey) return (0, moduleErrorKey, null);
-        if (target is ModuleEndProfile drawnProfile && EndProfileDrawings.ErrorKey(content, drawnProfile.Id) is string profileErrorKey) return (0, profileErrorKey, null);
+        if (target is ModuleEndProfile drawnProfile)
+        {
+            if (EndProfileDrawings.ErrorKey(content) is string profileErrorKey) return (0, profileErrorKey, null);
+            if (EndProfileDrawings.IsOfAnotherEndProfile(content, drawnProfile.Id)) content = EndProfileDrawings.WithRegistryData(content, drawnProfile.Id);
+        }
         // A module takes what comes from its drawing: rail systems, measures and features (ModuleExtensionsForDrawings.TakeFromDrawing).
         if (target is Module measuredModule && fileExtension == ModuleDrawings.FileExtension && ModuleDrawings.SharedData(content) is { } shared)
         {

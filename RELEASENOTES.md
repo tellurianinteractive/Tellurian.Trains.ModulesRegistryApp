@@ -1,6 +1,10 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 1.20.3
+Released 2026-12-01
+- An end profile drawing started from another end profile's drawing can be uploaded on the end profile page.
+- The menu item Module standards is no longer highlighted on the end profile pages.
 ## Release 1.20.2
 Released 2026-11-30
 - More photos from module meetings on the start page, with captions in all languages.

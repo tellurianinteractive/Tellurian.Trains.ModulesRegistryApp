@@ -169,11 +169,21 @@ public sealed class EndProfileDrawingTests
     }
 
     [TestMethod]
-    public async Task OnlyAnEndProfileFileOfTheEndProfileIsUploaded()
+    public async Task OnlyAnEndProfileFileIsUploaded()
     {
         Assert.AreEqual("NotAnEndProfileDrawing", (await Documents.SaveAsync(Administrator, new FakeFile(Encoding.UTF8.GetBytes("{}")), new ModuleEndProfile { Id = EndProfileId }, EndProfileDrawings.FileExtension, 100_000)).Message);
-        Assert.AreEqual("EndProfileDrawingOfAnotherEndProfile", (await Documents.SaveAsync(Administrator, new FakeFile(EndProfileFile(OtherEndProfileId)), new ModuleEndProfile { Id = EndProfileId }, EndProfileDrawings.FileExtension, 100_000)).Message);
         Assert.IsNull((await _factory.FindAsync<ModuleEndProfile>(EndProfileId))!.DrawingId);
+    }
+
+    [TestMethod]
+    public async Task ADrawingStartedFromAnotherEndProfileIsUploadedNamingThisOne()
+    {
+        var (count, _, document) = await Documents.SaveAsync(Administrator, new FakeFile(EndProfileFile(OtherEndProfileId)), new ModuleEndProfile { Id = EndProfileId }, EndProfileDrawings.FileExtension, 100_000);
+
+        Assert.AreEqual(1, Math.Sign(count));
+        Assert.AreEqual(document!.Id, (await _factory.FindAsync<ModuleEndProfile>(EndProfileId))!.DrawingId);
+        var stored = (await _factory.FindAsync<Document>(document.Id))!.Content;
+        Assert.AreEqual(EndProfileId, ExternalReferences.ModuleRegistryId(Read(stored).ExternalReferences, ExternalReferences.EndProfileId));
     }
 
     [TestMethod]

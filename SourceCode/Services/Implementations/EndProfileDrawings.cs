@@ -20,19 +20,29 @@ public static class EndProfileDrawings
     /// The resource key of why <paramref name="content"/> isn't a drawing of the end profile <paramref name="endProfileId"/>, or null
     /// when it is: a file that the end profile importer can't read, or one whose Registry reference names another end profile.
     /// </summary>
-    public static string? ErrorKey(byte[] content, int endProfileId)
+    public static string? ErrorKey(byte[] content, int endProfileId) =>
+        ErrorKey(content) ?? (IsOfAnotherEndProfile(content, endProfileId) ? "EndProfileDrawingOfAnotherEndProfile" : null);
+
+    /// <summary>
+    /// The resource key of why <paramref name="content"/> isn't an end profile drawing, or null when it is, whatever end profile its
+    /// Registry reference names: an upload on the end profile page may start from the drawing of another end profile (2026-12-01).
+    /// </summary>
+    public static string? ErrorKey(byte[] content)
     {
         var result = new EndProfileImporter().Import(Text(content));
-        if (result.IsFailure)
+        if (result.IsSuccess) return null;
+        return result.Messages.FirstOrDefault()?.Code switch
         {
-            return result.Messages.FirstOrDefault()?.Code switch
-            {
-                FileErrorCode.NewerVersion or FileErrorCode.MigrationMissing => "EndProfileDrawingNewerVersion",
-                _ => "NotAnEndProfileDrawing",
-            };
-        }
-        var referredId = result.Item.ExternalReferences.ModuleRegistryId(ExternalReferences.EndProfileId);
-        return referredId is int id && id != endProfileId ? "EndProfileDrawingOfAnotherEndProfile" : null;
+            FileErrorCode.NewerVersion or FileErrorCode.MigrationMissing => "EndProfileDrawingNewerVersion",
+            _ => "NotAnEndProfileDrawing",
+        };
+    }
+
+    /// <summary>True when <paramref name="content"/> is an end profile file whose Registry reference names another end profile.</summary>
+    public static bool IsOfAnotherEndProfile(byte[] content, int endProfileId)
+    {
+        var result = new EndProfileImporter().Import(Text(content));
+        return result.IsSuccess && result.Item.ExternalReferences.ModuleRegistryId(ExternalReferences.EndProfileId) is int id && id != endProfileId;
     }
 
     /// <summary>
