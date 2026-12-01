@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 1.20.4
+Released 2026-12-01
+- A downloaded end profile drawing has the end profile's name from the Registry.
 ## Release 1.20.3
 Released 2026-12-01
 - An end profile drawing started from another end profile's drawing can be uploaded on the end profile page.

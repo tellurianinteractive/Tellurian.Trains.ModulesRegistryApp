@@ -7,7 +7,7 @@ namespace ModulesRegistry.Services.Implementations;
 
 /// <summary>
 /// The drawing of a module end profile: an end profile file from Module Draw (<c>.endprofile.json</c>), checked with the end profile
-/// importer when uploaded. It is stored as uploaded; the Registry's id of the end profile is written into it when it is read
+/// importer when uploaded. It is stored as uploaded; the Registry's id and designation of the end profile are written into it when it is read
 /// (<see cref="WithRegistryData"/>). A first step of the design in the Schedules repository, Documentation/OperationLocations.md
 /// section 6.8: no GUID column yet.
 /// </summary>
@@ -46,14 +46,15 @@ public static class EndProfileDrawings
     }
 
     /// <summary>
-    /// The end profile file with the Registry's id of the end profile in its external reference. The content as stored, when it can't
-    /// be read.
+    /// The end profile file with the Registry's id of the end profile in its external reference, and its designation when given, so
+    /// a designation changed in the Registry is also the drawing's (as in the catalogue). The content as stored, when it can't be read.
     /// </summary>
-    public static byte[] WithRegistryData(byte[] content, int endProfileId)
+    public static byte[] WithRegistryData(byte[] content, int endProfileId, string? designation = null)
     {
         var result = new EndProfileImporter().Import(Text(content));
         if (result.IsFailure) return content;
         var profile = result.Item;
+        if (designation?.Trim().OrNullIfEmpty is string name) profile.Designation = name;
         profile.ExternalReferences = ExternalReferences.WithModuleRegistryId(profile.ExternalReferences, ExternalReferences.EndProfileId, endProfileId);
         return Encoding.UTF8.GetBytes(new EndProfileExporter().Write(profile, ExportOptions.Default));
     }

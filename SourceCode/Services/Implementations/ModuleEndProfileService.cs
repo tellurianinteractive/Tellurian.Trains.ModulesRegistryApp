@@ -36,8 +36,8 @@ public class ModuleEndProfileService(IDbContextFactory<ModulesDbContext> factory
     }
 
     /// <summary>
-    /// The drawing of an end profile (<see cref="EndProfileDrawings"/>), for every signed-in user, with the Registry's id written into
-    /// it (<see cref="EndProfileDrawings.WithRegistryData"/>); null when the end profile has none.
+    /// The drawing of an end profile (<see cref="EndProfileDrawings"/>), for every signed-in user, with the Registry's id and designation
+    /// written into it (<see cref="EndProfileDrawings.WithRegistryData"/>); null when the end profile has none.
     /// </summary>
     public async Task<(ModuleEndProfile EndProfile, byte[] Content)?> FindDrawingAsync(ClaimsPrincipal? principal, int endProfileId)
     {
@@ -51,7 +51,7 @@ public class ModuleEndProfileService(IDbContextFactory<ModulesDbContext> factory
         if (profile?.DrawingId is not int documentId) return null;
         var content = await dbContext.Documents.Where(d => d.Id == documentId).Select(d => d.Content).SingleOrDefaultAsync().ConfigureAwait(false);
         if (content is null) return null;
-        return (profile, EndProfileDrawings.WithRegistryData(content, profile.Id));
+        return (profile, EndProfileDrawings.WithRegistryData(content, profile.Id, profile.Designation));
     }
 
     /// <summary>

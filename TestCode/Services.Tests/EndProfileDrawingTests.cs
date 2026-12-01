@@ -117,6 +117,13 @@ public sealed class EndProfileDrawingTests
     }
 
     [TestMethod]
+    public void TheRegistrysDesignationIsWrittenIntoTheFile()
+    {
+        Assert.AreEqual("B96 new", Read(EndProfileDrawings.WithRegistryData(EndProfileFile(), EndProfileId, " B96 new ")).Designation);
+        Assert.AreEqual("Drawn B96", Read(EndProfileDrawings.WithRegistryData(EndProfileFile(), EndProfileId, " ")).Designation);
+    }
+
+    [TestMethod]
     public void AFileThatCantBeReadIsGivenAsStored()
     {
         byte[] content = [1, 2, 3];
@@ -194,7 +201,7 @@ public sealed class EndProfileDrawingTests
     }
 
     [TestMethod]
-    public async Task EveryoneGetsTheDrawingWithTheRegistrysId()
+    public async Task EveryoneGetsTheDrawingWithTheRegistrysIdAndDesignation()
     {
         await Documents.SaveAsync(Administrator, new FakeFile(EndProfileFile()), new ModuleEndProfile { Id = EndProfileId }, EndProfileDrawings.FileExtension, 100_000);
         var documentId = (await _factory.FindAsync<ModuleEndProfile>(EndProfileId))!.DrawingId!.Value;
@@ -204,6 +211,7 @@ public sealed class EndProfileDrawingTests
 
         Assert.IsNotNull(drawing);
         Assert.AreEqual(EndProfileId, ExternalReferences.ModuleRegistryId(Read(drawing.Value.Content).ExternalReferences, ExternalReferences.EndProfileId));
+        Assert.AreEqual("B96", Read(drawing.Value.Content).Designation);
         Assert.IsTrue(download.IsEndProfileDrawing);
         CollectionAssert.AreEqual(drawing.Value.Content, download.Content);
         Assert.IsNull(await EndProfiles.FindDrawingAsync(null, EndProfileId));
