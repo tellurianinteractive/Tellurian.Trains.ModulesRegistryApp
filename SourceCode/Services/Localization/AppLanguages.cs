@@ -16,7 +16,8 @@ namespace ModulesRegistry.Services.Localization;
 /// <item>Languages that only have a country and a flag.</item>
 /// </list>
 /// The first language is the default, and English (en-GB) is also the neutral language of the resources.
-/// Hungarian and Polish have partial translations for printing waybills, but aren't user interface languages.
+/// The languages with cargo names (Dutch, Polish, Italian and French) also have partial translations for printing waybills,
+/// and so has Hungarian; they aren't user interface languages.
 /// </remarks>
 public static class AppLanguages
 {

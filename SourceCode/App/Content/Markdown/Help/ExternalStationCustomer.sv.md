@@ -26,7 +26,7 @@ Det enklaste är att använda *vagnar*, men andra mer avancerade mängder kan an
 och då måste användaren räkna ut hur många vagnar som verkligen behövs med hänsyn till varje vagnstyps kapacitet.
 #### Annat...-fälten
 Fyll bara i de här fälten för att ersätta det som anges för *kunden* och den valda *lasttypen*:
-- **Annat vagnslittera** ersätter de förvalda vagnslitterorna för den valda *lasttypen*.
+- **Annan vagnslittera** ersätter de förvalda vagnslitterorna för den valda *lasttypen*.
 - **Annat namn** gör det möjligt att ersätta namnet på *lasttypen*.
 Observera att namnen på *lasttyper* finns på flera språk, men ditt *andra namn* gör det inte.
 - **Från år** och **Upp till år** ska bara fyllas i om det är historiskt relevant och skiljer sig från kundens *öppnad år* och *stängd år*.

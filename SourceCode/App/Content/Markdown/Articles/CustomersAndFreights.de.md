@@ -1,12 +1,12 @@
 ﻿## Frachtkunden und Frachten
-Ein wichtiger Teil einer Fahrplansitzung sind Frachten. Sie können auf zwei Arten gesteuert werden:
+Ein wichtiger Teil des Fahrplanbetriebs sind Frachten. Sie können auf zwei Arten gesteuert werden:
 - Wagen in festen Umläufen, die nach Fahrplan verkehren.
 - Wagenladungen, die mit Frachtbriefen gesteuert werden.
 
 ### Frachtbriefe
 Im **Modulregister** entstehen Frachtbriefe auf zwei Arten:
 - **Pro Bahnhof:** Frachtbriefe für die Frachtkunden eines Bahnhofs, die gespeichert werden und von Treffen zu Treffen wiederverwendet werden können.
-- **Pro Treffen-Arrangement:** Frachtbriefe für Frachten zwischen den Bahnhöfen eines Arrangements auf einem Treffen.
+- **Pro Anlage eines Treffens:** Frachtbriefe für Frachten zwischen den Bahnhöfen einer Anlage auf einem Treffen.
 
 Du schreibst die Frachtbriefe nicht selbst. Das **Modulregister** erstellt sie, indem es die Frachtflüsse sendender und empfangender Frachtkunden abgleicht.
 
@@ -26,9 +26,9 @@ Ein Frachtfluss kann auch Jahre und Wochentage haben. Ohne eigene Jahre hat ein 
 - Zwischen Modulbahnhöfen müssen das **Hauptthema** (Europa oder Nordamerika) und der **Maßstab** übereinstimmen. Externe Stationen haben beides nicht und passen deshalb immer.
 - Die **Jahre** der beiden Frachtflüsse müssen sich überschneiden, und die Güterart muss in diesem Zeitraum existieren. So werden die Frachtbriefe historisch korrekt.
 
-**Güter ohne NHM-Code** wie Stückgut, Post und Expressgut werden nicht mit einzelnen Bahnhöfen abgeglichen, da das Tausende von Frachtbriefen ergäbe. Sie gehen zur oder von der *repräsentativen Station* der Region Deines Bahnhofs. Ein Bahnhof ohne Region oder in einer Region ohne repräsentative Station erhält keine solchen Frachtbriefe.
+**Güter ohne NHM-Code** wie Stückgut, Post und Expressgut werden nicht mit einzelnen Bahnhöfen abgeglichen, da das Tausende von Frachtbriefen ergäbe. Sie gehen zur oder von der *repräsentativen Station* der Region Deines Bahnhofs. Ein Bahnhof in einer Region ohne repräsentative Station erhält keine solchen Frachtbriefe, und ein Bahnhof ohne Region erhält überhaupt keine Frachtbriefe.
 
-**In einem Treffen-Arrangement** handeln die Bahnhöfe des Arrangements miteinander, auch über Landesgrenzen hinweg. Externe Stationen sind nicht dabei, und die Frachtflüsse müssen in den Jahren des Arrangements in Betrieb sein.
+**In der Anlage eines Treffens** handeln die Bahnhöfe der Anlage miteinander, auch über Landesgrenzen hinweg. Externe Stationen sind nicht dabei, und die Frachtflüsse müssen in den Jahren der Anlage in Betrieb sein.
 
 ### Frachtbriefe erstellen, anpassen und drucken
 Auf der Frachtbriefseite eines Frachtkunden erstellt **Aktualisieren** die Frachtbriefe für alle Frachtflüsse des Kunden. Ein Frachtbrief zwischen zwei Modulbahnhöfen gehört zum empfangenden Kunden und wird vom empfangenden Bahnhof gedruckt. Du kannst jederzeit erneut aktualisieren: Nur neue Treffer werden hinzugefügt, und Deine vorhandenen Frachtbriefe behalten ihre Druckanzahl.

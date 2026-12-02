@@ -420,6 +420,12 @@
   <data name="Container" xml:space="preserve">
     <value>Container</value>
   </data>
+  <data name="Containers" xml:space="preserve">
+    <value>Containrar</value>
+  </data>
+  <data name="Trainsets" xml:space="preserve">
+    <value>Tågsätt</value>
+  </data>
   <data name="Copied" xml:space="preserve">
     <value>Kopierade</value>
   </data>
@@ -1756,7 +1762,7 @@
     <value>Annat till-år</value>
   </data>
   <data name="OtherWagonClass" xml:space="preserve">
-    <value>Annat vagnslittera</value>
+    <value>Annan vagnslittera</value>
   </data>
   <data name="OverheadLineFeature" xml:space="preserve">
     <value>Har kontaktledning?</value>
@@ -2926,7 +2932,7 @@
     <value>Filen är inte en lokalritning från Module Draw.</value>
   </data>
   <data name="LocalityDrawingNewerVersion" xml:space="preserve">
-    <value>Lokalritningen är från en nyare version av Module Draw än vad modulregistret kan läsa.</value>
+    <value>Lokalritningen är från en nyare version av Module Draw än vad Modulregistret kan läsa.</value>
   </data>
   <data name="ModuleDrawing" xml:space="preserve">
     <value>Modulritning</value>
@@ -2938,10 +2944,10 @@
     <value>Filen är inte en modulritning från Module Draw.</value>
   </data>
   <data name="ModuleDrawingNewerVersion" xml:space="preserve">
-    <value>Modulritningen är från en nyare version av Module Draw än vad modulregistret kan läsa.</value>
+    <value>Modulritningen är från en nyare version av Module Draw än vad Modulregistret kan läsa.</value>
   </data>
   <data name="ModuleDrawingOfAnotherModule" xml:space="preserve">
-    <value>Modulritningen hör till en annan modul i modulregistret.</value>
+    <value>Modulritningen hör till en annan modul i Modulregistret.</value>
   </data>
   <data name="EndProfileDrawing" xml:space="preserve">
     <value>Ändprofilritning</value>
@@ -2953,19 +2959,19 @@
     <value>Filen är inte en ändprofilritning från Module Draw.</value>
   </data>
   <data name="EndProfileDrawingNewerVersion" xml:space="preserve">
-    <value>Ändprofilritningen är från en nyare version av Module Draw än vad modulregistret kan läsa.</value>
+    <value>Ändprofilritningen är från en nyare version av Module Draw än vad Modulregistret kan läsa.</value>
   </data>
   <data name="EndProfileDrawingOfAnotherEndProfile" xml:space="preserve">
-    <value>Ändprofilritningen hör till en annan ändprofil i modulregistret.</value>
+    <value>Ändprofilritningen hör till en annan ändprofil i Modulregistret.</value>
   </data>
   <data name="LocalityDrawingOfAnotherLocality" xml:space="preserve">
-    <value>Lokalritningen hör till en annan lokal i modulregistret.</value>
+    <value>Lokalritningen hör till en annan lokal i Modulregistret.</value>
   </data>
   <data name="LocalityDrawingIsOlder" xml:space="preserve">
-    <value>Lokalritningen är äldre än den i modulregistret, som någon annan kan ha sparat. Importera katalogen igen och gör ändringen på den senaste ritningen.</value>
+    <value>Lokalritningen är äldre än den i Modulregistret, som någon annan kan ha sparat. Importera katalogen igen och gör ändringen på den senaste ritningen.</value>
   </data>
   <data name="EndProfileDrawingIsOlder" xml:space="preserve">
-    <value>Ändprofilritningen är äldre än den i modulregistret, som någon annan kan ha sparat. Importera katalogen igen och gör ändringen på den senaste ritningen.</value>
+    <value>Ändprofilritningen är äldre än den i Modulregistret, som någon annan kan ha sparat. Importera katalogen igen och gör ändringen på den senaste ritningen.</value>
   </data>
   <data name="UploadFailed" xml:space="preserve">
     <value>Filen kunde inte laddas upp.</value>

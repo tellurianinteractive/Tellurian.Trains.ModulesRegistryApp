@@ -3,7 +3,7 @@
 about your modules and operation locations in the Module Registry.**
 
 ### What defines a module?
-When entering module data in the Module Register, think of a module
+When entering module data in the Module Registry, think of a module
 as a track piece that has a *standard end profile* at its ends.
 This means that the module can be connected to any other module with
 a compatible end profile.
@@ -17,18 +17,18 @@ but non-standard internal module joints.
 Sometimes a multi-section module can be combined in several variants.
 Perhaps the order of the internal sections can be changed, or some sections can be omitted.
 
-The module register supports module variants. You can use the same module name for all variants,
+The Module Registry supports module variants. You can use the same module name for all variants,
 but provide separate data, documentation and drawings for each variant.
 
 Regarding cargo customers, only register these in the largest or full variant of your module. 
 When you use a smaller variant, simply do not use waybills that don't apply.
 
-### When is a module also a an operation location?
-All modules that have a *traffic operational function* should also be listed as an *operation location* in the module register.
+### When is a module also an operation location?
+All modules that have a *traffic operational function* should also be listed as an *operation location* in the Module Registry.
 Operation characteristics are things that affect train control and scheduling.
 Examples of operation locations are:
 - A *branch*, i.e. a module with a switch to at least one siding or a junction.
-- A *stop*, a place where trains eventually have to stop, like a halt or station, 
+- A *stop*, a place where trains may have to stop, like a halt or station, 
 - A *shunting yard*, also a *shadow yard*.
 
 #### Operation location documentation
@@ -44,10 +44,10 @@ to know where the freight wagons should be placed.
 
 
 #### Variants of an Operation location
-A variant of a operation location is essentially a variant of the module.
+A variant of an operation location is essentially a variant of the module.
 However, there are a few additional things to consider:
-- *Freight customers*: You must enter all freight customers and their load flow on
-largest variant, and nothing on the other variants.
+- *Freight customers*: You must enter all freight customers and their cargo flows on
+the largest variant, and nothing on the other variants.
 When you then create and print waybills, you get a complete set.
 If you then attend a module meeting with a smaller variant, you simply do not use
 waybills for the shipping customers who are not in that variant.

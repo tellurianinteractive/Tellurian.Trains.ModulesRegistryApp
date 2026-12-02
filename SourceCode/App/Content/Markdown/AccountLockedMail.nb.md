@@ -1,4 +1,4 @@
-Kontoen din på *Modulregistret* ble nettopp låst etter for mange mislykkede innloggingsforsøk.
+Kontoen din på *Modulregisteret* ble nettopp låst etter for mange mislykkede innloggingsforsøk.
 
 Hvis det ikke var deg, kan noen forsøke å få tilgang til kontoen din.
 

@@ -21,13 +21,13 @@ Andre dage end *daglig* er kun relevante for træf, hvor togene køres efter uge
 - **Retning** angiver, om kunden leverer (*send* eller *eksport*) eller modtager (*modtage* eller *import*) lasten.
 *Import* og *eksport* matcher fragtbreve på tværs af grænser, *send* og *modtage*
 matcher kun fragtbreve med kunder i samme land.
-- **Mængde** og **Mængdenhed** er mængden af last i hver forsendelse.
+- **Mængde** og **Mængdeenhed** er mængden af last i hver forsendelse.
 Det enkleste er at bruge *vogne*, men andre mere avancerede mængder kan bruges,
 og så skal brugeren selv beregne, hvor mange vogne der faktisk skal bruges i forhold til hver vogntypes kapacitet.
 #### Andet...-felterne
 Udfyld kun disse felter for at erstatte det, der er angivet for *kunden* og den valgte *lasttype*:
 - **Anden vognklasse** erstatter de forvalgte vognklasser for den valgte *lasttype*.
 - **Andet navn** giver mulighed for at erstatte navnet på *lasttypen*.
-Bemærk, at navnene på *lasttyper* findes på flere sprog, men dit *andet navn* gør ikke.
+Bemærk, at navnene på *lasttyper* findes på flere sprog, men det gør dit *andet navn* ikke.
 - **Fra år** og **Op til år** skal kun udfyldes, hvis det er historisk relevant og afviger fra kundens *åbnet år* og *lukket år*.
 Udfyld især ikke *op til år*, hvis laststrømmen skal fortsætte *indtil videre*.

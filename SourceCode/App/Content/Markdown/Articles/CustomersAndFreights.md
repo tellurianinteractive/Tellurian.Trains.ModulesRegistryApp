@@ -1,5 +1,5 @@
 ## Freight customers and freights
-An important part of a timetable session is freights. They can be controlled in two ways:
+An important part of a timetable session is freight. They can be controlled in two ways:
 - Wagons in fixed turns, running to a timetable.
 - Wagon loads controlled by waybills.
 
@@ -26,7 +26,7 @@ A cargo flow can also have years and days of the week. Without years of its own,
 - Between module stations, the **main theme** (Europe or North America) must be the same, and the **scale** too. External stations have neither, so they match regardless.
 - The **years** of the two cargo flows must overlap, and the cargo must exist within that period. This makes the waybills historically correct.
 
-**Cargo without an NHM code**, such as general cargo, mail and express goods, doesn't match individual stations, since that would give thousands of waybills. It goes to or from the *representative station* of your station's region. A station without a region, or in a region without a representative station, gets no such waybills.
+**Cargo without an NHM code**, such as general cargo, mail and express goods, doesn't match individual stations, since that would give thousands of waybills. It goes to or from the *representative station* of your station's region. A station in a region without a representative station gets no such waybills, and a station without a region gets no waybills at all.
 
 **In a meeting layout**, the stations of the layout trade with each other, also across country borders. External stations are not included, and the cargo flows must be in operation within the layout's years.
 

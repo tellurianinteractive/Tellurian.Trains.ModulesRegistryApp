@@ -420,6 +420,12 @@
   <data name="Container" xml:space="preserve">
     <value>Container</value>
   </data>
+  <data name="Containers" xml:space="preserve">
+    <value>Containers</value>
+  </data>
+  <data name="Trainsets" xml:space="preserve">
+    <value>Trainsets</value>
+  </data>
   <data name="Copied" xml:space="preserve">
     <value>Copied</value>
   </data>
@@ -595,7 +601,7 @@
     <value>20' Dry container</value>
   </data>
   <data name="DryContainer40" xml:space="preserve">
-    <value>40' Dry contrainer</value>
+    <value>40' Dry container</value>
   </data>
   <data name="DryContainers10" xml:space="preserve">
     <value>10' Dry containers</value>
@@ -604,7 +610,7 @@
     <value>20' Dry containers</value>
   </data>
   <data name="DryContainers40" xml:space="preserve">
-    <value>40' Dry contrainers</value>
+    <value>40' Dry containers</value>
   </data>
   <data name="DualMode" xml:space="preserve">
     <value>Dual mode</value>

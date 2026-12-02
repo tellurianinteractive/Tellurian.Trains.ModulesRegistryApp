@@ -32,7 +32,7 @@ public sealed class AppTextsTests
     public void SameResultAsTheResourceManager()
     {
         var keys = new[] { "AppName", "Users", "Canceled", "In the morning", "NoSuchKey", "Days" };
-        foreach (var language in new[] { "en", "sv", "de", "da", "nb", "hu", "pl" })
+        foreach (var language in new[] { "en", "sv", "de", "da", "nb", "hu", "pl", "nl", "it", "fr" })
         {
             var culture = new CultureInfo(language);
             foreach (var key in keys)

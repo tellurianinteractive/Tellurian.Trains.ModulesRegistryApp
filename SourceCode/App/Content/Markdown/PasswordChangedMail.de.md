@@ -1,6 +1,6 @@
-Dein Passwort für *die Modulregistrierung* wurde soeben geändert.
+Dein Passwort für *das Modulregister* wurde soeben geändert.
 
-Falls Du diese Änderung nicht vorgenommen hast, wende Dich bitte umgehend an Deinen *Länderadministrator*.
+Falls Du diese Änderung nicht vorgenommen hast, wende Dich bitte umgehend an Deinen *Landesadministrator*.
 
 Bitte beachte, dass im Rahmen dieser Änderung auch Dein persönlicher API-Schlüssel neu erzeugt wurde.
 Jede Anwendung, die Deinen API-Schlüssel verwendet, muss mit dem neuen Wert aktualisiert werden,

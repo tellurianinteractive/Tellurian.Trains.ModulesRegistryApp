@@ -1,4 +1,4 @@
-﻿- I øjeblikket har du kun tilladelse til at ændre din **e-mailadresse** og din **postadresse**.
+﻿- I øjeblikket har du kun tilladelse til at ændre din **e-mailadresse** og din **bopælsby**.
 Kontakt din *landeadministrator* for at ændre dine andre indstillinger.
 
 - Du kan indtaste mere end én **e-mailadresse**, hver adskilt af et semikolon.
@@ -6,7 +6,7 @@ Bemærk, at den første e-mail, du indtaster, også vil være dit **brugernavn**
 Vær sikker på at du indtaster dine e-mail-adresser korrekt, ellers vil du ikke være i stand til at nulstille din adgangskode.
 
 - Med en **personlig API-nøgle** kan andre apps bruge **Modulregistret** i dit navn.
-**Module Draw** har brug for den til at hente modulstandarder, endeprofiler og mødesteder,
+**Module Draw** har brug for den til at hente modulstandarder, endeprofiler og træfsteder,
 og til at gemme de tegninger, du retter eller tilføjer, når du må ændre dem, i Modulregistret, hvor alle kan bruge dem.
 Du kan også bruge den til at hente data til din egen applikation.
 

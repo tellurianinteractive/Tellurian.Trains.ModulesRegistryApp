@@ -1,2 +1,2 @@
-﻿> **Hast Du Probleme Dich bei der Modulregistrierung anzumelden?**
+﻿> **Hast Du Probleme, Dich beim Modulregister anzumelden?**
 > In manchen Browsern scheint es, dass Du die TAB-Taste *nach* der Eingabe Deines Passworts drücken musst, bevor Du auf die **Anmelden**-Schaltfläche klickst.

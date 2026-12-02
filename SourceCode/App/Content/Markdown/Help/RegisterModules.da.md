@@ -13,9 +13,9 @@ Du kan trække moduler tilbage indtil tilmeldingen lukker,
 så længe de ikke er tildelt en *position* i layoutet eller har noten *medbring alligevel*.
 
 Hvis du har brug for at ændre eller trække moduler tilbage efter tilmeldingen er lukket,
-du skal kontakte den ansvarlige for planlægning af banelayoutet.
+skal du kontakte den ansvarlige for planlægning af banelayoutet.
 
 #### Som træfarrangør
-Træfarrangørerne og mødeadministratorerne i den gruppe, der er ansvarlig for banen, kan tilmelde og afmelde moduler også efter at tilmeldingen er lukket.
+Træfarrangørerne og træfadministratorerne i den gruppe, der er ansvarlig for banen, kan tilmelde og afmelde moduler også efter at tilmeldingen er lukket.
 
 

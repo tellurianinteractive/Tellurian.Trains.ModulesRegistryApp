@@ -1,4 +1,4 @@
-﻿## Hjelp - Registrer deg til ett treff
+﻿## Hjelp - Registrer deg til et treff
 
 ### Som bruker
 Du kan melde deg på for deltakelse på et treff.
@@ -10,10 +10,10 @@ Registrering gjøres i følgende trinn:
 Hvis du tar med moduler, må du vanligvis møte alle dager.
 
 
-> MERK: Du kan ikke avbryte din deltakelse henne, du må kontakte arrangøren og be dem om å avbryte din deltakelse.
+> MERK: Du kan ikke avbryte din deltakelse her, du må kontakte arrangøren og be dem om å avbryte din deltakelse.
 
 #### Som treffarrangør
-Hvis du er treffarrangør, eller møteadministrator i en gruppe som er ansvarlig for en bane, kan du
+Hvis du er treffarrangør, eller treffadministrator i en gruppe som er ansvarlig for en bane, kan du
 registrere enhver *person* fra alle land for deltakelse i treffet, også etter at påmeldingen er stengt.
 Baneadministratorer kan bare registrere deltakere til sin egen bane.
 Etter å ha valgt en person, følger prosedyren de samme trinnene som ovenfor.

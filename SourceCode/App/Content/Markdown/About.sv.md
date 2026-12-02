@@ -8,11 +8,11 @@ samt träffplanering med anmälan av moduler.
 
 #### Avsedda användare
 Alla som är intresserade av att underhålla strukturerad data om *modelljärnvägsmoduler*
-och alla som arrangerar modulräffar.
+och alla som arrangerar *modulträffar*.
 
 #### Kostnadsfritt
 Webbapplikationen är icke-kommersiell och gratis att använda av alla moduljärnvägshobbyister 
-inom Europeiska unionen, Storbrittannien, Schweiz och Norge.
+inom Europeiska unionen, Storbritannien, Schweiz och Norge.
 
 #### Bidra
 Applikationen är utvecklad som *öppen källkod*.
@@ -24,6 +24,6 @@ Du kan bidra till att förbättra *Modulregistret* på flera sätt:
 Du hittar detaljerade riktlinjer för bidrag i länkarna nedan.
 
 #### Teknisk översikt
-Koden är skriven i C #, HTML, CSS och SQL.
+Koden är skriven i C#, HTML, CSS och SQL.
 Den körs i Microsoft Azure.
 Data lagras på servrar inom Europeiska unionen.

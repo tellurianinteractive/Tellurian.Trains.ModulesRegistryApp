@@ -3,8 +3,11 @@ Modulregistret kan användas runt om i Europa och finns på flera språk: engels
 
 #### Ny användare?
 Du behöver en inbjudan. Kontakta din landsadministratör.
-Du hittar dom på [**Kontakt**](/Contact)-sidan.
+Du hittar dem på [**Kontakt**](/Contact)-sidan.
 När du har fått en inbjudan kan du registrera dig och logga in.
+
+#### Befintlig användare?
+Om du redan har ett konto, logga in.
 
 #### Glömt ditt lösenord?
 För att återställa ditt lösenord, klicka på [**Användarinställningar**](/Users/Settings) i menyn.

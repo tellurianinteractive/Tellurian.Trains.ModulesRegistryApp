@@ -1,19 +1,21 @@
 ﻿# Keine Frachtbriefe?
 Frachtbriefe können auf zwei Arten erstellt werden:
-- Für ein bestimmtes treffen.
-- Als Frachtbriefe bei mehreren Besprechungen wiederverwendbar.
+- Für eine bestimmte Anlage eines Treffens.
+- Als Frachtbriefe bei mehreren Treffen wiederverwendbar.
 
 Dass für den Bahnhof keine Frachtbriefe zum Ausdrucken angezeigt werden, kann mehrere Gründe haben:
 
-## Frachtbriefe für Besprechungslayouts
-Meeting-Frachtbriefe sind interne Frachten zwischen in der Bahn vorhandenen Modulen:
+> **Der Bahnhof muss eine *Region* haben.** Ein Bahnhof ohne Region erhält überhaupt keine Frachtbriefe, weder für Treffen noch wiederverwendbare.
+
+## Frachtbriefe für Anlagen eines Treffens
+Treffen-Frachtbriefe sind interne Frachten zwischen Modulen, die in der Anlage des Treffens vorhanden sind:
 - Der Station muss eine *Region* zugeordnet sein.
-- Der Bahnhof muss zum Treffen auf der richtigen Gleisanlage angemeldet werden
-- Der Bahnhof muss Frachtkunden haben, die Güter *empfangen*, die andere Layout-Bahnhöfe versenden. Beachte, dass Du keine Frachtbriefe für Waren erhältst, die Du *versendest*.
-- Wenn die Warenkunden und/oder der Warenfluss ein Start- und/oder Enddatum haben, muss die Gültigkeit innerhalb des Besprechungszeitraums liegen.
+- Der Bahnhof muss für die Anlage des Treffens angemeldet sein.
+- Der Bahnhof muss Frachtkunden haben, die Güter *empfangen*, die andere Bahnhöfe der Anlage versenden. Beachte, dass Du keine Frachtbriefe für Waren erhältst, die Du *versendest*.
+- Wenn die Frachtkunden und/oder der Frachtfluss ein Start- und/oder Enddatum haben, muss die Gültigkeit innerhalb des Zeitraums des Treffens liegen.
 
 ## Wiederverwendbare Frachtbriefe
-Dies sind die Frachtbriefe, die Du für Deine Station erstellst und die bei mehreren Besprechungen wiederverwendet werden können:
+Dies sind die Frachtbriefe, die Du für Deine Station erstellst und die bei mehreren Treffen wiederverwendet werden können:
 - Der Station muss eine *Region* zugeordnet sein.
 - Die Station muss Frachtkunden haben, die Güter *senden* oder *empfangen*, die andere Modulstationen oder externe Stationen versenden.
-- Wenn der Warenkunde und/oder der Warenfluss ein Start- und/oder Enddatum haben, muss die Gültigkeit innerhalb des Gültigkeitszeitraums der Ladungsart liegen. Einige Ladungsarten haben aus historischen Gründen Gültigkeit.
+- Wenn der Frachtkunde und/oder der Frachtfluss ein Start- und/oder Enddatum haben, muss die Gültigkeit innerhalb des Gültigkeitszeitraums der Ladungsart liegen. Einige Ladungsarten haben aus historischen Gründen einen Gültigkeitszeitraum.

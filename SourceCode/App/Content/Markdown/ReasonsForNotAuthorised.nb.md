@@ -4,7 +4,7 @@ Du er ikke autorisert til å se denne siden. Denne siden krever ytterligere rett
 ### Administratorroller
 - **Administrere gruppemedlemmer og deres rettigheter** krever *gruppeadministratorrettigheter* for den spesifikke gruppen.
 - **Administrere grupper og gruppemedlemsmoduler** krever *dataadministratorrettigheter* for den spesifikke gruppen.
-- **Administrere treff** som gruppen arrangerer krever *møteadministratorrettigheter* for den spesifikke gruppen. **Administrere en bane** på et treff krever *møteadministratorrettigheter* i banens ansvarlige gruppe. Landsadministratorer kan administrere treff som arrangeres av grupper i sitt eget land.
+- **Administrere treff** som gruppen arrangerer krever *treffadministratorrettigheter* for den spesifikke gruppen. **Administrere en bane** på et treff krever *treffadministratorrettigheter* i banens ansvarlige gruppe. Landsadministratorer kan administrere treff som arrangeres av grupper i sitt eget land.
 - **Administrere personer/brukere** krever *landsadministratorrettigheter* eller *globale administratorrettigheter*.
 - **API-datatilgang** krever spesiell tilgang og en *API-nøkkel*.
 - **Verifisering av WiFreds** krever spesiell tilgang.
@@ -25,13 +25,13 @@ Vanligvis er dette aktivert som standard, men noen ganger kan informasjonskapsle
 
 #### Du er logget inn
 Selv om du er pålogget,
-du kan noen ganger oppleve at du **ikke er autorisert** til å se en side.
+kan du noen ganger oppleve at du **ikke er autorisert** til å se en side.
 Her er noen vanlige årsaker:
 
 - **Vilkår for bruk er ikke akseptert**.
 Du kan ha godtatt dem første gang du logget på,
 men hver gang *vilkårene for bruk* endres,
-du vil bli bedt om å godkjenne dem igjen.
+vil du bli bedt om å godkjenne dem igjen.
 Hvis du hopper over dette, vil du ikke ha tilgang til sidene dine.
 
 - **Siden er ikke tilgjengelig for vanlige brukere**.

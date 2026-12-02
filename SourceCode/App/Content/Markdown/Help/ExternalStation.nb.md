@@ -2,7 +2,7 @@
 ## Hjelp Ekstern stasjon
 > **MERK**: **En ekstern stasjon må legges inn med historisk korrekte data
 om stasjonen og dens kunder.**
-**Dataene brukes i all lastmatching for stasjonene dine fraktkunder,
+**Dataene brukes i all lastmatching for fraktkundene på stasjonene dine,
 og feil data vil feilaktig matche kunder eller last fra forskjellige perioder**.
 
 - **Navn** må være et navn på en reell stasjon, nåværende eller historisk.

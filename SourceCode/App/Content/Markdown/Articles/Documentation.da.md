@@ -9,10 +9,10 @@ Denne side er en oversigt over de forskellige typer tilgængelig dokumentation.*
 
 ## Retningslinjer for indtastning af data
 Disse artikler giver generelle råd om, hvordan du bruger modulregistret på den bedste måde.
-Formålet er at guide dig til, hvor og hvordan du indtaster data i rækkefølge
+Formålet er at guide dig til, hvor og hvordan du indtaster data for
 at holde data konsistente og med høj kvalitet.
-- [**Stationer og moduler**](Content/articles-modulesandstations) guider dig til at indtaste data om modul og stationer.
-- [**Fragtkunder og fragter**](Content/articles-CustomersAndFreights) guider dig hvordan du opretter frakgtbreve.
+- [**Stationer og moduler**](Content/articles-modulesandstations) guider dig til at indtaste data om moduler og stationer.
+- [**Fragtkunder og fragter**](Content/articles-CustomersAndFreights) guider dig hvordan du opretter fragtbreve.
 
 ## Retningslinjer for administration af modultræf
 - [**Administrer modultræf**](Content/articles-managemodulemeetings) guider dig til, hvordan du administrerer modultræf ved hjælp af Modulregistret.

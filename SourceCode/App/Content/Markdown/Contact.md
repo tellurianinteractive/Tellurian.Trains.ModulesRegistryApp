@@ -2,9 +2,9 @@
 at least one per country where the application is used.
 
 The administrators have access to all functions regarding module and meeting 
-managegent in their respective country. 
+management in their respective country. 
 A global administrator can assist you in any country.
 
 We don't publish contact information. 
-You propably already know how to contact the persons in your country.
+You probably already know how to contact the persons in your country.
 Otherwise, you can make contact through the [FREMO-forum](https://forum.fremo-net.eu/).

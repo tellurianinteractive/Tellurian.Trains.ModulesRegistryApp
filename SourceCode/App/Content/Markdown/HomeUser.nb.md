@@ -1,12 +1,12 @@
 ﻿#### Hjelpetekster
 De fleste skjemaer har hjelpetekster som veileder deg hvordan du fyller ut data. 
-Bare klikk på *spørsmålstegnet* øverst til venstre på siden.
+Bare klikk på *spørsmålstegnet* øverst til høyre på siden.
 
 #### Planlegg modultreffene dine med Modulregisteret
 
 Som en *gruppeadministrator* kan du
-- legge til og vedlikeholde alle gruppemedlemmets moduler.
-- lage og administrere modulmøter.
+- legge til og vedlikeholde alle gruppemedlemmenes moduler.
+- lage og administrere modultreff.
 
 Kontakt en av landadministratorene for å opprette en gruppe og legge deg til som gruppeadministrator.
 Deretter kan du legge til nye medlemmer i gruppen.

@@ -1,5 +1,21 @@
-﻿<!-- LastModified: 2026-11-29T00:00:00Z -->
-Diese Seite enthält einige nützliche Links zu Tools und Hilfsmitteln für vorbereitung die Modultreffen.
+﻿<!-- LastModified: 2026-12-02T00:00:00Z -->
+Diese Seite enthält einige nützliche Links zu Tools und Hilfsmitteln zur Vorbereitung von Modultreffen.
+
+#### KI-Assistent (MCP)
+Das Modulregister hat einen *MCP-Server*, damit Dein KI-Assistent, zum Beispiel Claude, ChatGPT oder GitHub Copilot, für Dich im Register suchen kann:
+Hilfetexte, Modulnormen und Endprofile, Güterarten, Bahnhöfe, externe Bahnhöfe und Güterkunden,
+zum Beispiel wer ein bestimmtes Gut versendet oder empfängt. Er liest nur und gibt nie personenbezogene Daten heraus.
+
+Um ihn in Deinem KI-Assistenten hinzuzufügen, brauchst Du Deinen API-Schlüssel, den Du in Deinen [Benutzereinstellungen](/Users/Settings) findest. Füge einen MCP-Server hinzu mit:
+- **Adresse:** `https://moduleregistry.azurewebsites.net/mcp`
+- **Transport:** Streamable HTTP
+- **Header:** `X-API-Key` mit Deinem API-Schlüssel
+
+Zum Beispiel in Claude Code:
+```
+claude mcp add --transport http module-registry https://moduleregistry.azurewebsites.net/mcp --header "X-API-Key: dein-api-schlüssel"
+```
+Halte Deinen API-Schlüssel geheim, wie ein Passwort. Assistenten, denen man nur eine Adresse geben kann, zum Beispiel Konnektoren in Web-Chats, können ihn noch nicht nutzen.
 
 #### Anleitung zur Lokomotivvorbereitung
 In diesem [Leitfaden](/tools/locopreparationguide) erfährst Du, wie Du Deine Lokomotiven zu Hause oder im Verein vorbereitest, bevor Du zum Treffen reist.
@@ -13,8 +29,8 @@ Die Karten enthalten grundlegende Informationen zu einem Fahrzeug, die für die 
 Karten können in mehreren Sprachen gedruckt werden.
 
 #### Schnelle Uhr in der Cloud
-Dies ist die [schnelle Uhr](https://telluriantrainsclocksappserver.azurewebsites.net/)
-die immer verfügbar sind und keine lokale Installation erfordern.
+Dies ist die [schnelle Uhr](https://telluriantrainsclocksappserver.azurewebsites.net/),
+die immer verfügbar ist und keine lokale Installation erfordern.
 Sie unterstützt die meisten europäischen Sprachen und hat mehr nützliche Funktionen als jede andere schnelle Uhr. Mehr erfahren:
 - Lies die [häufig gestellten Fragen](https://github.com/tellurianinteractive/Tellurian.Trains.ModuleMeetingApp/wiki/Frequently-Asked-Questions)
 - Sieh Dir das [Administratorhandbuch](https://github.com/tellurianinteractive/Tellurian.Trains.ModuleMeetingApp/wiki/Administrators-Manual) an

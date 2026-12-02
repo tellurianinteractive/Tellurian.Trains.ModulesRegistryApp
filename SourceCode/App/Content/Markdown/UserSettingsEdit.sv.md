@@ -1,4 +1,4 @@
-﻿- För närvarande har du endast rätt att ändra din **e-postadress** och din **postadress**.
+﻿- För närvarande har du endast rätt att ändra din **e-postadress** och ditt **ortsnamn**.
 Kontakta din *landsadministratör* för att ändra dina andra inställningar.
 
 - Du kan ange mer än en **e-postadress**, var och en avgränsad med ett semikolon.

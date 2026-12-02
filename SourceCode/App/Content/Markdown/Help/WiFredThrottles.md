@@ -10,13 +10,13 @@ You can find this field on the wiFRED configuration page, see example below.
 You can find this field on the wiFRED configuration page, see example below.
 - **Inventory number** is part of your unique identification number for your wiFREDs.
 You can freely assign the number from 1 in ascending order.
-The identification number is then made up of your FREMO membership number + this inventory number
+The identification number is then made up of your FREMO membership number + this inventory number.
 This number can be used to create barcodes or QR codes, for example to easily program locomotives on wiFREDs.
 - **DCC addresses 1-4** Here you can enter 4 DCC addresses for the four slide switches.
 At the meeting, these can then be automatically programmed onto your wiFRED when you register.
 
 ### wiFRED configuration page
 The configuration page of your wiFRED is available when you connect your computer/tablet/phone to
-Your wiFRED WLAN access point.
+your wiFRED WLAN access point.
 
 ![wiFRED configuration page](/images/help/wiFredConfigurationPage.png)

@@ -1,6 +1,6 @@
-﻿#### Du er invitert til Modulregistret
+﻿#### Du er invitert til Modulregisteret
 
-Modulregistreter en webbapplikasjon for å opprettholde data om modelljernbanemoduler.
+Modulregisteret er en nettapplikasjon for å vedlikeholde data om modelljernbanemoduler.
 Du kan vedlikeholde dine egne moduler og hjelpe andre ved å vedlikeholde moduler for medlemmer i samme gruppe som deg.
 
 Du blir invitert til å bli bruker.
