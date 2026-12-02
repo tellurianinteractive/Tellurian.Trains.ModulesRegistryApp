@@ -1,4 +1,4 @@
-Passordet ditt til *Modulregistret* ble nettopp endret.
+Passordet ditt til *Modulregisteret* ble nettopp endret.
 
 Hvis det ikke var du som gjorde denne endringen, kontakt din *landsadministrator* umiddelbart.
 

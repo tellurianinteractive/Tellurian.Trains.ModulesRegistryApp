@@ -1030,7 +1030,7 @@
     <value>Interne frakter</value>
   </data>
   <data name="InternalWaybills" xml:space="preserve">
-    <value>Interne fraktsedler</value>
+    <value>Interne fraktbrev</value>
   </data>
   <data name="InternationalName" xml:space="preserve">
     <value>Internasjonalt navn</value>
@@ -1108,7 +1108,7 @@
     <value>Er bemannet?</value>
   </data>
   <data name="IsMeetingAdministrator" xml:space="preserve">
-    <value>Er treffadministraør</value>
+    <value>Er treffadministrator</value>
   </data>
   <data name="IsOnlyOwner" xml:space="preserve">
     <value>Er den eneste eieren?</value>
@@ -1273,7 +1273,7 @@
     <value>Administrer vareflyt</value>
   </data>
   <data name="ManageWaybills" xml:space="preserve">
-    <value>Administrer fraktsedler</value>
+    <value>Administrer fraktbrev</value>
   </data>
   <data name="ManufacturedYear" xml:space="preserve">
     <value>Produksjonsår</value>
@@ -1327,7 +1327,7 @@
     <value>Treffdatoer kan ikke endres</value>
   </data>
   <data name="MeetingDoesAcceptRegistrations" xml:space="preserve">
-    <value>Møtearrangør tar ikke imot påmeldinger her.</value>
+    <value>Treffarrangøren tar ikke imot påmeldinger her.</value>
   </data>
   <data name="MeetingIsClosedForRegistration" xml:space="preserve">
     <value>Treffet er stengt for påmelding</value>
@@ -1390,7 +1390,7 @@
     <value>Modul endeprofiler</value>
   </data>
   <data name="ModuleIsRegisteredForUpcomingMeeting" xml:space="preserve">
-    <value>Modulen er registrert for kommende møte</value>
+    <value>Modulen er registrert for kommende treff</value>
   </data>
   <data name="ModuleMeeting" xml:space="preserve">
     <value>Modultreff</value>
@@ -2512,7 +2512,7 @@
     <value>Oppdatering mislyktes</value>
   </data>
   <data name="UpdatingWaybills" xml:space="preserve">
-    <value>Oppdaterer fraktsedler...</value>
+    <value>Oppdaterer fraktbrev...</value>
   </data>
   <data name="UploadDocuments" xml:space="preserve">
     <value>Last opp dokumenter</value>

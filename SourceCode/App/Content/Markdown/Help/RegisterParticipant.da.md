@@ -10,13 +10,13 @@ Tilmelding sker i følgende trin:
 Hvis du medbringer moduler, skal du normalt deltage alle dage.
 
 
-> OBS: Du kan ikke aflyse din deltagelse hende, du skal kontakte arrangøren og bede dem om at aflyse din deltagelse.
+> OBS: Du kan ikke afmelde din deltagelse her, du skal kontakte arrangøren og bede dem om at aflyse din deltagelse.
 
 #### Som træfarrangør
-Hvis du er træfarrangør eller mødeadministrator i en gruppe, der er ansvarlig for en bane, kan du
+Hvis du er træfarrangør eller træfadministrator i en gruppe, der er ansvarlig for en bane, kan du
 tilmelde enhver *person* fra ethvert land til deltagelse i træffet, også efter at tilmeldingen er lukket.
 Baneadministratorer kan kun tilmelde deltagere til deres egen bane.
 Efter at have valgt en person, følger proceduren de samme trin som ovenfor.
 
-> BEMÆRK: Du kan ikke annullere en persons mødedeltagelse, hvis denne person har tilmeldt moduler til en bane.
-> Disse moduler skal først afmeldes af en administrator af gruppen, der er ansvarlig for planlægningen af ​​banen.
+> BEMÆRK: Du kan ikke annullere en persons træfdeltagelse, hvis denne person har tilmeldt moduler til en bane.
+> Disse moduler skal først afmeldes af en administrator af gruppen, der er ansvarlig for planlægningen af banen.

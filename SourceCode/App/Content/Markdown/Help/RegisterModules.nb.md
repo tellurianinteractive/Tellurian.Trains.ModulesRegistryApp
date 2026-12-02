@@ -10,12 +10,12 @@ slik at den kan inneholde mer enn én modul.
 
 **Registrerte moduler** er modulene du har registrert for sporoppsettet.
 Du kan trekke tilbake moduler til registreringen stenger,
-så lenge de ikke er tildelt en *posisjon* i oppsettet eller har lappen *bring likevel*.
+så lenge de ikke er tildelt en *posisjon* i oppsettet eller har merknaden *ta med likevel*.
 
 Hvis du trenger å endre eller trekke tilbake moduler etter at registreringen er stengt,
-du må kontakte den som er ansvarlig for planlegging av sporoppsettet.
+må du kontakte den som er ansvarlig for planlegging av sporoppsettet.
 
 #### Som treffarrangør
-Treffarrangørene og møteadministratorene i gruppen som er ansvarlig for banen kan registrere og kansellere moduler også etter at registreringen er stengt.
+Treffarrangørene og treffadministratorene i gruppen som er ansvarlig for banen kan registrere og kansellere moduler også etter at registreringen er stengt.
 
 

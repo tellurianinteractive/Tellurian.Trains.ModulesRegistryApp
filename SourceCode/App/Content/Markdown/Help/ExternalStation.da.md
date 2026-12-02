@@ -1,7 +1,7 @@
 ﻿## Hjælp Ekstern station
 > **BEMÆRK**: **En ekstern station skal indtastes med historisk korrekte data
 om stationen og dens kunder.**
-**Dataene bruges i enhver fragtmatchning for dine stations fragtkunder,
+**Dataene bruges i enhver fragtmatchning for dine stationers fragtkunder,
 og forkerte data vil forkert matche kunder eller last fra forskellige perioder**.
 
 - **Navn** skal være et navn på en rigtig station, aktuel eller historisk.

@@ -10,10 +10,10 @@ Den første (eller eneste) e-posten brukes når du sender en invitasjon.
 - **Bynavn** på boligen.
 - **Bostedsland**, valgt fra en liste over støttede land.
 - **FREMO-eiersignatur** brukt som prefiks for modulidentitet. Ikke obligatorisk.
-- **FREMO reserverte lokoadresser** er lokoadressene som FREMO har reservert for deg. Ikke obligatorisk.
-Disse adressene vil automatisk bli reservert for personen ved ny registrering for et møteoppsett.
-  > **MERK** Du har kun lov til å registrere reserverte lokoadresser hvis FREMO har reservert dem for deg.
-  > Under ingen andre omstendigheter skal du legge inn lokoadresser her, for eksempel hvis du låner lokoadresse fra
+- **FREMO reserverte adresser** er lokadressene som FREMO har reservert for deg. Ikke obligatorisk.
+Disse adressene vil automatisk bli reservert for personen ved registrering for et sporoppsett på et treff.
+  > **MERK** Du har kun lov til å registrere reserverte lokadresser hvis FREMO har reservert dem for deg.
+  > Under ingen andre omstendigheter skal du legge inn lokadresser her, for eksempel hvis du låner en lokadresse fra
   > en person som lar deg bruke adressen hans/hennes i en periode.
 
 Personopplysninger kan bare legges til eller redigeres av en administrator (global, land eller gruppe).

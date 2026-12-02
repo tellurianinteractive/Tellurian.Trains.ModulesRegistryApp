@@ -1108,7 +1108,7 @@
     <value>Er bemandet?</value>
   </data>
   <data name="IsMeetingAdministrator" xml:space="preserve">
-    <value>Er træf administrator</value>
+    <value>Er træfadministrator</value>
   </data>
   <data name="IsOnlyOwner" xml:space="preserve">
     <value>Er den eneste ejer?</value>
@@ -1129,7 +1129,7 @@
     <value>Er trafikspor?</value>
   </data>
   <data name="IsShadowStation" xml:space="preserve">
-    <value>Er skygge station?</value>
+    <value>Er skyggestation?</value>
   </data>
   <data name="IsSiding" xml:space="preserve">
     <value>Er sidespor?</value>
@@ -1390,7 +1390,7 @@
     <value>Modul endeprofiler</value>
   </data>
   <data name="ModuleIsRegisteredForUpcomingMeeting" xml:space="preserve">
-    <value>Modulet er registreret til det kommende møde</value>
+    <value>Modulet er registreret til det kommende træf</value>
   </data>
   <data name="ModuleMeeting" xml:space="preserve">
     <value>Modultræf</value>
@@ -1957,7 +1957,7 @@
     <value>Mængde</value>
   </data>
   <data name="QuantityUnit" xml:space="preserve">
-    <value>Mængdenhed</value>
+    <value>Mængdeenhed</value>
   </data>
   <data name="Radius" xml:space="preserve">
     <value>Radius</value>
@@ -2902,7 +2902,7 @@
     <value>Kort</value>
   </data>
   <data name="LocalityVisibility" xml:space="preserve">
-    <value>Et mødested vises for alle. Et opbevaringssted, som bruges af en gruppe, vises kun for gruppens medlemmer.</value>
+    <value>Et træfsted vises for alle. Et opbevaringssted, som bruges af en gruppe, vises kun for gruppens medlemmer.</value>
   </data>
   <data name="StoredAt" xml:space="preserve">
     <value>Opbevaringssted</value>
@@ -2911,7 +2911,7 @@
     <value>(ikke synlig for dig)</value>
   </data>
   <data name="VenueLocality" xml:space="preserve">
-    <value>Registreret mødested</value>
+    <value>Registreret træfsted</value>
   </data>
   <data name="LocalityDrawing" xml:space="preserve">
     <value>Lokaletegning</value>

@@ -178,7 +178,7 @@
     <value>Winkel</value>
   </data>
   <data name="AppName" xml:space="preserve">
-    <value>Die Modulregistrierung</value>
+    <value>Das Modulregister</value>
   </data>
   <data name="Approved" xml:space="preserve">
     <value>Genehmigt</value>
@@ -415,7 +415,7 @@
     <value>Kontakt</value>
   </data>
   <data name="ContactPerson" xml:space="preserve">
-    <value>Gesprächspartner</value>
+    <value>Ansprechpartner</value>
   </data>
   <data name="Container" xml:space="preserve">
     <value>Container</value>
@@ -445,7 +445,7 @@
     <value>Land</value>
   </data>
   <data name="CountryAdministrator" xml:space="preserve">
-    <value>Länderadministrator</value>
+    <value>Landesadministrator</value>
   </data>
   <data name="CouplingNotFixed" xml:space="preserve">
     <value>Kupplung nicht fest</value>
@@ -568,7 +568,7 @@
     <value>Angezeigte Reihenfolge</value>
   </data>
   <data name="DO NOT describe what applies to individual track layouts below" xml:space="preserve">
-    <value>Beschreibe NICHT, was unten für einzelne Streckenlayouts gilt! Streckenlayouts hinzufügen.</value>
+    <value>Beschreibe NICHT, was unten für einzelne Anlagen gilt! Anlagen hinzufügen.</value>
   </data>
   <data name="Documentation" xml:space="preserve">
     <value>Dokumentation</value>
@@ -772,7 +772,7 @@
     <value>Vorname</value>
   </data>
   <data name="FirstYear" xml:space="preserve">
-    <value>Erste Jahr</value>
+    <value>Erstes Jahr</value>
   </data>
   <data name="FirstYearInOperation" xml:space="preserve">
     <value>Erstes Jahr in Betrieb</value>
@@ -1036,7 +1036,7 @@
     <value>Internationaler Name</value>
   </data>
   <data name="InventoryNumber" xml:space="preserve">
-    <value>Inventar nummer</value>
+    <value>Inventarnummer</value>
   </data>
   <data name="InvitationSent" xml:space="preserve">
     <value>Einladung versendet</value>
@@ -1120,7 +1120,7 @@
     <value>Ist ein Teil einer Station?</value>
   </data>
   <data name="IsRegisteredInUpcomingMeeting" xml:space="preserve">
-    <value>Ist in einer bevorstehenden Besprechung registriert?</value>
+    <value>Ist für ein bevorstehendes Treffen registriert?</value>
   </data>
   <data name="IsRegistrationPermitted" xml:space="preserve">
     <value>Ist eine Registrierung zulässig?</value>
@@ -1129,7 +1129,7 @@
     <value>Ist geplant?</value>
   </data>
   <data name="IsShadowStation" xml:space="preserve">
-    <value>Ist Schattenbanhof?</value>
+    <value>Ist Schattenbahnhof?</value>
   </data>
   <data name="IsSiding" xml:space="preserve">
     <value>Ist Abstellgleis?</value>
@@ -1150,7 +1150,7 @@
     <value>Ist Sackstation?</value>
   </data>
   <data name="IsThroughTrack" xml:space="preserve">
-    <value>Ist die Spur durch?</value>
+    <value>Ist Durchgangsgleis?</value>
   </data>
   <data name="IsTurntable" xml:space="preserve">
     <value>Ist Wendepunkt?</value>
@@ -1198,7 +1198,7 @@
     <value>Nachname</value>
   </data>
   <data name="LastYear" xml:space="preserve">
-    <value>Letzte Jahr</value>
+    <value>Letztes Jahr</value>
   </data>
   <data name="LatestArrivalTime" xml:space="preserve">
     <value>Späteste Ankunftszeit</value>
@@ -1207,16 +1207,16 @@
     <value>Späteste Ankunftszeit mit Modulen</value>
   </data>
   <data name="Layout" xml:space="preserve">
-    <value>Bahn</value>
+    <value>Anlage</value>
   </data>
   <data name="LayoutModules" xml:space="preserve">
-    <value>Module im Anlage</value>
+    <value>Module in der Anlage</value>
   </data>
   <data name="Layouts" xml:space="preserve">
-    <value>Bahnen</value>
+    <value>Anlagen</value>
   </data>
   <data name="LayoutsYouAreParticipatingIn" xml:space="preserve">
-    <value>Bahnen, an denen Du teilnimmt</value>
+    <value>Anlagen, an denen Du teilnimmst</value>
   </data>
   <data name="Length" xml:space="preserve">
     <value>Länge</value>
@@ -1327,7 +1327,7 @@
     <value>Treffentermine können nicht geändert werden</value>
   </data>
   <data name="MeetingDoesAcceptRegistrations" xml:space="preserve">
-    <value>Der Organisator des Meetings akzeptiert hier keine Anmeldungen.</value>
+    <value>Der Organisator des Treffens akzeptiert hier keine Anmeldungen.</value>
   </data>
   <data name="MeetingIsClosedForRegistration" xml:space="preserve">
     <value>Das Treffen ist wegen Registrierung geschlossen</value>
@@ -1390,7 +1390,7 @@
     <value>Modul endprofilen</value>
   </data>
   <data name="ModuleIsRegisteredForUpcomingMeeting" xml:space="preserve">
-    <value>Das Modul ist für das bevorstehende Meeting registriert</value>
+    <value>Das Modul ist für das bevorstehende Treffen registriert</value>
   </data>
   <data name="ModuleMeeting" xml:space="preserve">
     <value>Modultreffen</value>
@@ -1504,7 +1504,7 @@
     <value>Namensschilder</value>
   </data>
   <data name="NameInLayout" xml:space="preserve">
-    <value>Name auf der Bahn</value>
+    <value>Name in der Anlage</value>
   </data>
   <data name="Netherlands" xml:space="preserve">
     <value>Niederlande</value>
@@ -1894,7 +1894,7 @@
     <value>Scheiben</value>
   </data>
   <data name="PlatformLength" xml:space="preserve">
-    <value>Plattformlänge</value>
+    <value>Bahnsteiglänge</value>
   </data>
   <data name="PleaseReadAndAccept" xml:space="preserve">
     <value>Bitte lies es und scrolle nach unten, um es zu akzeptieren. Dies ist für die Nutzung dieser Anwendung erforderlich.</value>
@@ -1996,7 +1996,7 @@
     <value>Regionen</value>
   </data>
   <data name="Register" xml:space="preserve">
-    <value>Registriren</value>
+    <value>Registrieren</value>
   </data>
   <data name="Registered" xml:space="preserve">
     <value>Registriert</value>
@@ -2122,7 +2122,7 @@
     <value>Datei aussuchen</value>
   </data>
   <data name="SelectOrModifyLayoutParticipation" xml:space="preserve">
-    <value>Teilnahme an der Bahnanlage auswählen oder ändern</value>
+    <value>Teilnahme an der Anlage auswählen oder ändern</value>
   </data>
   <data name="SelectPersonToRegister" xml:space="preserve">
     <value>Wähle die Person aus, die Du registrieren möchtest</value>
@@ -2158,7 +2158,7 @@
     <value>Einstellungen</value>
   </data>
   <data name="ShadowStation" xml:space="preserve">
-    <value>Schattenbanhof</value>
+    <value>Schattenbahnhof</value>
   </data>
   <data name="Shipper" xml:space="preserve">
     <value>Absender</value>
@@ -2764,7 +2764,7 @@
     <value>Bahnhöfe, zu denen andere Module gehören: sie bleiben bei diesen</value>
   </data>
   <data name="LayoutsContactCleared" xml:space="preserve">
-    <value>Bahnen mit der Person als Kontakt: der Kontakt wird entfernt</value>
+    <value>Anlagen mit der Person als Kontakt: der Kontakt wird entfernt</value>
   </data>
   <data name="ModulesOwnedAloneHelp" xml:space="preserve">
     <value>Übertragen Sie jedes Modul an einen neuen Eigentümer oder löschen Sie es. Module, die hier bleiben, werden mit der Person gelöscht. Ein Modul, das für ein noch nicht beendetes Treffen angemeldet ist, kann nur übertragen werden.</value>

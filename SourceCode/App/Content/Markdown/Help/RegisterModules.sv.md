@@ -13,7 +13,7 @@ Du kan dra tillbaka moduler tills registreringen stänger,
 så länge de inte är tilldelade en *position* i banan eller har noteringen *ta med ändå*.
 
 Om du behöver ändra eller dra tillbaka moduler efter att registreringen är stängd,
-du måste kontakta den som ansvarar för planeringen av banan.
+måste du kontakta den som ansvarar för planeringen av banan.
 
 #### Som träffarrangör
 Träffarrangörerna och träffadministratörerna i den grupp som ansvarar för banan kan registrera och avboka moduler även efter att registreringen är stängd.

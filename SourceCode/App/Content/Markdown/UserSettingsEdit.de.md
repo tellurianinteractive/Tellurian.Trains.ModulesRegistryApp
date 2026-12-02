@@ -5,9 +5,9 @@ Wende Dich an Deinen *Landesadministrator*, um Deine anderen Einstellungen zu ä
 Beachte, dass die erste E-Mail-Adresse, die Du eingibst, auch Dein **Benutzername** ist.
 Achte darauf, dass Du Deine E-Mail-Adressen korrekt eingibst, da Du sonst Dein Passwort nicht zurücksetzen kannst.
 
-- Mit einem **persönlichen API-Schlüssel** können andere Apps **The Module Registry** in Deinem Namen nutzen.
+- Mit einem **persönlichen API-Schlüssel** können andere Apps **das Modulregister** in Deinem Namen nutzen.
 **Module Draw** braucht ihn, um die Modulstandards, Endprofile und Veranstaltungsorte für Treffen abzurufen,
-und um Zeichnungen, die Du korrigierst oder hinzufügst, wenn Du sie bearbeiten darfst, in **The Module Registry** zu speichern, wo alle sie nutzen können.
+und um Zeichnungen, die Du korrigierst oder hinzufügst, wenn Du sie bearbeiten darfst, im **Modulregister** zu speichern, wo alle sie nutzen können.
 Du kannst ihn auch nutzen, um Daten für Deine eigene Anwendung abzurufen.
 
 - **Um einen API-Schlüssel zu bekommen**, bitte Deinen *Landesadministrator*, Dir den API-Zugriff zu erlauben.

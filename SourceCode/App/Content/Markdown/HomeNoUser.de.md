@@ -1,6 +1,6 @@
-﻿Du bist authentifiziert, aber es scheint, dass Du nicht mit einem vorhandenen Benutzer in unserer Datenbank übereinstimmst.
+﻿Du bist authentifiziert, aber es scheint, dass Du keinem vorhandenen Benutzer in unserer Datenbank zugeordnet werden kannst.
 Es kann mehrere Gründe geben:
-- Du bist kein erweiterter Benutzer und musst hinzugefügt werden.
-- Du bist bereits Benutzer, aber Deine E-Mail-Adresse stimmt nicht mit der von uns angegebenen überein.
+- Du bist noch kein Benutzer und musst hinzugefügt werden.
+- Du bist bereits Benutzer, aber Deine E-Mail-Adresse stimmt nicht mit der bei uns gespeicherten überein.
 
-Wende Dich in jedem Fall an Deinen Länderadministrator.
+Wende Dich in jedem Fall an Deinen Landesadministrator.

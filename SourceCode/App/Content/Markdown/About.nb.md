@@ -3,11 +3,11 @@ Denne applikasjonen er ment å forbedre planleggingen av *modultreff*,
 også med deltakere fra flere europeiske land.
 
 De viktigste funksjonene er å føre et register over alle *modelljernbanemoduler*,
-inkludert alle detaljer som er nødvendige for planleggingsplanlegging og tidsplaner,
-og møteplanlegging med registrering av moduler.
+inkludert alle detaljer som er nødvendige for planlegging av sporoppsett og ruteplaner,
+og treffplanlegging med registrering av moduler.
 
 #### Tiltenkte brukere
-Alle som er interessert i å opprettholde strukturerte data om *modelljernbanemoduler*
+Alle som er interessert i å vedlikeholde strukturerte data om *modelljernbanemoduler*
 og alle som arrangerer *modultreff*.
 
 #### Gratis
@@ -24,6 +24,6 @@ Du kan bidra til å forbedre *Modulregisteret* på flere måter:
 Du finner detaljerte retningslinjer for bidrag i lenkene nedenfor.
 
 #### Teknisk oversikt
-Koden er skrevet i C #, HTML, CSS og SQL.
+Koden er skrevet i C#, HTML, CSS og SQL.
 Den kjører i Microsoft Azure.
 Data lagres på servere innen EU.

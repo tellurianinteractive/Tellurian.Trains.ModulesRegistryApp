@@ -1,12 +1,12 @@
 ﻿# Ingen fragtbreve?
 Fragtbreve kan oprettes på to måder:
 - Til et specifikt træf.
-- Som fragtbreve genanvendelige ved flere møder.
+- Som fragtbreve genanvendelige ved flere træf.
 
 Der kan være flere årsager til, at der ikke vises fragtbreve til udskrivning for stationen:
 
-## Mødelayout fragtbreve
-Træf interne fragtbreve er fragter mellem moduler, der er til stede i banen:
+## Fragtbreve for træfbaner
+Træfinterne fragtbreve er fragter mellem moduler, der er til stede i banen:
 - Stationen skal tildeles en *region*.
 - Stationen skal registreres på træffet og på den aktuelle bane.
 - Stationen skal have fragtkunder, som *modtager* varer, som andre stationer i banen sender. Bemærk at du ikke får fragtbreve for varer du *sender*.

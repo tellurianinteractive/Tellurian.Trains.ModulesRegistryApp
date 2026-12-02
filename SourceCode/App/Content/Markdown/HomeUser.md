@@ -1,6 +1,6 @@
 ﻿#### Help texts 
 Most forms have help texts that guide you how to fill in data. 
-Just click the *question mark* in the upper left corner of the page.
+Just click the *question mark* in the upper right corner of the page.
 
 #### Plan your module meetings with the Module Registry
 

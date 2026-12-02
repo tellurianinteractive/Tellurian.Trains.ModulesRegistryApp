@@ -20,7 +20,7 @@ public sealed class MergedResourcesTests
     [TestMethod]
     [DataRow("en", "The Module Registry")]
     [DataRow("sv", "Modulregistret")]
-    [DataRow("de", "Die Modulregistrierung")]
+    [DataRow("de", "Das Modulregister")]
     [DataRow("da", "Modulregistret")]
     [DataRow("nb", "Modulregisteret")]
     public void LocalizerFindsTheTextsInEveryLanguage(string language, string expected)

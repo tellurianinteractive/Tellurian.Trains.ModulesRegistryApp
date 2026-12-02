@@ -6,7 +6,7 @@ En viktig del av ett trafikspel är frakter. De kan styras på två sätt:
 ### Fraktsedlar
 I **Modulregistret** görs fraktsedlar på två sätt:
 - **Per station:** fraktsedlar för en stations godskunder, som sparas och kan återanvändas från träff till träff.
-- **Per träffanläggning:** fraktsedlar för frakter mellan stationerna i en anläggning på en träff.
+- **Per bana på en träff:** fraktsedlar för frakter mellan stationerna i en bana på en träff.
 
 Du skriver inte fraktsedlarna själv. **Modulregistret** skapar dem genom att matcha avsändande och mottagande godskunders godsflöden.
 
@@ -28,7 +28,7 @@ Ett godsflöde kan också ha årtal och veckodagar. Utan egna årtal har godsfl�
 
 **Gods utan NHM-kod**, som styckegods, post och expressgods, matchas inte mot enskilda stationer, eftersom det skulle ge tusentals fraktsedlar. Det går till eller från den *representativa stationen* i din stations region. En station utan region, eller i en region utan representativ station, får inga sådana fraktsedlar.
 
-**På en träffanläggning** handlar anläggningens stationer med varandra, även över landsgränser. Externa stationer är inte med, och godsflödena måste vara i drift under anläggningens årtal.
+**I en bana på en träff** handlar banans stationer med varandra, även över landsgränser. Externa stationer är inte med, och godsflödena måste vara i drift under banans årtal.
 
 ### Skapa, anpassa och skriva ut fraktsedlar
 På en godskunds sida för fraktsedlar skapar **Uppdatera** fraktsedlarna för alla kundens godsflöden. En fraktsedel mellan två modulstationer hör till den mottagande kunden och skrivs ut av den mottagande stationen. Du kan uppdatera igen när du vill: bara nya matchningar läggs till, och de fraktsedlar du har behåller sitt antal att skriva ut.

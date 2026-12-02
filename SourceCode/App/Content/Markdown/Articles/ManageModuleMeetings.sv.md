@@ -13,13 +13,13 @@ Deltagare kan endast registrera moduler om de är närvarande på den tid som kr
 Den sistnämnda listan omfattar även alla registrerade moduler, med sammanfattningsdata för varje modul.
 Listorna kan filtreras och skrivas ut, till exempel skrivas ut till PDF och skickas till deltagarna för att verifiera sin registrering.
 Det är också möjligt att skicka mail eller kopiera mailadresser till deltagare på träffen eller endast till deltagare på en specifik bana.
-Dessa mail kommer att skickas via din privata post.
+Dessa mail kommer att skickas via din privata e-post.
 
 ## Andra alternativ
-Om du bara vill publicera en modulträff i kalendern lägger du bara till träffsdata.
+Om du bara vill publicera en modulträff i kalendern lägger du bara till träffdata.
 Det är inte nödvändigt att lägga till banor.
 Men om du gör det, avmarkera dem som *öppna för registrering*.
 Då kommer banornas namn att synas i kalendern, men ingen registrering av deltagare kommer att vara möjlig.
 
-Du behöver inte använda fritextbeskrivningarna för träffen och de ensilda banorna.
+Du behöver inte använda fritextbeskrivningarna för träffen och de enskilda banorna.
 Om du istället lägger till en *extern länk* för träffen öppnas denna sida i ett separat webbläsarfönster.

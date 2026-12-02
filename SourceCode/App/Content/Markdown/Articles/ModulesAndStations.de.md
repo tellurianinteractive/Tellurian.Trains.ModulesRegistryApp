@@ -1,12 +1,12 @@
 ﻿## Module und Betriebsstandorte
-**Dieser Artikel gibt einen Überblick, wie Du Daten am besten eingibst
-über Deine Module und Betriebsstandorte im Modulregister.**
+**Dieser Artikel gibt einen Überblick, wie Du Daten über Deine Module
+und Betriebsstandorte am besten im Modulregister eingibst.**
 
 ### Was definiert ein Modul?
 Denke bei der Eingabe von Moduldaten in das Modulregister an ein Modul
 als Schienenstück, das an seinen Enden ein *Standard-Endprofil* hat.
-Das bedeutet, dass das Modul mit jedem anderen Modul verbunden werden kann
-ein kompatibles Endprofil.
+Das bedeutet, dass das Modul mit jedem anderen Modul mit
+kompatiblem Endprofil verbunden werden kann.
 
  
 Ein *Modul* kann auch aus mehreren Abschnitten bestehen.
@@ -24,32 +24,32 @@ Bei Frachtkunden erfasse diese bitte nur in der größten bzw. Vollvariante Dein
 Bei der kleineren Variante verzichte bitte auf die Verwendung nicht zutreffender Frachtbriefe.
 
 ### Wann ist ein Modul auch ein Betriebsstandort?
-Alle Module, die eine *verkehrsbetriebliche Funktion* haben, sollten auch als *Betriebsstandort* im Modulverzeichnis aufgeführt werden.
+Alle Module, die eine *verkehrsbetriebliche Funktion* haben, sollten auch als *Betriebsstandort* im Modulregister aufgeführt werden.
 Betriebsmerkmale sind Dinge, die die Zugsteuerung und -planung beeinflussen.
 Beispiele für Betriebsfunktionen sind:
-- Ein *Abzweig*, d. h. ein Modul mit einer Weiche zu mindestens einem Abstellgleis oder einer Kreuzung.
-- Eine *Haltestelle*, wo Züge zum Fahrgastwechsel halten können,
+- Ein *Abzweig*, d. h. ein Modul mit einer Weiche zu mindestens einem Abstellgleis oder zu einer abzweigenden Strecke.
+- Eine *Haltestelle*, ein Ort, an dem Züge möglicherweise halten müssen, wie ein Haltepunkt oder ein Bahnhof,
 - Ein *Rangierbahnhof*, auch ein *Schattenbahnhof*.
 
 #### Dokumentation der Betriebsstandorte
-Du solltest die folgenden Unterlagen für Deine Betriebsstandort bereitstellen:
+Du solltest die folgenden Unterlagen für Deinen Betriebsstandort bereitstellen:
 - Wie das Steuerungssystem gestartet, verwendet und heruntergefahren wird.
 - Eine Skizze mit Platz für jeden Versandkunden und Stellplätzen für Güterwagen zum Be- oder Entladen.
 
-Im Modulregister kannst Du den Standort der Be- oder Entladestellen dokumentieren
-mit Text und einer Hintergrundfarbe.
+Im Modulregister kannst Du den Standort der Be- oder Entladestellen
+mit Text und einer Hintergrundfarbe dokumentieren.
 Wenn Du dies tust, werden die Frachtbriefe es auch enthalten,
 was es dem Schichtpersonal zusammen mit Deiner Skizze leicht macht
-um zu wissen, wo die Güterwagen abgestellt werden sollen.
+zu erkennen, wo die Güterwagen abgestellt werden sollen.
 
 
-#### Varianten einer Betriebsstandort
-Eine Variante einer Betriebsstandort ist im Wesentlichen eine Variante des Moduls.
+#### Varianten eines Betriebsstandorts
+Eine Variante eines Betriebsstandorts ist im Wesentlichen eine Variante des Moduls.
 Es gibt jedoch ein paar zusätzliche Dinge zu beachten:
-- *Frachtkunden*: Du musst alle Frachtkunden und deren Lastfluss eintragen
-größte Variante und nichts auf den anderen Varianten.
+- *Frachtkunden*: Du musst alle Frachtkunden und deren Frachtflüsse bei der
+größten Variante eintragen und bei den anderen Varianten nichts.
 Wenn Du dann Frachtbriefe erstellst und druckst, erhältst Du ein komplettes Set.
-Wenn Du dann mit einer kleineren Variante an einer Modultreffe teilnimmst, nutzt Du diese einfach nicht
-Frachtbriefe für die Versandkunden, die nicht in dieser Variante sind.
-- *Anweisungen*: Gegebenenfalls musst Du die Dokumentation der Betriebsstandort an Varianten anpassen.
+Wenn Du dann mit einer kleineren Variante an einem Modultreffen teilnimmst, nutzt Du die
+Frachtbriefe für die Versandkunden, die nicht in dieser Variante sind, einfach nicht.
+- *Anweisungen*: Gegebenenfalls musst Du die Dokumentation des Betriebsstandorts an jede Variante anpassen.
 

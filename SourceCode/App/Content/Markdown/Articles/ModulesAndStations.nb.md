@@ -6,7 +6,7 @@ om modulene og driftsplasser dine i modulregisteret.**
 Når du legger inn moduldata i Modulregisteret, tenk på en modul
 som et sporstykke som har en *standard endeprofil* i endene.
 Dette betyr at modulen kan kobles til en hvilken som helst annen modul med
-en kompatibel sluttprofil.
+en kompatibel endeprofil.
 
  
 En *modul* kan også bestå av mer enn én seksjon.
@@ -26,9 +26,9 @@ Når du bruker en mindre variant, må du rett og slett ikke bruke fraktbrev som 
 ### Når er en modul også en driftsplass?
 Alle moduler som har en *trafikkoperativ funksjon* bør også oppføres som en *driftsplass* i modulregisteret.
 Driftsegenskaper er ting som påvirker togstyring og ruteplanlegging.
-Eksempler på operasjonelle funksjoner er:
-- En *forgrening*, dvs. en modul med bryter til minst ett sidespor eller et veikryss.
-- Et *stopp*, der tog kan stoppe for passasjerbytte,
+Eksempler på driftsplasser er:
+- En *forgrening*, dvs. en modul med sporveksel til minst ett sidespor, eller en sporforgrening.
+- Et *stopp*, et sted der tog kan måtte stoppe, som en holdeplass eller stasjon,
 - En *skiftebanegård*, også en *skyggebanegård*.
 
 #### Dokumentasjon av driftsplasser
@@ -38,7 +38,7 @@ Du bør oppgi følgende dokumentasjon for driftsplassen din:
 
 I Modulregisteret kan du dokumentere plasseringen av laste- eller lossestedene
 med tekst og bakgrunnsfarge.
-Hvis du gjør det, vil fraktsedlene også inkludere denne informasjon,
+Hvis du gjør det, vil fraktbrevene også inkludere denne informasjon,
 som sammen med skissen din gjør det enkelt for skiftpersonalet
 å vite hvor godsvognene skal plasseres.
 
@@ -46,10 +46,10 @@ som sammen med skissen din gjør det enkelt for skiftpersonalet
 #### Varianter av en driftsplass
 En variant av en driftsplass er i hovedsak en variant av modulen.
 Det er imidlertid noen flere ting å vurdere:
-- *Fraktkunder*: Du må legge inn alle fraktkunder og deres lasteflyt videre
+- *Fraktkunder*: Du må legge inn alle fraktkunder og deres laststrømmer på den
 største varianten, og ingenting på de andre variantene.
-Når du så lager og skriver ut fraktsedler får du et komplett sett.
+Når du så lager og skriver ut fraktbrev får du et komplett sett.
 Deltar du da på et modultreff med en mindre variant, bruker du rett og slett ikke
-fraktsedler for fraktkundene som ikke er i den varianten.
-- *Instruksjoner*: Du må overjene at tilpasse dokumentasjon for hver variant.
+fraktbrev for fraktkundene som ikke er i den varianten.
+- *Instruksjoner*: Tilpass dokumentasjonen for hver variant om nødvendig.
 
