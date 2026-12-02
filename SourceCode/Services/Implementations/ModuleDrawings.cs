@@ -22,19 +22,42 @@ public static class ModuleDrawings
     /// The resource key of why <paramref name="content"/> isn't a drawing of the module <paramref name="moduleId"/>, or null when it is:
     /// a file that the module importer can't read, or one whose Registry reference names another module (a copied file).
     /// </summary>
-    public static string? ErrorKey(byte[] content, int moduleId)
+    public static string? ErrorKey(byte[] content, int moduleId) =>
+        ErrorKey(content) ?? (IsOfAnotherModule(content, moduleId) ? "ModuleDrawingOfAnotherModule" : null);
+
+    /// <summary>
+    /// The resource key of why <paramref name="content"/> isn't a module drawing, or null when it is, whatever module its Registry
+    /// reference names: an upload on the module page may start from the drawing of another module (2026-12-01).
+    /// </summary>
+    public static string? ErrorKey(byte[] content)
     {
         var result = new ModuleImporter().Import(Text(content));
-        if (result.IsFailure)
+        if (result.IsSuccess) return null;
+        return result.Messages.FirstOrDefault()?.Code switch
         {
-            return result.Messages.FirstOrDefault()?.Code switch
-            {
-                FileErrorCode.NewerVersion or FileErrorCode.MigrationMissing => "ModuleDrawingNewerVersion",
-                _ => "NotAModuleDrawing",
-            };
-        }
-        var referredId = result.Item.Module.ExternalReferences.ModuleRegistryId(ExternalReferences.ModuleId);
-        return referredId is int id && id != moduleId ? "ModuleDrawingOfAnotherModule" : null;
+            FileErrorCode.NewerVersion or FileErrorCode.MigrationMissing => "ModuleDrawingNewerVersion",
+            _ => "NotAModuleDrawing",
+        };
+    }
+
+    /// <summary>True when <paramref name="content"/> is a module file whose Registry reference names another module.</summary>
+    public static bool IsOfAnotherModule(byte[] content, int moduleId)
+    {
+        var result = new ModuleImporter().Import(Text(content));
+        return result.IsSuccess && result.Item.Module.ExternalReferences.ModuleRegistryId(ExternalReferences.ModuleId) is int id && id != moduleId;
+    }
+
+    /// <summary>
+    /// The module file with only the Registry's external reference changed to name the module <paramref name="moduleId"/>. The content
+    /// as stored, when it can't be read.
+    /// </summary>
+    public static byte[] WithModuleId(byte[] content, int moduleId)
+    {
+        var result = new ModuleImporter().Import(Text(content));
+        if (result.IsFailure) return content;
+        var file = result.Item;
+        file.Module.ExternalReferences = ExternalReferences.WithModuleRegistryId(file.Module.ExternalReferences, ExternalReferences.ModuleId, moduleId);
+        return Encoding.UTF8.GetBytes(new ModuleExporter().Write(file, ExportOptions.Default));
     }
 
     /// <summary>

@@ -3,19 +3,21 @@ Den här sidan innehåller några användbara länkar till riktlinjer och progra
 
 #### AI-assistent (MCP)
 Modulregistret har en *MCP-server*, så att din AI-assistent, till exempel Claude, ChatGPT eller GitHub Copilot, kan söka i registret åt dig:
-hjälptexter, modulstandarder och ändprofiler, godsslag, stationer, externa stationer och godskunder,
-till exempel vem som skickar eller tar emot ett visst gods. Den läser bara och lämnar aldrig ut personuppgifter.
+hjälptexter, modulstandarder och ändprofiler, godsslag, stationer, externa stationer och godskunder, modulträffar och deras träfflokaler,
+till exempel vem som skickar eller tar emot ett visst gods. Den kan också lägga till ett nytt godsslag åt dig, efter att ha kontrollerat att det inte finns något liknande, att namnen får plats på fraktsedlarna och att en NHM-kod passar. Annars läser den bara, och den lämnar aldrig ut personuppgifter.
 
 För att lägga till den i din AI-assistent behöver du din API-nyckel, som du hittar i dina [användarinställningar](/Users/Settings). Lägg till en MCP-server med:
 - **Adress:** `https://moduleregistry.azurewebsites.net/mcp`
 - **Transport:** Streamable HTTP
-- **Header:** `X-API-Key` med din API-nyckel
+- **Header:** `X-API-Key` med din API-nyckel, eller `Authorization: Bearer` med din API-nyckel om assistenten bara kan skicka en bearer-token
 
 Till exempel i Claude Code:
 ```
 claude mcp add --transport http module-registry https://moduleregistry.azurewebsites.net/mcp --header "X-API-Key: din-api-nyckel"
 ```
 Håll din API-nyckel hemlig, som ett lösenord. Assistenter som bara kan få en adress, till exempel kopplingar i webbchattar, kan inte använda den ännu.
+
+**Obs:** två anrop utan giltig API-nyckel, saknad eller fel, spärrar din adress i en vecka, så kontrollera nyckeln och headern innan du ansluter.
 
 #### Guide för att förbereda lok till modulträff
 Denna [guide](/tools/locopreparationguide) berättar hur du förbereder dina lok hemma eller i klubben innan du reser till modulträffen.

@@ -19,7 +19,7 @@ public interface ILoginHandler
     Task SignInAsync(HttpContext context, string username, string password);
 }
 
-internal sealed class LoginHandler(UserService userService, IMailSender mailSender, ContentService contentService, ILogger<LoginHandler> logger) : ILoginHandler
+internal sealed class LoginHandler(UserService userService, IMailSender mailSender, ContentService contentService, UserActivityRecorder activity, ILogger<LoginHandler> logger) : ILoginHandler
 {
     public async Task SignInAsync(HttpContext context, string username, string password)
     {
@@ -57,7 +57,11 @@ internal sealed class LoginHandler(UserService userService, IMailSender mailSend
                 new(AppClaimTypes.ObjectId, user.ObjectId.ToString()),
                 new(ClaimTypes.Email, user.EmailAddress),
             };
-            if (await TrySignInAsync(context, user, claims)) logger.SignedIn(user.Id);
+            if (await TrySignInAsync(context, user, claims))
+            {
+                logger.SignedIn(user.Id);
+                activity.Record(user.Id, UserActivityKind.SignIn);
+            }
         }
         else
         {

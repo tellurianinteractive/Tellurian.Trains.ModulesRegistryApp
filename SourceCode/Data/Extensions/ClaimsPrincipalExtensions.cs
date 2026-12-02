@@ -7,6 +7,8 @@ namespace ModulesRegistry.Data.Extensions;
 public static class AppPolicyNames
 {
     public const string Admin = nameof(Admin);
+    /// <summary>Global administrators only, such as for the administration page.</summary>
+    public const string GlobalAdmin = nameof(GlobalAdmin);
     public const string User = nameof(User);
 }
 

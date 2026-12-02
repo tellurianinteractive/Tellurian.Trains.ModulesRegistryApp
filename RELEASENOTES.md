@@ -1,6 +1,18 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.0.0
+Released 2026-12-02
+- AI assistants can search the Registry through its MCP server, with your API key, and add new cargo types; see Tools.
+- Your user settings have buttons that copy how to add the MCP server to common AI assistants.
+- The MCP server also accepts the API key as a bearer token.
+- An address is blocked for a week after two calls to the API or the MCP server without a valid API key.
+- A module or locality drawing started from another module's or locality's drawing can be uploaded on its page.
+- Global administrators have an Administration page, where Module Draw's catalogue can be downloaded.
+- Meetings that ended more than 180 days ago are removed, with their participants and layouts.
+- Waybill texts in Dutch, Polish, French, Italian and Hungarian.
+- The page without waybills tells that a station needs a region to get waybills.
+- Informal German and corrected typos and translations in the help texts.
 ## Release 1.20.4
 Released 2026-12-01
 - A downloaded end profile drawing has the end profile's name from the Registry.

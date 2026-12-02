@@ -14,6 +14,7 @@ public partial class ModulesDbContext : DbContext
     {
     }
 
+    public virtual DbSet<ApiCallerBlock> ApiCallerBlocks { get; set; }
     public virtual DbSet<Cargo> Cargos { get; set; }
     public virtual DbSet<CargoDirection> CargoDirections { get; set; }
     public virtual DbSet<CargoPackagingUnit> CargoPackagingUnits { get; set; }
@@ -53,12 +54,14 @@ public partial class ModulesDbContext : DbContext
     public virtual DbSet<Property> Properties { get; set; }
     public virtual DbSet<Region> Regions { get; set; }
     public virtual DbSet<Scale> Scales { get; set; }
+    public virtual DbSet<ScheduledTaskRun> ScheduledTaskRuns { get; set; }
     public virtual DbSet<Station> Stations { get; set; }
     public virtual DbSet<StationCustomer> StationCustomers { get; set; }
     public virtual DbSet<StationCustomerCargo> StationCustomerCargos { get; set; }
     public virtual DbSet<StationCustomerWaybill> StationCustomerWaybills { get; set; }
     public virtual DbSet<StationTrack> StationTracks { get; set; }
     public virtual DbSet<User> Users { get; set; }
+    public virtual DbSet<UserActivity> UserActivities { get; set; }
     public virtual DbSet<Vehicle> Vehicles { get; set; }
     public virtual DbSet<VehicleOperator> VehicleOperators { get; set; }
     public virtual DbSet<WiFredThrottle> WiFredThrottles { get; set; }
@@ -82,6 +85,7 @@ public partial class ModulesDbContext : DbContext
     {
         modelBuilder.HasAnnotation("Relational:Collation", "Finnish_Swedish_CI_AS");
 
+        modelBuilder.MapApiCallerBlock();
         modelBuilder.MapCargo();
         modelBuilder.MapCargoDirection();
         modelBuilder.MapCargoPackagingUnit();
@@ -121,12 +125,14 @@ public partial class ModulesDbContext : DbContext
         modelBuilder.MapProperty();
         modelBuilder.MapRegion();
         modelBuilder.MapScale();
+        modelBuilder.MapScheduledTaskRun();
         modelBuilder.MapStation();
         modelBuilder.MapStationCustomer();
         modelBuilder.MapStationCustomerCargo();
         modelBuilder.MapStationCustomerWaybill();
         modelBuilder.MapStationTrack();
         modelBuilder.MapUser();
+        modelBuilder.MapUserActivity();
         modelBuilder.MapVehicle();
         modelBuilder.MapVehicleInteroperability();
         modelBuilder.MapVehicleOperator();

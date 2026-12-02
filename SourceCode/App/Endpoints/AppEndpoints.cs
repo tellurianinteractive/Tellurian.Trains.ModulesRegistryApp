@@ -26,6 +26,7 @@ public static class AppEndpoints
                 .RequireAuthorization(AppPolicyNames.User)
                 .ExcludeFromDescription();
             app.MapPersonSearch();
+            app.MapCatalogueDownload();
             return app;
         }
     }

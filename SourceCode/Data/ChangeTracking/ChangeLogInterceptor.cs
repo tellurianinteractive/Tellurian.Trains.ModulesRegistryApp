@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage;
-using Microsoft.Extensions.Logging;
 using System.Runtime.CompilerServices;
 
 namespace ModulesRegistry.Data.ChangeTracking;
@@ -21,13 +20,12 @@ namespace ModulesRegistry.Data.ChangeTracking;
 /// <para>
 /// Only entities with a single <see cref="int"/> key are logged. Retention: rows beyond
 /// <see cref="ChangeLogOptions.MaxRowsPerObject"/> for a saved object are deleted in the same transaction; rows older than
-/// <see cref="ChangeLogOptions.MaxAgeDays"/> at most once a day (<see cref="ChangeLogCleanupSchedule"/>), after the save (a failure there is logged, not thrown).
+/// <see cref="ChangeLogOptions.MaxAgeDays"/> by the daily scheduled task <c>ChangeLogCleanupTask</c>.
 /// </para>
 /// <para>Scoped: one instance per circuit or request, since <see cref="ICurrentUser"/> is.</para>
 /// </remarks>
-public sealed class ChangeLogInterceptor(ICurrentUser currentUser, ChangeLogOptions options, ChangeLogCleanupSchedule cleanupSchedule, TimeProvider timeProvider, ILogger<ChangeLogInterceptor> logger) : SaveChangesInterceptor
+public sealed class ChangeLogInterceptor(ICurrentUser currentUser, ChangeLogOptions options, TimeProvider timeProvider) : SaveChangesInterceptor
 {
-    private const int AgeCleanupBatchSize = 500;
     private readonly ConditionalWeakTable<DbContext, PendingSave> _pendingSaves = new();
 
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
@@ -114,7 +112,6 @@ public sealed class ChangeLogInterceptor(ICurrentUser currentUser, ChangeLogOpti
         {
             await AbandonAsync(context, isAsync);
         }
-        await DeleteRowsPastAgeAsync(context, isAsync, cancellationToken);
     }
 
     /// <summary>
@@ -141,33 +138,6 @@ public sealed class ChangeLogInterceptor(ICurrentUser currentUser, ChangeLogOpti
         if (ids.Count == 0) return;
         var rows = context.Set<ChangeLog>().Where(c => ids.Contains(c.Id));
         if (isAsync) await rows.ExecuteDeleteAsync(cancellationToken); else rows.ExecuteDelete();
-    }
-
-    /// <summary>
-    /// The oldest rows first, by id (ids follow time), compared in memory, since SQLite can't compare <see cref="DateTimeOffset"/>.
-    /// </summary>
-    private async Task DeleteRowsPastAgeAsync(DbContext context, bool isAsync, CancellationToken cancellationToken)
-    {
-        var now = timeProvider.GetUtcNow();
-        if (!cleanupSchedule.TryClaim(now)) return;
-        try
-        {
-            var cutoff = now.AddDays(-options.MaxAgeDays);
-            while (true)
-            {
-                var oldest = context.Set<ChangeLog>().OrderBy(c => c.Id).Take(AgeCleanupBatchSize).Select(c => new { c.Id, c.ChangedAt });
-                var batch = isAsync ? await oldest.ToListAsync(cancellationToken) : oldest.ToList();
-                var ids = batch.TakeWhile(c => c.ChangedAt < cutoff).Select(c => c.Id).ToList();
-                if (ids.Count == 0) break;
-                var rows = context.Set<ChangeLog>().Where(c => ids.Contains(c.Id));
-                if (isAsync) await rows.ExecuteDeleteAsync(cancellationToken); else rows.ExecuteDelete();
-                if (ids.Count < batch.Count) break;
-            }
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            logger.CleanupFailed(ex, options.MaxAgeDays);
-        }
     }
 
     private static bool IsLogged(IEntityType entityType) =>

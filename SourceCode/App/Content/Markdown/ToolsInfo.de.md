@@ -3,19 +3,21 @@ Diese Seite enthält einige nützliche Links zu Tools und Hilfsmitteln zur Vorbe
 
 #### KI-Assistent (MCP)
 Das Modulregister hat einen *MCP-Server*, damit Dein KI-Assistent, zum Beispiel Claude, ChatGPT oder GitHub Copilot, für Dich im Register suchen kann:
-Hilfetexte, Modulnormen und Endprofile, Güterarten, Bahnhöfe, externe Bahnhöfe und Güterkunden,
-zum Beispiel wer ein bestimmtes Gut versendet oder empfängt. Er liest nur und gibt nie personenbezogene Daten heraus.
+Hilfetexte, Modulnormen und Endprofile, Güterarten, Bahnhöfe, externe Bahnhöfe und Güterkunden, Modultreffen und ihre Veranstaltungsorte,
+zum Beispiel wer ein bestimmtes Gut versendet oder empfängt. Er kann für Dich auch eine neue Güterart anlegen, nachdem er geprüft hat, dass es keine ähnliche gibt, die Namen auf die Frachtbriefe passen und ein NHM-Code passt. Sonst liest er nur, und er gibt nie personenbezogene Daten heraus.
 
 Um ihn in Deinem KI-Assistenten hinzuzufügen, brauchst Du Deinen API-Schlüssel, den Du in Deinen [Benutzereinstellungen](/Users/Settings) findest. Füge einen MCP-Server hinzu mit:
 - **Adresse:** `https://moduleregistry.azurewebsites.net/mcp`
 - **Transport:** Streamable HTTP
-- **Header:** `X-API-Key` mit Deinem API-Schlüssel
+- **Header:** `X-API-Key` mit Deinem API-Schlüssel, oder `Authorization: Bearer` mit Deinem API-Schlüssel, wenn der Assistent nur ein Bearer-Token senden kann
 
 Zum Beispiel in Claude Code:
 ```
 claude mcp add --transport http module-registry https://moduleregistry.azurewebsites.net/mcp --header "X-API-Key: dein-api-schlüssel"
 ```
 Halte Deinen API-Schlüssel geheim, wie ein Passwort. Assistenten, denen man nur eine Adresse geben kann, zum Beispiel Konnektoren in Web-Chats, können ihn noch nicht nutzen.
+
+**Achtung:** Zwei Aufrufe ohne gültigen API-Schlüssel, fehlend oder falsch, sperren Deine Adresse für eine Woche. Prüfe also den Schlüssel und den Header, bevor Du Dich verbindest.
 
 #### Anleitung zur Lokomotivvorbereitung
 In diesem [Leitfaden](/tools/locopreparationguide) erfährst Du, wie Du Deine Lokomotiven zu Hause oder im Verein vorbereitest, bevor Du zum Treffen reist.

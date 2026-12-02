@@ -9,9 +9,11 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 using ModulesRegistry.Api;
 using ModulesRegistry.Data.Api;
 using ModulesRegistry.Data.Extensions;
+using ModulesRegistry.Services.Diagnostics;
 using ModulesRegistry.Services.Implementations;
 
 namespace ModulesRegistry.AppTests.Api;
@@ -44,17 +46,22 @@ public sealed class PublicApiEndpointsTests
     private WebApplication _app = null!;
     private HttpClient _client = null!;
     private FakePublicApiSource _source = null!;
+    private FakeApiCallerBlocks _blocks = null!;
+    private FakeLogCollector _logs = null!;
 
     [TestInitialize]
     public async Task InitializeAsync()
     {
         _source = new FakePublicApiSource();
+        _blocks = new FakeApiCallerBlocks();
+        _logs = new FakeLogCollector();
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
-        builder.Logging.ClearProviders();
+        builder.Logging.ClearProviders().AddProvider(new FakeLoggerProvider(_logs));
         builder.Services.AddPublicApi(ModuleDrawOrigin);
         builder.Services.AddSingleton<IPublicApiSource>(_source);
         builder.Services.AddSingleton<IApiKeyValidator>(new FakeApiKeyValidator());
+        builder.Services.AddSingleton<IApiCallerBlocks>(_blocks);
         _app = builder.Build();
         _app.UseCors();
         _app.MapPublicApi();
@@ -92,6 +99,51 @@ public sealed class PublicApiEndpointsTests
 
         Assert.AreEqual(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.IsFalse(_source.WasCalled);
+    }
+
+    [TestMethod]
+    public async Task CallWithValidKeyIsLoggedWithTheUserId()
+    {
+        await GetAsync("/api/cargoes");
+        await GetAsync("/api/cargoes", "wrong-key");
+
+        var record = _logs.GetSnapshot().Single(r => r.Id.Id == SecurityLog.ApiKeyAuthenticatedEventId);
+        Assert.AreEqual($"User {KeyUserId} called the API with an API key", record.Message);
+        var counted = _app.Services.GetRequiredService<UserActivityRecorder>().TakeRecorded().Single();
+        Assert.AreEqual((KeyUserId, ModulesRegistry.Data.UserActivityKind.Api, 1), (counted.UserId, counted.Kind, counted.Count));
+    }
+
+    [TestMethod]
+    public async Task AddressIsBlockedAfterTwoInvalidKeys()
+    {
+        Assert.AreEqual(HttpStatusCode.Unauthorized, (await GetAsync("/api/cargoes", "wrong-key")).StatusCode);
+        Assert.AreEqual(HttpStatusCode.Unauthorized, (await GetAsync("/api/cargoes", "another-wrong-key")).StatusCode);
+
+        var response = await GetAsync("/api/cargoes");
+
+        Assert.AreEqual(HttpStatusCode.Forbidden, response.StatusCode, "Also with a valid key: the address is blocked.");
+        Assert.Contains("Blocked until 2026-12-09 12:00 UTC", await response.Content.ReadAsStringAsync());
+        Assert.IsFalse(_source.WasCalled);
+        Assert.AreEqual(1, _logs.GetSnapshot().Count(r => r.Id.Id == SecurityLog.ApiCallerBlockedEventId), "Logged once, when the address became blocked.");
+    }
+
+    [TestMethod]
+    public async Task AddressIsBlockedAfterTwoCallsWithoutKey()
+    {
+        Assert.AreEqual(HttpStatusCode.Unauthorized, (await _client.GetAsync("/api/cargoes")).StatusCode);
+        Assert.AreEqual(HttpStatusCode.Unauthorized, (await _client.GetAsync("/api/meetings")).StatusCode);
+
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await _client.GetAsync("/api/cargoes")).StatusCode);
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await GetAsync("/api/cargoes")).StatusCode, "Also with a valid key.");
+        Assert.IsFalse(_source.WasCalled);
+    }
+
+    [TestMethod]
+    public async Task CallsWithValidKeyAreNotCounted()
+    {
+        for (var i = 0; i < 3; i++) await GetAsync("/api/cargoes");
+
+        Assert.AreEqual(0, _blocks.InvalidKeys);
     }
 
     [TestMethod]

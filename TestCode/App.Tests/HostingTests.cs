@@ -45,6 +45,18 @@ public sealed partial class HostingTests
     }
 
     [TestMethod]
+    public async Task McpServerRequiresAnApiKey()
+    {
+        // The MCP server for AI assistants (ModulesRegistry.Api.Mcp) answers itself, without falling through to the pages.
+        using var client = CreateClient();
+        using var content = new StringContent("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}""", System.Text.Encoding.UTF8, "application/json");
+
+        var response = await client.PostAsync("/mcp", content);
+
+        Assert.AreEqual(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [TestMethod]
     public async Task TheCircuitHubIsGone()
     {
         // Migration step 3.7: no interactive render mode, so no SignalR hub for circuits and no Azure SignalR Service.

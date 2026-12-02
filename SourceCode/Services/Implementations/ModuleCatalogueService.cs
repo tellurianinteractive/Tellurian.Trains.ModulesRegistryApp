@@ -49,6 +49,18 @@ public sealed class ModuleCatalogueService(IDbContextFactory<ModulesDbContext> f
         return new CatalogueExporter().Write(catalogue, ExportOptions.Default);
     }
 
+    /// <summary>
+    /// What a catalogue can be limited to: the scales' short names, and the countries with their two-letter codes and English names,
+    /// ordered by name.
+    /// </summary>
+    public async Task<CatalogueChoices> ChoicesAsync()
+    {
+        using var dbContext = Factory.CreateDbContext();
+        var scales = await dbContext.Scales.AsNoTracking().OrderBy(s => s.Id).Select(s => s.ShortName).ToListAsync();
+        var countries = await dbContext.Countries.AsNoTracking().OrderBy(c => c.EnglishName).Select(c => new CatalogueCountry(c.IsoCode, c.EnglishName)).ToListAsync();
+        return new(scales, countries);
+    }
+
     /// <summary>The meeting venues in <paramref name="country"/> (a two-letter code), with their drawings.</summary>
     internal async Task<IReadOnlyList<CatalogueLocality>> VenuesAsync(string country)
     {
@@ -190,3 +202,9 @@ public static class CatalogueIds
         return new Guid(hash.AsSpan(0, 16), bigEndian: true);
     }
 }
+
+/// <summary>What a catalogue can be limited to (<see cref="ModuleCatalogueService.ChoicesAsync"/>).</summary>
+public sealed record CatalogueChoices(IReadOnlyList<string> Scales, IReadOnlyList<CatalogueCountry> Countries);
+
+/// <summary>A country a catalogue can be limited to: its two-letter code and English name.</summary>
+public sealed record CatalogueCountry(string IsoCode, string EnglishName);

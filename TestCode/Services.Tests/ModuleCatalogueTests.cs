@@ -97,6 +97,15 @@ public sealed class ModuleCatalogueTests
     }
 
     [TestMethod]
+    public async Task TheChoicesAreTheScalesAndTheCountriesByName()
+    {
+        var choices = await Service.ChoicesAsync();
+
+        CollectionAssert.AreEqual(new[] { "H0", "N" }, choices.Scales.ToArray());
+        CollectionAssert.AreEqual(new[] { new CatalogueCountry("dk", "Denmark"), new CatalogueCountry("se", "Sweden") }, choices.Countries.ToArray());
+    }
+
+    [TestMethod]
     public async Task WithoutACountryThereAreNoLocalities()
     {
         Assert.IsEmpty((await ReadAsync()).Localities);

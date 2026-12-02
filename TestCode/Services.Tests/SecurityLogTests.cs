@@ -45,10 +45,19 @@ public sealed class SecurityLogTests
         AssertLogged(logger => logger.PasswordResetUnknownUser(), LogLevel.Warning, SecurityLog.PasswordResetUnknownUserEventId, "Password reset requested for an address that has no user");
 
     [TestMethod]
+    public void ApiKeyAuthenticatedIsInformation() =>
+        AssertLogged(logger => logger.ApiKeyAuthenticated(42), LogLevel.Information, SecurityLog.ApiKeyAuthenticatedEventId, "User 42 called the API with an API key");
+
+    [TestMethod]
+    public void McpAuthenticatedIsInformation() =>
+        AssertLogged(logger => logger.McpAuthenticated(42), LogLevel.Information, SecurityLog.McpAuthenticatedEventId, "User 42 called the MCP server with an API key");
+
+    [TestMethod]
     public void EventIdsAreUniqueAndInTheSecurityRange()
     {
         int[] ids = [SecurityLog.SignedInEventId, SecurityLog.SignInFailedEventId, SecurityLog.SignInFailedUnknownUserEventId, SecurityLog.SignedOutEventId,
-            SecurityLog.LockedOutEventId, SecurityLog.PasswordResetRequestedEventId, SecurityLog.PasswordResetUnknownUserEventId];
+            SecurityLog.LockedOutEventId, SecurityLog.PasswordResetRequestedEventId, SecurityLog.PasswordResetUnknownUserEventId, SecurityLog.DocumentChangeDeniedEventId,
+            SecurityLog.ApiCallerBlockedEventId, SecurityLog.McpRateLimitedEventId, SecurityLog.ApiKeyAuthenticatedEventId, SecurityLog.McpAuthenticatedEventId];
         Assert.HasCount(ids.Length, ids.Distinct());
         Assert.IsTrue(ids.All(id => id is >= 1000 and <= 1999));
     }

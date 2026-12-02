@@ -5,15 +5,19 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using ModulesRegistry.Api;
+using ModulesRegistry.Api.Mcp;
 using ModulesRegistry;
 using ModulesRegistry.Data;
 using ModulesRegistry.Data.ChangeTracking;
 using ModulesRegistry.Diagnostics;
 using ModulesRegistry.Endpoints;
+using ModulesRegistry.Scheduling;
 using ModulesRegistry.Security;
 using ModulesRegistry.Services;
+using ModulesRegistry.Services.Diagnostics;
 using ModulesRegistry.Services.Implementations;
 using ModulesRegistry.Services.Localization;
+using ModulesRegistry.Services.Scheduling;
 using Tellurian.Localization.DependencyInjection;
 using ModulesRegistry.Shared;
 using ModulesRegistry.StatusPages;
@@ -98,13 +102,10 @@ builder.Services.AddAuthorizationPolicies();
 builder.Services.Configure<ChangeLogOptions>(builder.Configuration.GetSection(ChangeLogOptions.SectionName));
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddScoped<ICurrentUser>(sp => sp.GetRequiredService<CurrentUser>());
-builder.Services.AddSingleton<ChangeLogCleanupSchedule>();
 builder.Services.AddScoped(sp => new ChangeLogInterceptor(
     sp.GetRequiredService<ICurrentUser>(),
     sp.GetRequiredService<IOptions<ChangeLogOptions>>().Value,
-    sp.GetRequiredService<ChangeLogCleanupSchedule>(),
-    sp.GetRequiredService<TimeProvider>(),
-    sp.GetRequiredService<ILogger<ChangeLogInterceptor>>()));
+    sp.GetRequiredService<TimeProvider>()));
 // Scoped, so each circuit or request gets a change log interceptor with its own user.
 builder.Services.AddDbContextFactory<ModulesDbContext>((sp, options) =>
 {
@@ -132,8 +133,13 @@ if (builder.Environment.IsDevelopment())
 
 // Lookup rows kept in memory by CargoService and OperatingDayService (ReferenceDataCache).
 builder.Services.AddMemoryCache();
+builder.Services.AddScoped<ApiCallerBlockService>();
+builder.Services.AddScoped<IApiCallerBlocks>(services => services.GetRequiredService<ApiCallerBlockService>());
 builder.Services.AddScoped<CargoService>();
+builder.Services.AddScoped<CargoSummaryService>();
+builder.Services.AddScoped<CargoTypeAdditionService>();
 builder.Services.AddScoped<ContentService>();
+builder.Services.AddScoped<ContentSearchService>();
 // Singleton: reads the front page photos and their captions once at startup.
 builder.Services.AddSingleton(sp => new FrontImageService(
     Path.Combine(builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot"), "images", "front"),
@@ -149,18 +155,22 @@ builder.Services.AddScoped<LocalityService>();
 builder.Services.AddScoped<LayoutService>();
 builder.Services.AddScoped<LayoutParticipantService>();
 builder.Services.AddScoped<MeetingService>();
+builder.Services.AddScoped<MeetingSummaryService>();
 builder.Services.AddScoped<ModuleService>();
 builder.Services.AddScoped<ModuleOwnershipService>();
 builder.Services.AddScoped<ExternalLinkService>();
 builder.Services.AddScoped<ModuleCatalogueService>();
 builder.Services.AddScoped<ModuleEndProfileService>();
 builder.Services.AddScoped<ModuleStandardService>();
+builder.Services.AddScoped<ModuleStandardSummaryService>();
 builder.Services.AddScoped<OperatingDayService>();
 builder.Services.AddScoped<PersonService>();
 builder.Services.AddScoped<IPersonSearchSource, PersonSearchSource>();
+builder.Services.AddScoped<ICatalogueSource, CatalogueSource>();
 builder.Services.AddScoped<PropertyService>();
 builder.Services.AddScoped<RegionService>();
 builder.Services.AddScoped<StationService>();
+builder.Services.AddScoped<StationSummaryService>();
 builder.Services.AddScoped<StationCustomerService>();
 builder.Services.AddScoped<StationCustomerWaybillsService>();
 builder.Services.AddScoped<StationTrackService>();
@@ -172,7 +182,22 @@ builder.Services.AddScoped<WiFredThrottleService>();
 builder.Services.AddScoped<IWiFredMacAddresses>(services => services.GetRequiredService<WiFredThrottleService>());
 // Module Draw's origins, for the CORS policy of the catalogue (/api/catalogue).
 builder.Services.AddPublicApi(builder.Configuration.GetSection("ModuleDraw:Origins").Get<string[]>() ?? []);
+// The MCP server for AI assistants (/mcp): read only, public information, API key.
+builder.Services.AddRegistryMcpServer();
 builder.Services.AddScoped<ILoginHandler, LoginHandler>();
+
+// Scheduled tasks (ScheduledTaskRunner): cleanups and saving the counts of authentications (UserActivityRecorder).
+builder.Services.Configure<ScheduledTaskOptions>(builder.Configuration.GetSection(ScheduledTaskOptions.SectionName));
+builder.Services.AddSingleton<UserActivityRecorder>();
+builder.Services.AddSingleton<ScheduledTaskRunner>();
+builder.Services.AddScoped<IScheduledTask, ChangeLogCleanupTask>();
+builder.Services.AddScoped<IScheduledTask, MeetingPurgeTask>();
+builder.Services.AddScoped<IScheduledTask, UnreferencedDocumentCleanupTask>();
+builder.Services.AddScoped<IScheduledTask, UserActivitySaveTask>();
+// Only in production: the tasks delete data, and a local app may use the production database.
+if (builder.Environment.IsProduction() && (builder.Configuration.GetSection(ScheduledTaskOptions.SectionName).Get<ScheduledTaskOptions>()?.Enabled ?? true))
+    builder.Services.AddHostedService<ScheduledTaskHost>();
+
 builder.Services.AddScoped<IDocumentSource, DocumentSource>();
 builder.Services.AddSingleton<PublicDocumentKeys>();
 builder.Services.AddSingleton<ModulesRegistry.Security.InvitationTokens>();
@@ -209,11 +234,14 @@ app.UseRequestLocalization(options =>
 });
 app.UseCors();
 app.UseCookiePolicy();
+// Before authentication, so a request over the limit doesn't read the database (the MCP server's limit, /mcp).
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapPublicApi();
+app.MapRegistryMcpServer();
 app.MapAppEndpoints();
 app.MapLogin();
 app.MapDocumentDownload();

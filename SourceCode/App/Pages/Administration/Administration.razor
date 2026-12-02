@@ -1,0 +1,52 @@
+@page "/Administration"
+
+@attribute [Authorize(Policy = AppPolicyNames.GlobalAdmin)]
+@* Static SSR: tasks for global administrators. The catalogue form is a plain GET form (not enhanced) to /app/catalogue, which answers
+   with the file as an attachment, so the browser saves it and the page stays. *@
+
+@using ModulesRegistry.Endpoints
+
+@inject IStringLocalizer<Strings> Localizer
+@inject ModuleCatalogueService CatalogueService
+
+<PageHeading Label="Administration" IconClass="@FontAwesome.Administration" />
+
+<h3><span class="@FontAwesome.Download" aria-hidden="true" /> @Localizer["ModuleDrawCatalogue"]</h3>
+<p>@Localizer["ModuleDrawCatalogueDownloadInfo"]</p>
+@if (Choices is not null)
+{
+    <form method="get" action="@CatalogueDownloadEndpoint.Url" class="row g-2 align-items-end">
+        <div class="col-md-3 col-xl-2">
+            <label for="catalogue-scale" class="form-label small">@Localizer["Scale"]</label>
+            <select id="catalogue-scale" name="scale" class="form-select form-select-sm">
+                <option value="">@Localizer["AllScales"]</option>
+                @foreach (var scale in Choices.Scales)
+                {
+                    <option value="@scale">@scale</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4 col-xl-3">
+            <label for="catalogue-country" class="form-label small">@Localizer["Country"]</label>
+            <select id="catalogue-country" name="country" class="form-select form-select-sm">
+                <option value="">@Localizer["AllCountriesWithoutVenues"]</option>
+                @foreach (var country in Choices.Countries.OrderBy(c => c.EnglishName.AsLocalized()))
+                {
+                    <option value="@country.IsoCode">@country.EnglishName.AsLocalized()</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary btn-sm"><span class="@FontAwesome.Download" aria-hidden="true" /> @Localizer["Download"]</button>
+        </div>
+    </form>
+}
+
+@code {
+    CatalogueChoices? Choices;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Choices = await CatalogueService.ChoicesAsync();
+    }
+}

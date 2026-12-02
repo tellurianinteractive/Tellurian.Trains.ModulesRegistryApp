@@ -46,6 +46,9 @@
                     <AppDisplay Width="2" Label="FremoMemberNumber" Value="@Person.FremoNumber()" BackColor="#e9ecef" />
                     <AppDisplay Width="5" Label="ApiKey" Value="@Person.User?.ApiKey()" BackColor="#e9ecef" HasCopyButton />
                 </AppFormRow>
+                <AppFormRow>
+                    <McpConnectButtons ApiKey="@Person.User?.ApiKey()" />
+                </AppFormRow>
             </Inputs>
         </EditTemplate>
         <br />

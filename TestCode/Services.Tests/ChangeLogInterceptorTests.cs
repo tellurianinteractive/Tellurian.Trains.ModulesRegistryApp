@@ -9,7 +9,7 @@ namespace ModulesRegistry.Services.Tests;
 
 /// <summary>
 /// Migration step 2C.5c: <see cref="ChangeLogInterceptor"/> writes one row per added, changed or deleted entity,
-/// with user, entity, key and property names, in the same transaction as the save; and its retention.
+/// with user, entity, key and property names, in the same transaction as the save; and its retention per object.
 /// </summary>
 [TestClass]
 public sealed class ChangeLogInterceptorTests
@@ -161,31 +161,6 @@ public sealed class ChangeLogInterceptorTests
     }
 
     [TestMethod]
-    public async Task RowsPastAgeAreDeletedOnceADay()
-    {
-        _factory.ChangeLogOptions.MaxAgeDays = 30;
-        _factory.Time.Advance(TimeSpan.FromDays(1)); // The seed in InitializeAsync ran today's cleanup.
-        var now = _factory.Time.GetUtcNow();
-        await _factory.SeedAsync(OldRow(now.AddDays(-31)), OldRow(now.AddDays(-29)));
-
-        await ChangeCountryAsync("A");
-
-        var rows = await ChangeLogsAsync();
-        Assert.HasCount(2, rows, "The 29 days old row and the new one.");
-        Assert.IsTrue(rows.All(r => r.ChangedAt >= now.AddDays(-30)));
-
-        _factory.ChangeLogOptions.MaxAgeDays = 10; // Now the 29 days old row is past the age too.
-        await ChangeCountryAsync("B");
-        Assert.HasCount(3, await ChangeLogsAsync(), "Not cleaned again the same day.");
-
-        _factory.Time.Advance(TimeSpan.FromDays(1));
-        await ChangeCountryAsync("C");
-        var remaining = await ChangeLogsAsync();
-        Assert.HasCount(3, remaining, "The old row is gone; A, B and C remain.");
-        Assert.IsTrue(remaining.All(r => r.EntityId == CountryId));
-    }
-
-    [TestMethod]
     public async Task ServiceSaveGivesRow()
     {
         await _factory.SeedAsync(new Group { Id = 1, CountryId = CountryId, FullName = "Group", ShortName = "G", Category = "Club" });
@@ -225,9 +200,6 @@ public sealed class ChangeLogInterceptorTests
         await using var dbContext = _factory.CreateDbContext();
         await dbContext.ChangeLogs.ExecuteDeleteAsync();
     }
-
-    private static ChangeLog OldRow(DateTimeOffset changedAt) =>
-        new() { EntityType = nameof(Country), EntityId = 99, Operation = ChangeOperation.Modified, ChangedAt = changedAt };
 
     private static Country NewCountry(int id) =>
         new() { Id = id, EnglishName = "Sweden", DomainSuffix = "se", Languages = "sv", PhoneNumber = 46 };

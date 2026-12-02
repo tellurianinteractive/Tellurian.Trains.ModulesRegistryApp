@@ -156,6 +156,15 @@ public sealed class LocalityDrawingTests
     }
 
     [TestMethod]
+    public async Task ADrawingStartedFromAnotherLocalityIsUploadedNamingThisOne()
+    {
+        var (count, _, document) = await Documents.SaveAsync(CountryAdministrator, new FakeFile(LocalityDrawingFile(registryLocalityId: Storage)), new Locality { Id = MeetingVenue }, LocalityDrawings.FileExtension, 100_000);
+
+        Assert.AreEqual(1, Math.Sign(count));
+        Assert.AreEqual(MeetingVenue, LocalityDrawings.NamedLocalityId((await _factory.FindAsync<Document>(document!.Id))!.Content));
+    }
+
+    [TestMethod]
     public async Task OnlyALocalityDrawingFileIsUploaded()
     {
         var (count, message, _) = await Documents.SaveAsync(CountryAdministrator, new FakeFile(Encoding.UTF8.GetBytes("{}")), new Locality { Id = MeetingVenue }, LocalityDrawings.FileExtension, 100_000);

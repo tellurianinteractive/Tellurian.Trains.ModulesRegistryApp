@@ -3030,4 +3030,40 @@
   <data name="UnreachableSince" xml:space="preserve">
     <value>Unreachable since {0}</value>
   </data>
+  <data name="Administration" xml:space="preserve">
+    <value>Administration</value>
+  </data>
+  <data name="ModuleDrawCatalogue" xml:space="preserve">
+    <value>Module Draw catalogue</value>
+  </data>
+  <data name="ModuleDrawCatalogueDownloadInfo" xml:space="preserve">
+    <value>Download the catalogue that Module Draw gets from the Module Registry, as a file to import in Module Draw or to keep. It has the scales, module standards and end profiles. With a country, only the standards that apply there, and also the meeting venues in that country with their locality drawings.</value>
+  </data>
+  <data name="AllScales" xml:space="preserve">
+    <value>All scales</value>
+  </data>
+  <data name="AllCountriesWithoutVenues" xml:space="preserve">
+    <value>All countries (no venues)</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="ConnectAiAssistant" xml:space="preserve">
+    <value>Connect your AI assistant</value>
+  </data>
+  <data name="ConnectAiAssistantHint" xml:space="preserve">
+    <value>Copies the command or configuration that adds the Registry's MCP server with your API key. Keep it secret, like a password.</value>
+  </data>
+  <data name="CopyMcpCommand" xml:space="preserve">
+    <value>Copy the command to run in a terminal</value>
+  </data>
+  <data name="CopyMcpConfiguration" xml:space="preserve">
+    <value>Copy the configuration to add to {0}</value>
+  </data>
+  <data name="OpenToAddMcpServer" xml:space="preserve">
+    <value>Open VS Code and add the Registry's MCP server</value>
+  </data>
+  <data name="McpMayBeSupportedLater" xml:space="preserve">
+    <value>May be supported later: it can't connect with an API key yet.</value>
+  </data>
 </root>

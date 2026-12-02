@@ -8,7 +8,7 @@ public sealed class ChangeLogOptions
     public const string SectionName = "ChangeLog";
 
     /// <summary>
-    /// Rows older than this are deleted, at most once a day, on a save.
+    /// Rows older than this are deleted once a day by the scheduled task <c>ChangeLogCleanupTask</c>.
     /// </summary>
     public int MaxAgeDays { get; set; } = 730;
 

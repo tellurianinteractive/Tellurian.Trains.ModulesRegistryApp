@@ -18,7 +18,7 @@ The workspace includes 5 GB per month for free; the whole workspace (also `fastc
 | Critical | Unhandled exceptions ("Fatal") |
 | Error | Handled exceptions |
 | Warning | Failed sign-in, sign-out, lockout, password reset, document change refused, upload over the size limit, a failure shown to a user |
-| Information | Successful sign-in |
+| Information | Successful sign-in, call to `/api` or `/mcp` with a valid API key, scheduled task started and completed |
 
 Steps 2C.2–2C.5 add these entries; until then the levels are as the code had them.
 
@@ -33,7 +33,7 @@ Steps 2C.2–2C.5 add these entries; until then the levels are as the code had t
 
 Only the path is logged, never the query string (it can hold an API key).
 
-**Security events** (event ids 1001–1007, `Services/Diagnostics/SecurityLog.cs`):
+**Security events** (event ids 1001–1012, `Services/Diagnostics/SecurityLog.cs`):
 
 | Event id | Level | Event |
 |---|---|---|
@@ -45,12 +45,25 @@ Only the path is logged, never the query string (it can hold an API key).
 | 1006 | Warning | Password reset requested (with the request number and whether the limit is reached) |
 | 1007 | Warning | Password reset requested for an address that has no user (no id, no address) |
 | 1008 | Warning | Upload or delete of a document refused: the user may not edit the module or station |
+| 1009 | Warning | An IP address blocked from `/api` and `/mcp` for a week after two calls without a valid API key (with the end of the block; no address) |
+| 1010 | Warning | An MCP request rejected by the rate limit (per API key or per IP address; neither is logged) |
+| 1011 | Information | A call to `/api` with a valid API key (user id; never the key, which is the user's object id) |
+| 1012 | Information | A request to `/mcp` with a valid API key (user id) |
 
 **Document events** (event ids 3000–3999, `Services/Diagnostics/DocumentLog.cs`):
 
 | Event id | Level | Event |
 |---|---|---|
 | 3001 | Warning | Upload refused because the file is over the size limit: document kind (`DwgDrawing`, `PdfDocumentation`, `SkpDrawing`, `PdfInstruction`), file size and limit in kB, user id, module or station id. Logged only for users who may upload, to learn what sizes are needed (SKP drawings can often be shrunk by purging unused objects). |
+
+**Cargo type events** (event ids 6000–6999, `Services/Diagnostics/CargoLog.cs`): cargo types that users add through the MCP server (`add_cargo_type`, any signed-in user), to review what is added and what is refused.
+
+| Event id | Level | Event |
+|---|---|---|
+| 6001 | Information | Cargo type added: cargo type id, English name, NHM code, user id |
+| 6002 | Warning | Cargo type refused: proposed name (English, or the first given), NHM code as given, user id and the reasons (`NameMissing`, `NameTooLong`, `SimilarCargoTypeExists`, each with its language, `NhmCodeMissing`, `NhmCodeUnknown`, `DefaultClassesTooLong`). Expected: the AI assistant then tells the user why. |
+
+The proposed name is logged, an exception to logging only ids: it is the name of goods, at most a few dozen characters.
 
 **Failures shown to users** (event ids 4000–4999, `App/Diagnostics/FailureLog.cs`): every time a page tells a user that something failed, so that unexpected failures are seen even when no exception is thrown.
 
@@ -115,6 +128,17 @@ traces
 | order by timestamp desc
 ```
 
+Successful authentications per month, kind and user (1001 sign-in, 1011 API, 1012 MCP). Data is kept 90 days; the counts are also kept in the database table `UserActivity` (see *Scheduled tasks*), with no time limit:
+```kusto
+traces
+| where timestamp > ago(90d)
+| extend EventId = toint(customDimensions.EventId)
+| where EventId in (1001, 1011, 1012)
+| extend Kind = case(EventId == 1001, "SignIn", EventId == 1011, "Api", "Mcp"), UserId = toint(customDimensions.UserId)
+| summarize Count = count() by Month = startofmonth(timestamp), Kind, UserId
+| order by Month desc, Kind asc, Count desc
+```
+
 Uploads over the size limit, by kind of document (how often, and how large compared to the limit):
 
 ```kusto
@@ -135,7 +159,50 @@ traces
 | order by count_ desc
 ```
 
+Cargo types added and refused through the MCP server, the latest first:
+
+```kusto
+traces
+| where timestamp > ago(30d)
+| extend EventId = toint(customDimensions.EventId)
+| where EventId in (6001, 6002)
+| project timestamp, Outcome = iff(EventId == 6001, "Added", "Refused"), Name = tostring(customDimensions.CargoName), NhmCode = tostring(customDimensions.NhmCode), Reasons = tostring(customDimensions.Reasons), UserId = toint(customDimensions.UserId)
+| order by timestamp desc
+```
+
+Scheduled tasks, the latest runs first:
+
+```kusto
+traces
+| where timestamp > ago(7d)
+| extend EventId = toint(customDimensions.EventId)
+| where EventId between (5000 .. 5999)
+| project timestamp, EventId, Task = tostring(customDimensions.TaskName), DurationMs = toint(customDimensions.DurationMs), Summary = tostring(customDimensions.Summary)
+| order by timestamp desc
+```
+
 Saved data is not logged here but stored in the database table `ChangeLog` (step 2C.5c).
+
+## Scheduled tasks
+`ScheduledTaskRunner` (`Services/Scheduling`) runs the tasks (`IScheduledTask`, registered as scoped in `App/Program.cs`), started by the background service `ScheduledTaskHost` every 10 minutes while the app is awake, and the tasks that save what is in memory when it stops. Only in production, and only when `ScheduledTasks:Enabled` (appsettings.json) is true. The F1 plan sleeps when idle, so a task can't run at an exact time: when each task last started and completed is in the table `ScheduledTaskRun`, and a task that was due while the app slept runs once when it wakes. A failed run is tried again after an hour.
+
+| Task | When (UTC) | Does |
+|---|---|---|
+| `ChangeLogCleanup` | Daily 02:00 | Deletes `ChangeLog` rows older than `ChangeLog:MaxAgeDays` |
+| `MeetingPurge` | 1st of the month 03:00 | Deletes meetings that ended more than `ScheduledTasks:PurgeMeetingAfterDays` (180) days ago, with participants, layouts and registrations (the delete triggers); 0 turns it off. A meeting that can't be deleted is listed by id in the summary |
+| `UnreferencedDocumentCleanup` | 1st of the month 03:30 | Deletes documents that nothing refers to and that weren't changed in the last day |
+| `UserActivitySave` | Every 30 minutes and when the app stops | Adds the successful authentications counted in memory (`UserActivityRecorder`) to `UserActivity`: per user, month (UTC) and kind (1 sign-in, 2 API, 3 MCP). The rows are deleted with the user |
+
+**Scheduled task events** (event ids 5001–5004, `Services/Diagnostics/ScheduledTaskLog.cs`):
+
+| Event id | Level | Event |
+|---|---|---|
+| 5001 | Information | Task started (task name) |
+| 5002 | Information | Task completed (task name, duration in ms, summary such as "3 meetings that ended more than 180 days ago removed") |
+| 5003 | Error | Task failed (task name, exception) |
+| 5004 | Error | The tasks couldn't be run at all, for example when the database can't be reached |
+
+`UserActivitySave` logs 5001 and 5002 every 30 minutes while the app is awake; that is expected.
 
 ## Daily log review
 The workflow `.github/workflows/log-review.yml` runs every night at 03:17 UTC. It runs the queries in `.github/log-review/queries/` against the workspace (the last 24 hours against the 7 days before), and Claude Code analyses the results following `.github/log-review/prompt.md`. A cause with a clear fix becomes a pull request, the rest an issue, both labelled `log-review`; a quiet day gives nothing. When something new shows up regularly and is expected, describe it in this file, so the review learns to skip it. Design and setup: `Migration.md`, chapter I.5.

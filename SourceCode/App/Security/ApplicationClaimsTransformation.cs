@@ -33,6 +33,8 @@ public class ApplicationClaimsTransformation(IDbContextFactory<ModulesDbContext>
 
         foreach (var claim in await GetUserClaimsAsync(data).ConfigureAwait(false))
         {
+            // An API key's identity already has the user id (ApiKeyValidator.FindIdentityAsync).
+            if (claim.Type == AppClaimTypes.UserId && newIdentity.HasClaim(c => c.Type == AppClaimTypes.UserId)) continue;
             newIdentity.AddClaim(claim);
         }
         return clonedPrincipal;

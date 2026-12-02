@@ -196,11 +196,21 @@ public sealed class ModuleDrawingTests
     }
 
     [TestMethod]
-    public async Task OnlyAModuleFileOfTheModuleIsUploaded()
+    public async Task OnlyAModuleFileIsUploaded()
     {
         Assert.AreEqual("NotAModuleDrawing", (await Documents.SaveAsync(Owner, new FakeFile(Encoding.UTF8.GetBytes("{}")), new Module { Id = ModuleId }, ModuleDrawings.FileExtension, 100_000)).Message);
-        Assert.AreEqual("ModuleDrawingOfAnotherModule", (await Documents.SaveAsync(Owner, new FakeFile(ModuleFile(OtherModuleId)), new Module { Id = ModuleId }, ModuleDrawings.FileExtension, 100_000)).Message);
         Assert.IsNull((await _factory.FindAsync<Module>(ModuleId))!.ModuleDrawingId);
+    }
+
+    [TestMethod]
+    public async Task ADrawingStartedFromAnotherModuleIsUploadedNamingThisOne()
+    {
+        var (count, _, document) = await Documents.SaveAsync(Owner, new FakeFile(ModuleFile(OtherModuleId)), new Module { Id = ModuleId }, ModuleDrawings.FileExtension, 100_000);
+
+        Assert.AreEqual(1, Math.Sign(count));
+        Assert.AreEqual(document!.Id, (await _factory.FindAsync<Module>(ModuleId))!.ModuleDrawingId);
+        var stored = (await _factory.FindAsync<Document>(document.Id))!.Content;
+        Assert.AreEqual(ModuleId, ExternalReferences.ModuleRegistryId(Read(stored).ExternalReferences, ExternalReferences.ModuleId));
     }
 
     [TestMethod]

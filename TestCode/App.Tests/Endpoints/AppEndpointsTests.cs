@@ -30,11 +30,13 @@ public sealed class AppEndpointsTests
     private WebApplication _app = null!;
     private HttpClient _client = null!;
     private FakePersonSearchSource _source = null!;
+    private FakeCatalogueSource _catalogue = null!;
 
     [TestInitialize]
     public async Task InitializeAsync()
     {
         _source = new FakePersonSearchSource();
+        _catalogue = new FakeCatalogueSource();
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
         builder.Logging.ClearProviders();
@@ -42,6 +44,7 @@ public sealed class AppEndpointsTests
             .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(TestAuthenticationHandler.SchemeName, null);
         builder.Services.AddAuthorizationPolicies();
         builder.Services.AddSingleton<IPersonSearchSource>(_source);
+        builder.Services.AddSingleton<ICatalogueSource>(_catalogue);
         _app = builder.Build();
         _app.UseAuthentication();
         _app.UseAuthorization();
@@ -172,6 +175,42 @@ public sealed class AppEndpointsTests
     }
 
     [TestMethod]
+    [DataRow(null, HttpStatusCode.Unauthorized)]
+    [DataRow("user", HttpStatusCode.Forbidden)]
+    [DataRow("country-admin", HttpStatusCode.Forbidden)]
+    public async Task OnlyGlobalAdministratorsDownloadTheCatalogue(string? user, HttpStatusCode expected)
+    {
+        var response = await GetAsync(CatalogueDownloadEndpoint.Url, user);
+
+        Assert.AreEqual(expected, response.StatusCode);
+        Assert.IsFalse(_catalogue.WasCalled);
+    }
+
+    [TestMethod]
+    public async Task AGlobalAdministratorDownloadsTheCatalogueAsAFile()
+    {
+        var response = await GetAsync($"{CatalogueDownloadEndpoint.Url}?scale=H0&country=se", "global-admin");
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        Assert.AreEqual(("H0", "se"), (_catalogue.Scale, _catalogue.Country));
+        Assert.AreEqual(FakeCatalogueSource.Content, await response.Content.ReadAsStringAsync());
+        Assert.AreEqual("application/json", response.Content.Headers.ContentType?.MediaType);
+        Assert.AreEqual("attachment", response.Content.Headers.ContentDisposition?.DispositionType);
+        Assert.AreEqual("ModulesRegistry-H0-SE.catalogue.json", response.Content.Headers.ContentDisposition?.FileNameStar ?? response.Content.Headers.ContentDisposition?.FileName);
+    }
+
+    [TestMethod]
+    [DataRow(null, null, "ModulesRegistry.catalogue.json")]
+    [DataRow("", " ", "ModulesRegistry.catalogue.json")]
+    [DataRow("H0", null, "ModulesRegistry-H0.catalogue.json")]
+    [DataRow(null, "dk", "ModulesRegistry-DK.catalogue.json")]
+    [DataRow("../H0", "s/e", "ModulesRegistry-H0-SE.catalogue.json")]
+    public void TheFileNameTellsWhatTheCatalogueIsLimitedTo(string? scale, string? country, string expected)
+    {
+        Assert.AreEqual(expected, CatalogueDownloadEndpoint.FileName(scale, country));
+    }
+
+    [TestMethod]
     public void AllAppEndpointsAreReadOnly()
     {
         var appEndpoints = _app.Services.GetRequiredService<EndpointDataSource>().Endpoints
@@ -216,6 +255,20 @@ public sealed class AppEndpointsTests
         {
             AskedMeetingId = meetingId;
             return Task.FromResult(meetingId == OrganisedMeetingId);
+        }
+    }
+
+    private sealed class FakeCatalogueSource : ICatalogueSource
+    {
+        public const string Content = """{ "format": "tellurian-drawing" }""";
+        public bool WasCalled { get; private set; }
+        public string? Scale { get; private set; }
+        public string? Country { get; private set; }
+
+        public Task<string> CatalogueFileAsync(string? scale, string? country)
+        {
+            (WasCalled, Scale, Country) = (true, scale, country);
+            return Task.FromResult(Content);
         }
     }
 }

@@ -46,6 +46,19 @@ public static class LocalityDrawings
         return Encoding.UTF8.GetBytes(new LocalityDrawingExporter().Write(drawing, ExportOptions.Default));
     }
 
+    /// <summary>
+    /// The locality drawing file with only the Registry's external reference changed to name the locality <paramref name="localityId"/>.
+    /// The content as stored, when it can't be read.
+    /// </summary>
+    public static byte[] WithLocalityId(byte[] content, int localityId)
+    {
+        var result = new LocalityDrawingImporter().Import(Text(content));
+        if (result.IsFailure) return content;
+        var drawing = result.Item;
+        drawing.ExternalReferences = ExternalReferences.WithModuleRegistryId(drawing.ExternalReferences, ExternalReferences.LocalityId, localityId);
+        return Encoding.UTF8.GetBytes(new LocalityDrawingExporter().Write(drawing, ExportOptions.Default));
+    }
+
     /// <summary>The drawing's revision, which Module Draw steps up when it is saved; none for a file that can't be read.</summary>
     public static int? Revision(byte[] content)
     {

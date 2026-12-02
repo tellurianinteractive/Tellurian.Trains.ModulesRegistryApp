@@ -19,6 +19,8 @@ public static class ReferenceDataCache
     public const string CargoReadyTimes = "ReferenceData.CargoReadyTimes";
     public const string CargoPackagingUnits = "ReferenceData.CargoPackagingUnits";
     public const string OperatingDays = "ReferenceData.OperatingDays";
+    /// <summary>The NHM chapters and headings (two and four digits); the NHM codes are never changed in the app.</summary>
+    public const string NhmGroups = "ReferenceData.NhmGroups";
 
     extension(IMemoryCache cache)
     {

@@ -81,7 +81,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
     /// The references are cleared before the document is removed: the model has <c>OnDelete(Cascade)</c> from a document
     /// to modules and end profiles, so removing it while they refer to it would delete them too.
     /// A document that nothing refers to isn't deleted (it can't be reached in the UI; orphans are cleaned up by
-    /// <c>RemoveUnreferencedDocuments</c>).
+    /// the scheduled task <see cref="Scheduling.UnreferencedDocumentCleanupTask"/>).
     /// </remarks>
     public async Task<(int Count, string Message)> DeleteAsync(ClaimsPrincipal? principal, int documentId)
     {
@@ -178,11 +178,19 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
         }
 
         var content = await readContent();
-        // A locality drawing must be a locality drawing file Module Draw can read, a module drawing a module file of this module and an end profile
-        // drawing an end profile file; the user is told why not. An end profile drawing may name another end profile, when it was
-        // started from that one's drawing: it is stored naming this one (the public API refuses it before calling this).
-        if (target is Locality && LocalityDrawings.ErrorKey(content) is string errorKey) return (0, errorKey, null);
-        if (target is Module drawnModule && fileExtension == ModuleDrawings.FileExtension && ModuleDrawings.ErrorKey(content, drawnModule.Id) is string moduleErrorKey) return (0, moduleErrorKey, null);
+        // A locality drawing must be a locality drawing file Module Draw can read, a module drawing a module file and an end profile
+        // drawing an end profile file; the user is told why not. A drawing may name another object of its kind, when it was started
+        // from that one's drawing: it is stored naming this one (the public API refuses it before calling this).
+        if (target is Locality drawnLocality)
+        {
+            if (LocalityDrawings.ErrorKey(content) is string errorKey) return (0, errorKey, null);
+            if (LocalityDrawings.NamedLocalityId(content) is int named && named != drawnLocality.Id) content = LocalityDrawings.WithLocalityId(content, drawnLocality.Id);
+        }
+        if (target is Module drawnModule && fileExtension == ModuleDrawings.FileExtension)
+        {
+            if (ModuleDrawings.ErrorKey(content) is string moduleErrorKey) return (0, moduleErrorKey, null);
+            if (ModuleDrawings.IsOfAnotherModule(content, drawnModule.Id)) content = ModuleDrawings.WithModuleId(content, drawnModule.Id);
+        }
         if (target is ModuleEndProfile drawnProfile)
         {
             if (EndProfileDrawings.ErrorKey(content) is string profileErrorKey) return (0, profileErrorKey, null);

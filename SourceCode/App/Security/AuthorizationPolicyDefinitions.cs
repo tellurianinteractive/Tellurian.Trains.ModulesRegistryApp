@@ -11,6 +11,10 @@ internal static class AuthorizationPolicyDefinitions
                 .RequireClaim(AppClaimTypes.CountryAdministrator, "True")
                 .RequireClaim(AppClaimTypes.LastTermsOfUseAcceptTime)
                 .RequireAssertion(ctx => !ctx.User.IsLockedOut()))
+            .AddPolicy(AppPolicyNames.GlobalAdmin, policy => policy
+                .RequireClaim(AppClaimTypes.GlobalAdministrator, "True")
+                .RequireClaim(AppClaimTypes.LastTermsOfUseAcceptTime)
+                .RequireAssertion(ctx => !ctx.User.IsLockedOut()))
             .AddPolicy(AppPolicyNames.User, policy => policy
                 .RequireClaim(AppClaimTypes.UserId)
                 .RequireClaim(AppClaimTypes.LastTermsOfUseAcceptTime)

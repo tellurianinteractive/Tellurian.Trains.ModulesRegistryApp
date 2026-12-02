@@ -26,14 +26,13 @@ public sealed class SqliteDbContextFactory : IDbContextFactory<ModulesDbContext>
     public TestCurrentUser CurrentUser { get; } = new();
     public ChangeLogOptions ChangeLogOptions { get; } = new();
     public FakeTimeProvider Time { get; } = new(new DateTimeOffset(2026, 11, 15, 12, 0, 0, TimeSpan.Zero));
-    public FakeLogger<ChangeLogInterceptor> ChangeLogLogger { get; } = new();
 
     /// <param name="interceptors">Extra interceptors, for example one that records the SQL commands.</param>
     public SqliteDbContextFactory(params IInterceptor[] interceptors)
     {
         _connection = new SqliteConnection("DataSource=:memory:");
         _connection.Open();
-        var changeLog = new ChangeLogInterceptor(CurrentUser, ChangeLogOptions, new ChangeLogCleanupSchedule(), Time, ChangeLogLogger);
+        var changeLog = new ChangeLogInterceptor(CurrentUser, ChangeLogOptions, Time);
         _options = new DbContextOptionsBuilder<ModulesDbContext>()
             .UseSqlite(_connection)
             .ReplaceService<IModelCustomizer, CascadeTriggersModelCustomizer>()

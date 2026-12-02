@@ -3,6 +3,7 @@
 public static class FontAwesome
 {
     public const string Add = "fa fa-plus-square";
+    public const string Administration = "fa fa-user-shield";
     public const string Badge = "fa fa-id-badge";
     public const string Cancel = "fa fa-user-slash";
     public const string Cargo = "fa fa-box-open";
@@ -13,6 +14,7 @@ public static class FontAwesome
     public const string Country = "fa fa-flag";
     public const string Customer = "fa fa-industry";
     public const string Delete = "fa fa-trash-alt";
+    public const string Download = "fa fa-file-download";
     public const string Drawing = "fa fa-drafting-compass";
     public const string ConfirmDelete = "fa fa-trash-alt";
     public const string Erase = "fa fa-eraser";
@@ -73,6 +75,7 @@ public static class FontAwesome
     public readonly static IDictionary<string, string> ButtonIcons = new Dictionary<string, string>
         {
             {nameof(Add), Add },
+            {nameof(Administration), Administration },
             {nameof(Badge), Badge },
             {nameof(Cancel), Cancel },
             {nameof(Cargo), Cargo },
@@ -82,6 +85,7 @@ public static class FontAwesome
             {nameof(Copy), Copy },
             {nameof(Customer), Customer },
             {nameof(Delete), Delete },
+            {nameof(Download), Download },
             {nameof(Drawing), Drawing },
             {nameof(ConfirmDelete), ConfirmDelete },
             {nameof(Edit), Edit },

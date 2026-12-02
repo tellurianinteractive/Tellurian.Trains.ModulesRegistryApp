@@ -3,19 +3,21 @@ Denne siden inneholder noen nyttige lenker til dokumenter og verktøy for forber
 
 #### AI-assistent (MCP)
 Modulregisteret har en *MCP-server*, slik at AI-assistenten din, for eksempel Claude, ChatGPT eller GitHub Copilot, kan søke i registeret for deg:
-hjelpetekster, modulstandarder og endeprofiler, godstyper, stasjoner, eksterne stasjoner og godskunder,
-for eksempel hvem som sender eller mottar en bestemt type gods. Den leser bare og gir aldri ut personopplysninger.
+hjelpetekster, modulstandarder og endeprofiler, godstyper, stasjoner, eksterne stasjoner og godskunder, modultreff og treffstedene deres,
+for eksempel hvem som sender eller mottar en bestemt type gods. Den kan også legge til en ny godstype for deg, etter å ha sjekket at det ikke finnes en lignende, at navnene får plass på fraktbrevene, og at en NHM-kode passer. Ellers leser den bare, og den gir aldri ut personopplysninger.
 
 For å legge den til i AI-assistenten din trenger du API-nøkkelen din, som du finner i [brukerinnstillingene](/Users/Settings). Legg til en MCP-server med:
 - **Adresse:** `https://moduleregistry.azurewebsites.net/mcp`
 - **Transport:** Streamable HTTP
-- **Header:** `X-API-Key` med API-nøkkelen din
+- **Header:** `X-API-Key` med API-nøkkelen din, eller `Authorization: Bearer` med API-nøkkelen din hvis assistenten bare kan sende et bearer-token
 
 For eksempel i Claude Code:
 ```
 claude mcp add --transport http module-registry https://moduleregistry.azurewebsites.net/mcp --header "X-API-Key: din-api-nøkkel"
 ```
 Hold API-nøkkelen hemmelig, som et passord. Assistenter som bare kan få en adresse, for eksempel koblinger i nettchatter, kan ikke bruke den ennå.
+
+**Merk:** to kall uten gyldig API-nøkkel, manglende eller feil, sperrer adressen din i en uke, så kontroller nøkkelen og headeren før du kobler til.
 
 #### Forberede lokomotiver
 Denne [guiden](/tools/locopreparationguide) forteller hvordan du forbereder lokomotivene hjemme eller i klubben før du reiser til treffet.

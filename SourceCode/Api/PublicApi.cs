@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using ModulesRegistry.Services.Diagnostics;
 using ModulesRegistry.Data.Api;
 using ModulesRegistry.Services.Extensions;
 using ModulesRegistry.Services.Implementations;
@@ -65,7 +67,11 @@ public static class PublicApi
         /// also the CORS policy of the catalogue, for Module Draw's <paramref name="moduleDrawOrigins"/> (such as
         /// <c>https://example.azurestaticapps.net</c>). The app must use the CORS middleware (<c>UseCors()</c>) after routing.
         /// </summary>
-        public IServiceCollection AddPublicApi(params IEnumerable<string> moduleDrawOrigins) => services
+        public IServiceCollection AddPublicApi(params IEnumerable<string> moduleDrawOrigins)
+        {
+            services.TryAddSingleton(TimeProvider.System);
+            services.TryAddSingleton<UserActivityRecorder>();
+            return services
             .AddScoped<IPublicApiSource, PublicApiSource>()
             .AddScoped<IApiKeyValidator, ApiKeyValidator>()
             .AddCors(options =>
@@ -74,6 +80,7 @@ public static class PublicApi
                 options.AddPolicy(CatalogueCorsPolicy, policy => policy.WithOrigins([.. moduleDrawOrigins]).WithMethods(HttpMethods.Get).WithHeaders(ApiKeyFilter.HeaderName));
                 options.AddPolicy(UploadCorsPolicy, policy => policy.WithOrigins([.. moduleDrawOrigins]).WithMethods(HttpMethods.Post).WithHeaders(ApiKeyFilter.HeaderName, "Content-Type"));
             });
+        }
     }
 
     extension(IEndpointRouteBuilder endpoints)

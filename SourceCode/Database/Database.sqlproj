@@ -88,6 +88,9 @@
     <Build Include="dbo\Tables\Country.sql" />
     <Build Include="dbo\Tables\Document.sql" />
     <Build Include="dbo\Tables\ChangeLog.sql" />
+    <Build Include="dbo\Tables\ApiCallerBlock.sql" />
+    <Build Include="dbo\Tables\ScheduledTaskRun.sql" />
+    <Build Include="dbo\Tables\UserActivity.sql" />
     <Build Include="dbo\Tables\ExternalLink.sql" />
     <Build Include="dbo\Tables\Feature.sql" />
     <Build Include="dbo\Tables\Vehicles\VehicleFeature.sql" />
@@ -98,7 +101,6 @@
     <None Include="dbo\Scripts\Initial data\dbo.NHM.Table.sql" />
     <None Include="dbo\Scripts\Initial data\dbo.OperatingDay.Table.sql" />
     <None Include="dbo\Scripts\Initial data\dbo.Scale.Table.sql" />
-    <Build Include="dbo\Procedures\RemoveUnreferencedDocuments.sql" />
     <Build Include="dbo\Views\CountryStatistics.sql" />
     <None Include="dbo\Scripts\Initial data\dbo.OperatingBasicDay.Table.sql" />
     <Build Include="dbo\Views\ModuleCustomerCargo.sql" />

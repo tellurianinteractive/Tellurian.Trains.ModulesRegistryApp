@@ -3030,4 +3030,40 @@
   <data name="UnreachableSince" xml:space="preserve">
     <value>Onåbar sedan {0}</value>
   </data>
+  <data name="Administration" xml:space="preserve">
+    <value>Administration</value>
+  </data>
+  <data name="ModuleDrawCatalogue" xml:space="preserve">
+    <value>Module Draw-katalog</value>
+  </data>
+  <data name="ModuleDrawCatalogueDownloadInfo" xml:space="preserve">
+    <value>Ladda ner katalogen som Module Draw hämtar från Modulregistret, som en fil att importera i Module Draw eller spara. Den innehåller skalor, modulstandarder och ändprofiler. Med ett land bara de standarder som gäller där, och dessutom träffplatserna i landet med sina lokalritningar.</value>
+  </data>
+  <data name="AllScales" xml:space="preserve">
+    <value>Alla skalor</value>
+  </data>
+  <data name="AllCountriesWithoutVenues" xml:space="preserve">
+    <value>Alla länder (utan träffplatser)</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Ladda ner</value>
+  </data>
+  <data name="ConnectAiAssistant" xml:space="preserve">
+    <value>Anslut din AI-assistent</value>
+  </data>
+  <data name="ConnectAiAssistantHint" xml:space="preserve">
+    <value>Kopierar kommandot eller konfigurationen som lägger till registrets MCP-server med din API-nyckel. Håll den hemlig, som ett lösenord.</value>
+  </data>
+  <data name="CopyMcpCommand" xml:space="preserve">
+    <value>Kopiera kommandot att köra i en terminal</value>
+  </data>
+  <data name="CopyMcpConfiguration" xml:space="preserve">
+    <value>Kopiera konfigurationen att lägga till i {0}</value>
+  </data>
+  <data name="OpenToAddMcpServer" xml:space="preserve">
+    <value>Öppna VS Code och lägg till registrets MCP-server</value>
+  </data>
+  <data name="McpMayBeSupportedLater" xml:space="preserve">
+    <value>Kan komma att stödjas senare: den kan ännu inte ansluta med en API-nyckel.</value>
+  </data>
 </root>

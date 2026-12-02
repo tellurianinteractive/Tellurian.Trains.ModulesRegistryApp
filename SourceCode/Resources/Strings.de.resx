@@ -3030,4 +3030,40 @@
   <data name="UnreachableSince" xml:space="preserve">
     <value>Nicht erreichbar seit {0}</value>
   </data>
+  <data name="Administration" xml:space="preserve">
+    <value>Administration</value>
+  </data>
+  <data name="ModuleDrawCatalogue" xml:space="preserve">
+    <value>Module-Draw-Katalog</value>
+  </data>
+  <data name="ModuleDrawCatalogueDownloadInfo" xml:space="preserve">
+    <value>Lädt den Katalog herunter, den Module Draw vom Modulregister bekommt, als Datei zum Importieren in Module Draw oder zum Aufbewahren. Er enthält die Baugrößen, Modulnormen und Endprofile. Mit einem Land nur die dort geltenden Normen und dazu die Treffenorte in diesem Land mit ihren Raumzeichnungen.</value>
+  </data>
+  <data name="AllScales" xml:space="preserve">
+    <value>Alle Baugrößen</value>
+  </data>
+  <data name="AllCountriesWithoutVenues" xml:space="preserve">
+    <value>Alle Länder (ohne Treffenorte)</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Herunterladen</value>
+  </data>
+  <data name="ConnectAiAssistant" xml:space="preserve">
+    <value>Verbinde deinen KI-Assistenten</value>
+  </data>
+  <data name="ConnectAiAssistantHint" xml:space="preserve">
+    <value>Kopiert den Befehl oder die Konfiguration, die den MCP-Server des Registers mit deinem API-Schlüssel hinzufügt. Halte ihn geheim wie ein Passwort.</value>
+  </data>
+  <data name="CopyMcpCommand" xml:space="preserve">
+    <value>Kopiere den Befehl für ein Terminal</value>
+  </data>
+  <data name="CopyMcpConfiguration" xml:space="preserve">
+    <value>Kopiere die Konfiguration für {0}</value>
+  </data>
+  <data name="OpenToAddMcpServer" xml:space="preserve">
+    <value>Öffne VS Code und füge den MCP-Server des Registers hinzu</value>
+  </data>
+  <data name="McpMayBeSupportedLater" xml:space="preserve">
+    <value>Wird vielleicht später unterstützt: Eine Verbindung mit einem API-Schlüssel ist noch nicht möglich.</value>
+  </data>
 </root>

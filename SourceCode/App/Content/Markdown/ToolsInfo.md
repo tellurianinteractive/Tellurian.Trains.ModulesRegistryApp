@@ -1,5 +1,23 @@
-﻿<!-- LastModified: 2026-11-29T00:00:00Z -->
+﻿<!-- LastModified: 2026-12-02T00:00:00Z -->
 This page contains some useful links to tools and utilities for the module meeting preparation.
+
+#### AI Assistant (MCP)
+The Module Registry has an *MCP server*, so your AI assistant, such as Claude, ChatGPT or GitHub Copilot, can search the Registry for you:
+help texts, module standards and end profiles, cargo types, stations, external stations and freight customers, module meetings and their venues,
+for example who sends or receives a certain cargo. It can also add a new cargo type for you, after checking that no similar one exists, that the names fit on waybills and that an NHM code fits. Otherwise it only reads, and it never returns personal data.
+
+To add it to your AI assistant, you need your API key, which you find in your [user settings](/Users/Settings). Add an MCP server with:
+- **Address:** `https://moduleregistry.azurewebsites.net/mcp`
+- **Transport:** Streamable HTTP
+- **Header:** `X-API-Key` with your API key, or `Authorization: Bearer` with your API key if the assistant can only send a bearer token
+
+For example in Claude Code:
+```
+claude mcp add --transport http module-registry https://moduleregistry.azurewebsites.net/mcp --header "X-API-Key: your-api-key"
+```
+Keep your API key secret, like a password. Assistants that can only be given an address, such as connectors in web chats, can't use it yet.
+
+**Note:** two calls without a valid API key, missing or wrong, block your address for a week, so check the key and the header before you connect.
 
 #### Loco Preparation Guide
 This [guide](/tools/locopreparationguide) tells how to prepare your locos at home or club before travelling to the meeting.

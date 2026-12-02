@@ -70,6 +70,7 @@
                 @if (Existing.User.IsApiAccessPermitted)
                 {
                     <AppDisplay Width="6" Label="ApiKey" Value="@Existing.User.ApiKey()" BackColor="#e9ecef" />
+                    <McpConnectButtons ApiKey="@Existing.User.ApiKey()" />
                 }
             </AppFormRow>
         }

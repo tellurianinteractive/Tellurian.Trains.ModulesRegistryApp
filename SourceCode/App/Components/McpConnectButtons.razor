@@ -1,0 +1,45 @@
+@using ModulesRegistry.Api.Mcp
+@inject IStringLocalizer<Strings> Localizer
+@inject NavigationManager Navigator
+
+@* One button per AI assistant that copies the command or configuration adding the Registry's MCP server with the user's API key
+   (McpClientSetup), by the data-copy-text click listener in App.razor; VS Code's is a link that opens VS Code. Shown only with an API
+   key, which a user has only when API access is permitted (UserExtensions.ApiKey). *@
+@if (ApiKey.HasValue)
+{
+    <div class="@FormColumn.Css(12) noprint">
+        <label class="form-control-label">@Localizer["ConnectAiAssistant"]: </label>
+        <div>
+            @foreach (var setup in Setups)
+            {
+                if (setup.Kind == McpClientSetupKind.NotSupported)
+                {
+                    @* A disabled button shows no tooltip in every browser, so the text is on a span around it. *@
+                    <span class="d-inline-block me-1 mb-1" tabindex="0" title="@Localizer["McpMayBeSupportedLater"]">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" style="pointer-events: none" disabled>@setup.Name</button>
+                    </span>
+                }
+                else if (setup.Kind == McpClientSetupKind.Link)
+                {
+                    <a class="btn btn-sm btn-outline-secondary me-1 mb-1" href="@setup.Text" title="@Localizer["OpenToAddMcpServer"]">@setup.Name</a>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-sm btn-outline-secondary me-1 mb-1" title="@Title(setup)"
+                            data-copy-text="@setup.Text" data-copied="@Localizer["Copied"]">@setup.Name</button>
+                }
+            }
+        </div>
+        <small class="text-muted">@Localizer["ConnectAiAssistantHint"]</small>
+    </div>
+}
+
+@code {
+    [Parameter] public string? ApiKey { get; set; }
+
+    IEnumerable<McpClientSetup> Setups => McpClientSetup.For(Navigator.ToAbsoluteUri(RegistryMcpServer.Path.TrimStart('/')).ToString(), ApiKey!);
+
+    string Title(McpClientSetup setup) => setup.Kind == McpClientSetupKind.Command
+        ? Localizer["CopyMcpCommand"]
+        : string.Format(Localizer["CopyMcpConfiguration"], setup.FileName);
+}

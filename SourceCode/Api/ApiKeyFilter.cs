@@ -1,7 +1,11 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+using ModulesRegistry.Data;
 using ModulesRegistry.Data.Extensions;
+using ModulesRegistry.Services.Diagnostics;
 using ModulesRegistry.Services.Implementations;
 
 namespace ModulesRegistry.Api;
@@ -13,6 +17,12 @@ public interface IApiKeyValidator
 {
     /// <summary>The user of a valid API key, with the claims a signed-in user has; null for a key that isn't valid.</summary>
     Task<ClaimsPrincipal?> FindPrincipalAsync(string? apiKey);
+
+    /// <summary>
+    /// The user of a valid API key with only the claims that identify the user (its object id and user id), for an authentication handler
+    /// (<see cref="ApiKeyAuthenticationHandler"/>): ASP.NET Core's authentication adds the app's claims itself; null for a key that isn't valid.
+    /// </summary>
+    Task<ClaimsPrincipal?> FindIdentityAsync(string? apiKey) => FindPrincipalAsync(apiKey);
 }
 
 /// <summary>
@@ -23,29 +33,43 @@ internal sealed class ApiKeyValidator(UserService userService, IClaimsTransforma
 {
     public const string AuthenticationType = "ApiKey";
 
-    public async Task<ClaimsPrincipal?> FindPrincipalAsync(string? apiKey)
+    public async Task<ClaimsPrincipal?> FindPrincipalAsync(string? apiKey) =>
+        await FindIdentityAsync(apiKey) is { } principal ? await claimsTransformation.TransformAsync(principal) : null;
+
+    public async Task<ClaimsPrincipal?> FindIdentityAsync(string? apiKey)
     {
         var user = await userService.FindByApiKeyAsync(apiKey);
         if (user is null) return null;
-        var principal = new ClaimsPrincipal(new ClaimsIdentity([new Claim(AppClaimTypes.ObjectId, user.ObjectId.ToString())], AuthenticationType));
-        return await claimsTransformation.TransformAsync(principal);
+        return new ClaimsPrincipal(new ClaimsIdentity([
+            new Claim(AppClaimTypes.ObjectId, user.ObjectId.ToString()),
+            new Claim(AppClaimTypes.UserId, user.Id.ToString(CultureInfo.InvariantCulture))], AuthenticationType));
     }
 }
 
 /// <summary>
 /// Requires a valid API key on every <c>/api</c> endpoint: in the <c>X-API-Key</c> header, or in the <c>apiKey</c> query parameter.
 /// Without one the response is <c>401 Unauthorized</c> with an empty body. With one, the request's user is the key's user
-/// (<see cref="IApiKeyValidator.FindPrincipalAsync"/>), also when the request has a sign-in cookie.
+/// (<see cref="IApiKeyValidator.FindPrincipalAsync"/>), also when the request has a sign-in cookie. An address blocked after calls
+/// without a valid key gets <c>403 Forbidden</c> (<see cref="ApiCallerBlocking"/>).
 /// </summary>
-public sealed class ApiKeyFilter(IApiKeyValidator validator) : IEndpointFilter
+public sealed class ApiKeyFilter(IApiKeyValidator validator, IApiCallerBlocks blocks, UserActivityRecorder activity, ILogger<ApiKeyFilter> logger) : IEndpointFilter
 {
     public const string HeaderName = "X-API-Key";
     public const string QueryParameterName = "apiKey";
 
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
-        if (await validator.FindPrincipalAsync(ReadApiKey(context.HttpContext.Request)) is not { } principal) return TypedResults.Unauthorized();
+        var apiKey = ReadApiKey(context.HttpContext.Request);
+        var address = context.HttpContext.Connection.RemoteIpAddress;
+        if (await blocks.BlockedUntilAsync(address) is { } blockedUntil) return ApiCallerBlocking.BlockedResult(blockedUntil);
+        if (await validator.FindPrincipalAsync(apiKey) is not { } principal)
+        {
+            await ApiCallerBlocking.RegisterInvalidKeyAsync(blocks, address, logger);
+            return TypedResults.Unauthorized();
+        }
         context.HttpContext.User = principal;
+        logger.ApiKeyAuthenticated(principal.UserId());
+        activity.Record(principal.UserId(), UserActivityKind.Api);
         return await next(context);
     }
 
@@ -56,6 +80,6 @@ public sealed class ApiKeyFilter(IApiKeyValidator validator) : IEndpointFilter
             var header = headerValue.ToString();
             if (!string.IsNullOrWhiteSpace(header)) return header;
         }
-        return request.Query.TryGetValue(QueryParameterName, out var queryValue) ? queryValue.ToString() : null;
+        return request.Query.TryGetValue(QueryParameterName, out var queryValue) && !string.IsNullOrWhiteSpace(queryValue.ToString()) ? queryValue.ToString() : null;
     }
 }
