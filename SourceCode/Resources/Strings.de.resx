@@ -420,6 +420,12 @@
   <data name="Container" xml:space="preserve">
     <value>Container</value>
   </data>
+  <data name="Containers" xml:space="preserve">
+    <value>Container</value>
+  </data>
+  <data name="Trainsets" xml:space="preserve">
+    <value>Zugsets</value>
+  </data>
   <data name="Copied" xml:space="preserve">
     <value>Kopiert</value>
   </data>

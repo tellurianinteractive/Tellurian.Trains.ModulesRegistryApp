@@ -100,6 +100,9 @@ public sealed class MergedResourcesTests
     [TestMethod]
     [DataRow("hu")]
     [DataRow("pl")]
+    [DataRow("nl")]
+    [DataRow("it")]
+    [DataRow("fr")]
     public void PartialLanguagesOnlyHaveKeysFromTheMaster(string language)
     {
         var master = Keys("Strings.resx").ToHashSet();

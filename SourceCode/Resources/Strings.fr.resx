@@ -1,0 +1,576 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActiveUser" xml:space="preserve">
+    <value>Utilisateur actif</value>
+  </data>
+  <data name="At night" xml:space="preserve">
+    <value>La nuit</value>
+  </data>
+  <data name="Austria" xml:space="preserve">
+    <value>Autriche</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Retour</value>
+  </data>
+  <data name="Bale" xml:space="preserve">
+    <value>Balle</value>
+  </data>
+  <data name="Bales" xml:space="preserve">
+    <value>Balles</value>
+  </data>
+  <data name="Barrel" xml:space="preserve">
+    <value>Fût</value>
+  </data>
+  <data name="Barrels" xml:space="preserve">
+    <value>Fûts</value>
+  </data>
+  <data name="BigSack" xml:space="preserve">
+    <value>Grand sac</value>
+  </data>
+  <data name="BigSacks" xml:space="preserve">
+    <value>Grands sacs</value>
+  </data>
+  <data name="Bottle" xml:space="preserve">
+    <value>Bouteille</value>
+  </data>
+  <data name="Bottles" xml:space="preserve">
+    <value>Bouteilles</value>
+  </data>
+  <data name="CzechRepublic" xml:space="preserve">
+    <value>République tchèque</value>
+  </data>
+  <data name="Daily" xml:space="preserve">
+    <value>Quotidien</value>
+  </data>
+  <data name="DailyShort" xml:space="preserve">
+    <value>Quotidien</value>
+  </data>
+  <data name="DayNameCasing" xml:space="preserve">
+    <value>LOWER</value>
+  </data>
+  <data name="Days" xml:space="preserve">
+    <value>Jours</value>
+  </data>
+  <data name="Denmark" xml:space="preserve">
+    <value>Danemark</value>
+  </data>
+  <data name="Destination" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="Empty" xml:space="preserve">
+    <value>Vide</value>
+  </data>
+  <data name="EmptyWagonForCargo" xml:space="preserve">
+    <value>Wagon vide pour {0}</value>
+  </data>
+  <data name="EmptyWagonOrder" xml:space="preserve">
+    <value>Commande de wagon vide</value>
+  </data>
+  <data name="France" xml:space="preserve">
+    <value>France</value>
+  </data>
+  <data name="Friday" xml:space="preserve">
+    <value>Vendredi</value>
+  </data>
+  <data name="FridayShort" xml:space="preserve">
+    <value>Ve</value>
+  </data>
+  <data name="Germany" xml:space="preserve">
+    <value>Allemagne</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>Aide</value>
+  </data>
+  <data name="Hungary" xml:space="preserve">
+    <value>Hongrie</value>
+  </data>
+  <data name="Hydrogen" xml:space="preserve">
+    <value>Hydrogène</value>
+  </data>
+  <data name="In" xml:space="preserve">
+    <value>en</value>
+  </data>
+  <data name="In the afternoon" xml:space="preserve">
+    <value>L'après-midi</value>
+  </data>
+  <data name="In the evening" xml:space="preserve">
+    <value>Le soir</value>
+  </data>
+  <data name="In the morning" xml:space="preserve">
+    <value>Le matin</value>
+  </data>
+  <data name="Italy" xml:space="preserve">
+    <value>Italie</value>
+  </data>
+  <data name="Monday" xml:space="preserve">
+    <value>Lundi</value>
+  </data>
+  <data name="MondayShort" xml:space="preserve">
+    <value>Lu</value>
+  </data>
+  <data name="Netherlands" xml:space="preserve">
+    <value>Pays-Bas</value>
+  </data>
+  <data name="NotAUser" xml:space="preserve">
+    <value>Pas un utilisateur</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>Introuvable</value>
+  </data>
+  <data name="NotSignedInSince" xml:space="preserve">
+    <value>Non connecté depuis</value>
+  </data>
+  <data name="Origin" xml:space="preserve">
+    <value>Origine</value>
+  </data>
+  <data name="Owner" xml:space="preserve">
+    <value>Propriétaire</value>
+  </data>
+  <data name="Owners" xml:space="preserve">
+    <value>Propriétaires</value>
+  </data>
+  <data name="Pallet" xml:space="preserve">
+    <value>Palette</value>
+  </data>
+  <data name="Pallets" xml:space="preserve">
+    <value>Palettes</value>
+  </data>
+  <data name="PhotoCredit" xml:space="preserve">
+    <value>Photo : {0}</value>
+  </data>
+  <data name="Pieces" xml:space="preserve">
+    <value>Pièces</value>
+  </data>
+  <data name="Poland" xml:space="preserve">
+    <value>Pologne</value>
+  </data>
+  <data name="Roll" xml:space="preserve">
+    <value>Rouleau</value>
+  </data>
+  <data name="Rolls" xml:space="preserve">
+    <value>Rouleaux</value>
+  </data>
+  <data name="Sack" xml:space="preserve">
+    <value>Sac</value>
+  </data>
+  <data name="Sacks" xml:space="preserve">
+    <value>Sacs</value>
+  </data>
+  <data name="Saturday" xml:space="preserve">
+    <value>Samedi</value>
+  </data>
+  <data name="SaturdayShort" xml:space="preserve">
+    <value>Sa</value>
+  </data>
+  <data name="SendMailToAdministrators" xml:space="preserve">
+    <value>Envoyer un e-mail aux administrateurs</value>
+  </data>
+  <data name="SendMailToUsersNotSignedInSinceIn" xml:space="preserve">
+    <value>Envoyer un e-mail aux utilisateurs en {0} qui ne se sont pas connectés depuis longtemps</value>
+  </data>
+  <data name="Slovakia" xml:space="preserve">
+    <value>Slovaquie</value>
+  </data>
+  <data name="Sunday" xml:space="preserve">
+    <value>Dimanche</value>
+  </data>
+  <data name="SundayShort" xml:space="preserve">
+    <value>Di</value>
+  </data>
+  <data name="Sweden" xml:space="preserve">
+    <value>Suède</value>
+  </data>
+  <data name="Switzerland" xml:space="preserve">
+    <value>Suisse</value>
+  </data>
+  <data name="TestMailFailed" xml:space="preserve">
+    <value>Échec de l'envoi de l'e-mail de test</value>
+  </data>
+  <data name="TestMailSent" xml:space="preserve">
+    <value>L'e-mail de test a été envoyé</value>
+  </data>
+  <data name="Thursday" xml:space="preserve">
+    <value>Jeudi</value>
+  </data>
+  <data name="ThursdayShort" xml:space="preserve">
+    <value>Je</value>
+  </data>
+  <data name="Tuesday" xml:space="preserve">
+    <value>Mardi</value>
+  </data>
+  <data name="TuesdayShort" xml:space="preserve">
+    <value>Ma</value>
+  </data>
+  <data name="United Kingdom" xml:space="preserve">
+    <value>Royaume-Uni</value>
+  </data>
+  <data name="Wednesday" xml:space="preserve">
+    <value>Mercredi</value>
+  </data>
+  <data name="WednesdayShort" xml:space="preserve">
+    <value>Me</value>
+  </data>
+  <data name="Yard" xml:space="preserve">
+    <value>Gare de triage</value>
+  </data>
+  <data name="YearsInOperation" xml:space="preserve">
+    <value>Années d'exploitation</value>
+  </data>
+  <data name="WorkInProgressNote" xml:space="preserve">
+    <value>L'application est en cours de développement. Certaines fonctions peuvent ne pas fonctionner comme prévu.</value>
+  </data>
+  <data name="EnterSearchValue" xml:space="preserve">
+    <value>Saisissez une valeur de recherche</value>
+  </data>
+  <data name="Cargo" xml:space="preserve">
+    <value>Marchandise</value>
+  </data>
+  <data name="Carrier" xml:space="preserve">
+    <value>Transporteur</value>
+  </data>
+  <data name="Class" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Consignee" xml:space="preserve">
+    <value>Destinataire</value>
+  </data>
+  <data name="Instructions" xml:space="preserve">
+    <value>Instructions</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Quantité</value>
+  </data>
+  <data name="Shipper" xml:space="preserve">
+    <value>Expéditeur</value>
+  </data>
+  <data name="WaybillCargo" xml:space="preserve">
+    <value>Marchandise</value>
+  </data>
+  <data name="WaybillQuantity" xml:space="preserve">
+    <value>Quantité</value>
+  </data>
+  <data name="TrainsetWith" xml:space="preserve">
+    <value>Rame avec</value>
+  </data>
+  <data name="LoadingReadyTime" xml:space="preserve">
+    <value>Chargement terminé</value>
+  </data>
+  <data name="UnloadingReadyTime" xml:space="preserve">
+    <value>Déchargement terminé</value>
+  </data>
+  <data name="ImportAgent" xml:space="preserve">
+    <value>Agent d'importation</value>
+  </data>
+  <data name="ExportAgent" xml:space="preserve">
+    <value>Agent d'exportation</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Aujourd'hui</value>
+  </data>
+  <data name="Ton" xml:space="preserve">
+    <value>Tonne</value>
+  </data>
+  <data name="Tonnes" xml:space="preserve">
+    <value>Tonnes</value>
+  </data>
+  <data name="Cubicmeter" xml:space="preserve">
+    <value>Mètre cube</value>
+  </data>
+  <data name="Cubicmeters" xml:space="preserve">
+    <value>Mètres cubes</value>
+  </data>
+  <data name="Piece" xml:space="preserve">
+    <value>Pièce</value>
+  </data>
+  <data name="Wagon" xml:space="preserve">
+    <value>Wagon</value>
+  </data>
+  <data name="Wagons" xml:space="preserve">
+    <value>Wagons</value>
+  </data>
+  <data name="Container" xml:space="preserve">
+    <value>Conteneur</value>
+  </data>
+  <data name="Trailer" xml:space="preserve">
+    <value>Semi-remorque</value>
+  </data>
+  <data name="Trailers" xml:space="preserve">
+    <value>Semi-remorques</value>
+  </data>
+  <data name="Trainset" xml:space="preserve">
+    <value>Rame</value>
+  </data>
+  <data name="Squaremeter" xml:space="preserve">
+    <value>Mètre carré</value>
+  </data>
+  <data name="Squaremeters" xml:space="preserve">
+    <value>Mètres carrés</value>
+  </data>
+  <data name="Box" xml:space="preserve">
+    <value>Caisse</value>
+  </data>
+  <data name="Boxes" xml:space="preserve">
+    <value>Caisses</value>
+  </data>
+  <data name="CargoRack" xml:space="preserve">
+    <value>Râtelier</value>
+  </data>
+  <data name="CargoRacks" xml:space="preserve">
+    <value>Râteliers</value>
+  </data>
+  <data name="Bundle" xml:space="preserve">
+    <value>Botte</value>
+  </data>
+  <data name="Bundles" xml:space="preserve">
+    <value>Bottes</value>
+  </data>
+  <data name="Plate" xml:space="preserve">
+    <value>Plaque</value>
+  </data>
+  <data name="Plates" xml:space="preserve">
+    <value>Plaques</value>
+  </data>
+  <data name="LiquidContainer" xml:space="preserve">
+    <value>Conteneur à liquides</value>
+  </data>
+  <data name="LiquidContainers" xml:space="preserve">
+    <value>Conteneurs à liquides</value>
+  </data>
+  <data name="DryContainer10" xml:space="preserve">
+    <value>Conteneur sec 10'</value>
+  </data>
+  <data name="DryContainers10" xml:space="preserve">
+    <value>Conteneurs secs 10'</value>
+  </data>
+  <data name="DryContainer20" xml:space="preserve">
+    <value>Conteneur sec 20'</value>
+  </data>
+  <data name="DryContainers20" xml:space="preserve">
+    <value>Conteneurs secs 20'</value>
+  </data>
+  <data name="ReeferContainer20" xml:space="preserve">
+    <value>Conteneur frigorifique 20'</value>
+  </data>
+  <data name="ReeferContainers20" xml:space="preserve">
+    <value>Conteneurs frigorifiques 20'</value>
+  </data>
+  <data name="OpenTopContainer20" xml:space="preserve">
+    <value>Conteneur open top 20'</value>
+  </data>
+  <data name="OpenTopContainers20" xml:space="preserve">
+    <value>Conteneurs open top 20'</value>
+  </data>
+  <data name="FlatRackContainer20" xml:space="preserve">
+    <value>Conteneur flat rack 20'</value>
+  </data>
+  <data name="FlatRackContainers20" xml:space="preserve">
+    <value>Conteneurs flat rack 20'</value>
+  </data>
+  <data name="HighCubeContainer20" xml:space="preserve">
+    <value>Conteneur high cube 20'</value>
+  </data>
+  <data name="HighCubeContainers20" xml:space="preserve">
+    <value>Conteneurs high cube 20'</value>
+  </data>
+  <data name="BulkContainer30" xml:space="preserve">
+    <value>Conteneur vrac 30'</value>
+  </data>
+  <data name="BulkContainers30" xml:space="preserve">
+    <value>Conteneurs vrac 30'</value>
+  </data>
+  <data name="TankContainer30" xml:space="preserve">
+    <value>Conteneur-citerne 30'</value>
+  </data>
+  <data name="TankContainers30" xml:space="preserve">
+    <value>Conteneurs-citernes 30'</value>
+  </data>
+  <data name="DryContainer40" xml:space="preserve">
+    <value>Conteneur sec 40'</value>
+  </data>
+  <data name="DryContainers40" xml:space="preserve">
+    <value>Conteneurs secs 40'</value>
+  </data>
+  <data name="ReeferContainer40" xml:space="preserve">
+    <value>Conteneur frigorifique 40'</value>
+  </data>
+  <data name="ReeferContainers40" xml:space="preserve">
+    <value>Conteneurs frigorifiques 40'</value>
+  </data>
+  <data name="OpenTopContainer40" xml:space="preserve">
+    <value>Conteneur open top 40'</value>
+  </data>
+  <data name="OpenTopContainers40" xml:space="preserve">
+    <value>Conteneurs open top 40'</value>
+  </data>
+  <data name="FlatRackContainer40" xml:space="preserve">
+    <value>Conteneur flat rack 40'</value>
+  </data>
+  <data name="FlatRackContainers40" xml:space="preserve">
+    <value>Conteneurs flat rack 40'</value>
+  </data>
+  <data name="HighCubeContainer40" xml:space="preserve">
+    <value>Conteneur high cube 40'</value>
+  </data>
+  <data name="HighCubeContainers40" xml:space="preserve">
+    <value>Conteneurs high cube 40'</value>
+  </data>
+  <data name="HighCubeReeferContainer40" xml:space="preserve">
+    <value>Conteneur frigorifique high cube 40'</value>
+  </data>
+  <data name="HighCubeReeferContainers40" xml:space="preserve">
+    <value>Conteneurs frigorifiques high cube 40'</value>
+  </data>
+  <data name="Bulk" xml:space="preserve">
+    <value>Vrac</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>sur</value>
+  </data>
+  <data name="And" xml:space="preserve">
+    <value>et</value>
+  </data>
+  <data name="OnDemand" xml:space="preserve">
+    <value>Sur demande</value>
+  </data>
+  <data name="OnDemandShort" xml:space="preserve">
+    <value>Sur demande</value>
+  </data>
+  <data name="NotApplicable" xml:space="preserve">
+    <value>Sans objet</value>
+  </data>
+  <data name="Evening" xml:space="preserve">
+    <value>Soir</value>
+  </data>
+  <data name="Night" xml:space="preserve">
+    <value>Nuit</value>
+  </data>
+  <data name="Afternoon" xml:space="preserve">
+    <value>Après-midi</value>
+  </data>
+  <data name="Morning" xml:space="preserve">
+    <value>Matin</value>
+  </data>
+  <data name="Containers" xml:space="preserve">
+    <value>Conteneurs</value>
+  </data>
+  <data name="Trainsets" xml:space="preserve">
+    <value>Rames</value>
+  </data>
+</root>
