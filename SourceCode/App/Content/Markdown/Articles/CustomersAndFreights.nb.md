@@ -26,7 +26,7 @@ En laststrøm kan også ha årstall og ukedager. Uten egne årstall har laststr�
 - Mellom modulstasjoner må **hovedtemaet** (Europa eller Nord-Amerika) være det samme, og også **skalaen**. Eksterne stasjoner har ingen av dem, så de matches likevel.
 - **Årstallene** for de to laststrømmene må overlappe, og varen må finnes i den perioden. Det gjør fraktbrevene historisk korrekte.
 
-**Varer uten NHM-kode**, som stykkgods, post og ekspressgods, matches ikke mot enkeltstasjoner, siden det ville gitt tusenvis av fraktbrev. De går til eller fra den *representative stasjonen* i din stasjons region. En stasjon uten region, eller i en region uten representativ stasjon, får ingen slike fraktbrev.
+**Varer uten NHM-kode**, som stykkgods, post og ekspressgods, matches ikke mot enkeltstasjoner, siden det ville gitt tusenvis av fraktbrev. De går til eller fra den *representative stasjonen* i din stasjons region. En stasjon i en region uten representativ stasjon får ingen slike fraktbrev, og en stasjon uten region får ingen fraktbrev i det hele tatt.
 
 **På et treffanlegg** handler anleggets stasjoner med hverandre, også over landegrenser. Eksterne stasjoner er ikke med, og laststrømmene må være i drift innenfor anleggets årstall.
 

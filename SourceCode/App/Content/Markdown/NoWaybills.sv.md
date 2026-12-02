@@ -4,6 +4,9 @@ Fraktsedlar kan skapas på två sätt:
 - Som fraktsedlar återanvändbara på flera träffar.
 
 Det kan finnas flera anledningar till att inga fraktsedlar visas för utskrift för stationen.
+
+> **Stationen måste ha en *region*.** En station utan region får inga fraktsedlar alls, varken för träffar eller återanvändbara.
+
 ## Fraktsedlar för en träff
 Träffens fraktsedlar är interna frakter mellan moduler som finns i banan:
 - Stationen måste tilldelas en *region*.

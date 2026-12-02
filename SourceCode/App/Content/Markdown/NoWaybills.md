@@ -5,6 +5,8 @@ Waybills can be created in two ways:
 
 There can be several reasons why no waybills are displayed for printing for the station:
 
+> **The station must have a *region*.** A station without a region gets no waybills at all, neither for meetings nor reusable ones.
+
 ## Meeting layout waybills
 Meeting waybills are internal freights between modules present in the meeting layout:
 - The station must be registered for the meeting layout.

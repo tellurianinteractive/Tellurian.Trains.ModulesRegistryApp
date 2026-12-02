@@ -5,6 +5,8 @@ Fragtbreve kan oprettes på to måder:
 
 Der kan være flere årsager til, at der ikke vises fragtbreve til udskrivning for stationen:
 
+> **Stationen skal have en *region*.** En station uden region får slet ingen fragtbreve, hverken til træf eller genanvendelige.
+
 ## Fragtbreve for træfbaner
 Træfinterne fragtbreve er fragter mellem moduler, der er til stede i banen:
 - Stationen skal tildeles en *region*.

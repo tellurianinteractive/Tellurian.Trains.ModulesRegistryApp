@@ -5,6 +5,8 @@ Fraktbrev kan opprettes på to måter:
 
 Det kan være flere grunner til at det ikke vises fraktbrev for utskrift for stasjonen:
 
+> **Stasjonen må ha en *region*.** En stasjon uten region får ingen fraktbrev i det hele tatt, verken for treff eller gjenbrukbare.
+
 ## Fraktbrev for treffanlegg
 Treffinterne fraktbrev er frakt mellom moduler som finnes i banen:
 - Stasjonen må registreres på treffet og på rett bane.

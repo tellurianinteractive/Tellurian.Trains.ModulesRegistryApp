@@ -5,6 +5,8 @@ Frachtbriefe können auf zwei Arten erstellt werden:
 
 Dass für den Bahnhof keine Frachtbriefe zum Ausdrucken angezeigt werden, kann mehrere Gründe haben:
 
+> **Der Bahnhof muss eine *Region* haben.** Ein Bahnhof ohne Region erhält überhaupt keine Frachtbriefe, weder für Treffen noch wiederverwendbare.
+
 ## Frachtbriefe für Anlagen eines Treffens
 Treffen-Frachtbriefe sind interne Frachten zwischen Modulen, die in der Anlage des Treffens vorhanden sind:
 - Der Station muss eine *Region* zugeordnet sein.
