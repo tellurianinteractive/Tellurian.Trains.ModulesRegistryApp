@@ -1,11 +1,11 @@
 # UIC Standard for Loco- and Wagon Numbering
 Simplified to only concern Europe and model train operation.
 ## Overview
-|Type of rolling stock|Type of vehicle and interoperability|Country|Class|Serial number|Checkdigit|                                                      
+|Type of rolling stock|Type of vehicle and interoperability|Country|Class|Serial number|Check digit|                                                      
 |---------------------|:----------------------------------:|:-----:|:---:|:-----------:|:--------:|
 |Freight wagons|00-89|01-99|0000-9999|000-999|0-9|
 |Hauled passenger cars|50-79|01-99|0000-9999|001-999|0-9|
-Tractive rolling stock|90-99|01-99||0000001-9999999 meaning is country dependent|0-9
+|Tractive rolling stock|90-99|01-99||0000001-9999999 meaning is country dependent|0-9|
 |Special vehicles|90-99|01-99|0000-9999|001-999|0-9|
 
 In a given country, the 7 digits of technical characteristics and serial number are sufficient 
@@ -20,7 +20,7 @@ Interoperability codes describe how a wagon/car can be used.
 |:---:|:------------:|:-:|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 |***first digit***|**Traffic**|Domestic or international|International|Domestic|International|Domestic|International|Domestic|International|Domestic|Domestic or international|
 |**0**|with axles||TSI/COTIF|TSI/COTIF||||||||
-|**1**|with bogies|Used by industri|TSI/COTIF|TSI/COTIF||||||||
+|**1**|with bogies|Used by industry|TSI/COTIF|TSI/COTIF||||||||
 |**2**|with axles||TSI/COTIF|TSI/COTIF||||||||
 |**3**|with bogies||TSI/COTIF|TSI/COTIF|||||||
 |**4**|with axles|Service wagons|Other wagons|Other wagons|||||||Wagons with special numbering|
@@ -44,10 +44,10 @@ Interoperability codes describe how a wagon/car can be used.
 ### Passenger Cars
 #### Examples
 - 50 Passenger cars for domestic use only.
-- 51 Passenger cars with air-condition and for international use that complies to TSI/RIC/COTIF/PPW.
+- 51 Passenger cars with air conditioning and for international use that complies to TSI/RIC/COTIF/PPW.
 - 55 Passenger cars with special numbering for technical characteristics for international use after special agreement.
 - 56 Passenger cars for international use that complies to TSI/RIC/COTIF/PPW.
-- 60 Passenger cars not run in renevue-earning service for domestic use only.
-- 61 Passenger cars with air-condition and for internationak use that complies to TSI/RIC/COTIF/PPW.
+- 60 Passenger cars not run in revenue-earning service for domestic use only.
+- 61 Passenger cars with air conditioning and for international use that complies to TSI/RIC/COTIF/PPW.
 
 

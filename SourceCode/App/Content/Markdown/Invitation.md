@@ -1,4 +1,4 @@
-﻿#### You are invited to the Modules Registry
+﻿#### You are invited to the Module Registry
 
 The Module Registry is a web application for maintaining data about model railway modules. 
 You can maintain your own modules and help others by maintaining modules for members in the same group as you.

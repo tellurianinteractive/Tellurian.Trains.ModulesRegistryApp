@@ -1,4 +1,4 @@
-﻿# The **Modules Registry** is a site for maintaining data about model railway modules in any scale.
+﻿# The **Module Registry** is a site for maintaining data about model railway modules in any scale.
 The Module Registry can be used around Europe and is available in several languages: English, German, Danish, Swedish and Norwegian.
 
 #### New user?

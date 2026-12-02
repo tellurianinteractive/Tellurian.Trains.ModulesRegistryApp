@@ -1,5 +1,5 @@
 ## Freight customers and freights
-An important part of a timetable session is freights. They can be controlled in two ways:
+An important part of a timetable session is freight. They can be controlled in two ways:
 - Wagons in fixed turns, running to a timetable.
 - Wagon loads controlled by waybills.
 

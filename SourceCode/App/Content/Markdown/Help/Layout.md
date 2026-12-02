@@ -15,6 +15,6 @@ This will enable the *Register* button for the layout. If any layout is permitte
 > This is general information, regardless of how registration is made.
 
 #### Fill in the Details
-You can uses *markdown* to format content in the *details* field.
-DO NOT use heading level 1 (single #), use ##, ### or ###.
+You can use *markdown* to format content in the *details* field.
+DO NOT use heading level 1 (single #), use ##, ### or ####.
  

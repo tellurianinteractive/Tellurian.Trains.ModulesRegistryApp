@@ -1,11 +1,11 @@
 ﻿#### Help texts 
-Most forms have help texts that guides you how to fill in data. 
-Just click the *questionmark* in the upper left corner of the page.
+Most forms have help texts that guide you how to fill in data. 
+Just click the *question mark* in the upper left corner of the page.
 
 #### Plan your module meetings with the Module Registry
 
 As a *group administrator* you can
-- add and maintain all group member's modules.
+- add and maintain all group members' modules.
 - create and administer module meetings.
 
 Contact one of the country administrators to create a group and add you as group administrator.
