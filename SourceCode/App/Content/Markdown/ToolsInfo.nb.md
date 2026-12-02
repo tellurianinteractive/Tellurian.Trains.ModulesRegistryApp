@@ -20,8 +20,8 @@ Hold API-nøkkelen hemmelig, som et passord. Assistenter som bare kan få en adr
 #### Forberede lokomotiver
 Denne [guiden](/tools/locopreparationguide) forteller hvordan du forbereder lokomotivene hjemme eller i klubben før du reiser til treffet.
 
-#### Lag vogn- og lokokort online
-Det er flere ressurser og måter å lage vogn- og lokokort på.
+#### Lag vogn- og lokkort online
+Det er flere ressurser og måter å lage vogn- og lokkort på.
 
 [Online-appen](https://wagoncardapp.azurewebsites.net/) gjør det veldig enkelt å lage og skrive ut slike kort i A6L-format, egnet for de fleste H0-treff.
 Disse kortene har et rent og lettlest design som sparer blekk/toner.

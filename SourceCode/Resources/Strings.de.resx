@@ -379,7 +379,7 @@
     <value>Menü</value>
   </data>
   <data name="ClosedYear" xml:space="preserve">
-    <value>Geschlossenes Jahr</value>
+    <value>Schließungsjahr</value>
   </data>
   <data name="ClubEvent" xml:space="preserve">
     <value>Vereinsveranstaltung</value>
@@ -571,7 +571,7 @@
     <value>Diskussionen</value>
   </data>
   <data name="DisplayOrder" xml:space="preserve">
-    <value>Angezeigte Reihenfolge</value>
+    <value>Reihenfolge</value>
   </data>
   <data name="DO NOT describe what applies to individual track layouts below" xml:space="preserve">
     <value>Beschreibe NICHT, was unten für einzelne Anlagen gilt! Anlagen hinzufügen.</value>
@@ -2395,7 +2395,7 @@
     <value>Werkzeug</value>
   </data>
   <data name="TooManyPasswordResetAttempts" xml:space="preserve">
-    <value>Du hast zu oft versucht, dein Passwort zurückzusetzen.</value>
+    <value>Du hast zu oft versucht, Dein Passwort zurückzusetzen.</value>
   </data>
   <data name="TotalCount" xml:space="preserve">
     <value>Gesamt {0}</value>
@@ -2710,7 +2710,7 @@
     <value>Du kannst Markdown verwenden, um den Text zu formatieren</value>
   </data>
   <data name="YouMayNowLogin" xml:space="preserve">
-    <value>Du darfst dich jetzt einloggen</value>
+    <value>Du darfst Dich jetzt einloggen</value>
   </data>
   <data name="YouParticipate" xml:space="preserve">
     <value>Du nimmst teil</value>
@@ -2725,7 +2725,7 @@
     <value>Suchwert eingeben</value>
   </data>
   <data name="YouMayNotDeleteYourself" xml:space="preserve">
-    <value>Sie dürfen sich nicht selbst löschen.</value>
+    <value>Du darfst Dich nicht selbst löschen.</value>
   </data>
   <data name="PersonIsRegisteredForUpcomingMeeting" xml:space="preserve">
     <value>Angemeldet zu {0}, das noch nicht beendet ist.</value>
@@ -2773,7 +2773,7 @@
     <value>Anlagen mit der Person als Kontakt: der Kontakt wird entfernt</value>
   </data>
   <data name="ModulesOwnedAloneHelp" xml:space="preserve">
-    <value>Übertragen Sie jedes Modul an einen neuen Eigentümer oder löschen Sie es. Module, die hier bleiben, werden mit der Person gelöscht. Ein Modul, das für ein noch nicht beendetes Treffen angemeldet ist, kann nur übertragen werden.</value>
+    <value>Übertrage jedes Modul an einen neuen Eigentümer oder lösche es. Module, die hier bleiben, werden mit der Person gelöscht. Ein Modul, das für ein noch nicht beendetes Treffen angemeldet ist, kann nur übertragen werden.</value>
   </data>
   <data name="TransferBetweenGroupsIsNotSupported" xml:space="preserve">
     <value>Ein Modul kann nicht von einer Gruppe auf eine andere übertragen werden.</value>
@@ -2803,16 +2803,16 @@
     <value>Ausweg</value>
   </data>
   <data name="VariantOrBoxLabel_Error" xml:space="preserve">
-    <value>Geben Sie eine Variante oder eine Box-Markierung an, nicht beides</value>
+    <value>Gib eine Variante oder eine Box-Markierung an, nicht beides</value>
   </data>
   <data name="StartDateTooEarly_Error" xml:space="preserve">
     <value>Das Startdatum darf nicht mehr als eine Woche zurückliegen</value>
   </data>
   <data name="StayOnPageWithUnsavedChanges" xml:space="preserve">
-    <value>Sie haben nicht gespeicherte Änderungen. Möchten Sie auf der Seite bleiben?</value>
+    <value>Du hast nicht gespeicherte Änderungen. Möchtest Du auf der Seite bleiben?</value>
   </data>
   <data name="InvitationInvalid" xml:space="preserve">
-    <value>Der Einladungslink ist abgelaufen oder ungültig. Bitten Sie die Person, die Sie eingeladen hat, um eine neue Einladung.</value>
+    <value>Der Einladungslink ist abgelaufen oder ungültig. Bitte die Person, die Dich eingeladen hat, um eine neue Einladung.</value>
   </data>
   <data name="IsLockable" xml:space="preserve">
     <value>Abschließbar?</value>
@@ -2899,7 +2899,7 @@
     <value>GPS-Koordinaten</value>
   </data>
   <data name="Coordinates_Error" xml:space="preserve">
-    <value>Geben Sie Breiten- und Längengrad an, zum Beispiel 57.182900, 14.047400.</value>
+    <value>Gib Breiten- und Längengrad an, zum Beispiel 57.182900, 14.047400.</value>
   </data>
   <data name="UsedByGroup" xml:space="preserve">
     <value>Genutzt von Gruppe</value>
@@ -2914,7 +2914,7 @@
     <value>Lagerort</value>
   </data>
   <data name="HiddenLocality" xml:space="preserve">
-    <value>(für Sie nicht sichtbar)</value>
+    <value>(für Dich nicht sichtbar)</value>
   </data>
   <data name="VenueLocality" xml:space="preserve">
     <value>Registrierter Veranstaltungsort</value>
@@ -2968,10 +2968,10 @@
     <value>Die Raumzeichnung gehört zu einem anderen Raum im Modulregister.</value>
   </data>
   <data name="LocalityDrawingIsOlder" xml:space="preserve">
-    <value>Die Raumzeichnung ist älter als die im Modulregister, die jemand anderes gespeichert haben kann. Importieren Sie den Katalog erneut und ändern Sie die neueste Zeichnung.</value>
+    <value>Die Raumzeichnung ist älter als die im Modulregister, die jemand anderes gespeichert haben kann. Importiere den Katalog erneut und ändere die neueste Zeichnung.</value>
   </data>
   <data name="EndProfileDrawingIsOlder" xml:space="preserve">
-    <value>Die Endprofilzeichnung ist älter als die im Modulregister, die jemand anderes gespeichert haben kann. Importieren Sie den Katalog erneut und ändern Sie die neueste Zeichnung.</value>
+    <value>Die Endprofilzeichnung ist älter als die im Modulregister, die jemand anderes gespeichert haben kann. Importiere den Katalog erneut und ändere die neueste Zeichnung.</value>
   </data>
   <data name="UploadFailed" xml:space="preserve">
     <value>Die Datei konnte nicht hochgeladen werden.</value>

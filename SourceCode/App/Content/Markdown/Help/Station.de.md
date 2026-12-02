@@ -10,7 +10,7 @@ Die Signatur sollte eine Station auf einer Anlage vollständig identifizieren.
 Du musst lediglich alle Gleise hinzufügen, die für fahrplanmäßige Züge verfügbar sein sollen.
 Diese sollten als **Ist geplant?** markiert sein. Füge weitere Gleise nur für Deinen eigenen Bedarf hinzu, sie sind für die Fahrplanplanung nicht erforderlich.
 Beachte auch, dass Frachtkunden **nicht** mit einem Gleis verknüpft sind, sodass Du zu diesem Zweck keine Gleise hinzufügen musst.
-- **Angezeigte Reihenfolge** wird verwendet, um die Gleise in verschiedenen Berichten zu sortieren,
+- **Reihenfolge** wird verwendet, um die Gleise in verschiedenen Berichten zu sortieren,
 zum Beispiel im grafischen Fahrplan.
 - **Bahnsteiglänge** sollte nur angegeben werden, wenn *ein Bahnsteig
 vorhanden ist*. Auch 0 bedeutet, dass es einen Bahnsteig gibt. Lass das Feld also leer, wenn überhaupt kein Bahnsteig vorhanden ist.

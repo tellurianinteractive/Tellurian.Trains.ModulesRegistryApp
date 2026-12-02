@@ -9,5 +9,5 @@ Falsche Daten führen zu falschen Zuordnungen von Kunden oder Fracht aus untersc
 - **Signatur** muss die korrekte Kurzabkürzung für den Bahnhof sein. Beim Speichern wird sie so geschrieben, wie es im Land üblich ist, zum Beispiel *FF* in Deutschland und *Cst* in Schweden.
 - **Eröffnungsjahr** muss das Jahr sein, in dem der Bahnhof für den Zugbetrieb geöffnet wurde.
 Wenn dies vor 1900 liegt oder Du keine relevanten Daten findest, lass das Feld leer.
-- **Geschlossenes Jahr** ist das Jahr, in dem der Bahnhof nicht mehr von Zügen bedient wurde.
+- **Schließungsjahr** ist das Jahr, in dem der Bahnhof nicht mehr von Zügen bedient wurde.
 Lass dieses Feld leer, wenn die Station noch in Betrieb ist.

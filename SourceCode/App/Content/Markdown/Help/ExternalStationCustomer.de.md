@@ -3,7 +3,7 @@ Ein *externer Kunde* ist ein echtes Unternehmen, das an diesem Bahnhof bestand o
 
 Neben den selbsterklärenden Feldern im Formular brauchen einige Felder eine Erklärung:
 - **Name** soll der Name eines echten Unternehmens sein, das am Bahnhof bestand oder besteht.
-- **Eröffnungsjahr** und **Geschlossenes Jahr** sollen nur ausgefüllt werden, wenn es historisch relevant ist.
+- **Eröffnungsjahr** und **Schließungsjahr** sollen nur ausgefüllt werden, wenn es historisch relevant ist.
 Fülle das *geschlossene Jahr* insbesondere nicht aus, wenn der Kunde *bis auf Weiteres* bestehen soll.
 Nur *Frachtkunden*, die in einem der Betriebsjahre der *Anlage* tätig sind, werden bei der *Frachtzuordnung* verwendet.
 ### Frachtfluss
