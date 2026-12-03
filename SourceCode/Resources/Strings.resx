@@ -3066,4 +3066,13 @@
   <data name="McpMayBeSupportedLater" xml:space="preserve">
     <value>May be supported later: it can't connect with an API key yet.</value>
   </data>
+  <data name="EndProfileDeleteReplacesInExits" xml:space="preserve">
+    <value>{0} module exits have this end profile. It is replaced by:</value>
+  </data>
+  <data name="EndProfileReplacementRequired" xml:space="preserve">
+    <value>The module exits with the end profile need another end profile of the same scale that replaces it.</value>
+  </data>
+  <data name="Replace" xml:space="preserve">
+    <value>Replace</value>
+  </data>
 </root>

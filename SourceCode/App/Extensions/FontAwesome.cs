@@ -46,6 +46,7 @@ public static class FontAwesome
     public const string Region = "fa fa-shield-alt";
     public const string Register = "fa fa-user-plus";
     public const string Remove = "fa fa-trash-alt";
+    public const string Replace = "fa fa-exchange-alt";
     public const string Save = "fa fa-save";
     public const string SaveAll = "fa fa-save";
     public const string Settings = "fa fa-user-cog";
@@ -117,6 +118,7 @@ public static class FontAwesome
             {nameof(Region), Region },
             {nameof(Register), Register },
             {nameof(Remove), Remove },
+            {nameof(Replace), Replace },
             {nameof(Save), Save },
             {nameof(SaveAll), SaveAll },
             {nameof(Settings), Settings },

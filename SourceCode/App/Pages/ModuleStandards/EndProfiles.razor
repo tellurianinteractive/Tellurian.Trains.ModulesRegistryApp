@@ -2,10 +2,13 @@
 
 @attribute [Authorize(Policy = "User")]
 @* Static SSR (Migration step 3.6): the module end profiles, only text and links; Add and Edit for global administrators. The drawing
-   from Module Draw, when there is one, is shown to everyone on its own page (EndProfileDrawing). *@
+   from Module Draw, when there is one, is shown to everyone on its own page (EndProfileDrawing). Delete, only for global administrators,
+   is a link that adds ?delete={id}, which shows a confirmation with a POST form; when module exits have the end profile, the form
+   also asks for the end profile of the same scale that replaces it in them. The result is a one-time message. *@
 
 @using ModulesRegistry.Forms.Validation
 @inject IStringLocalizer<Strings> Localizer
+@inject NavigationManager Navigator
 @inject ModuleEndProfileService ModuleEndProfileService
 
 <PageHeading Label="ModuleEndProfiles" IconClass="@FontAwesome.Standard" PageAction="PageAction.List" />
@@ -13,6 +16,30 @@
 @if (MayEdit)
 {
     <AppButton Label="Add" Href="ModuleStandards/EndProfiles/0/Edit" AlwaysShowLabel="true" />
+}
+
+@if (EndProfileToDelete is not null)
+{
+    <div class="alert alert-warning mt-2" role="alert">
+        <form method="post" @formname="delete" @onsubmit="DeleteAsync" data-enhance>
+            <AntiforgeryToken />
+            <input type="hidden" name="DeleteEndProfileId" value="@EndProfileToDelete.Id" />
+            <strong>@Localizer["Delete"] @EndProfileToDelete.Designation?</strong>
+            @if (ExitCount > 0)
+            {
+                <label for="replacement-end-profile">@Localizer["EndProfileDeleteReplacesInExits", ExitCount]</label>
+                <select id="replacement-end-profile" name="ReplacementEndProfileId" class="form-select d-inline-block w-auto" required>
+                    <option value="">@Localizer["Select"]</option>
+                    @foreach (var replacement in Replacements)
+                    {
+                        <option value="@replacement.Id">@replacement.ModuleStandard?.ShortName @replacement.Designation</option>
+                    }
+                </select>
+            }
+            <AppButton Label="ConfirmDelete" IsSubmit="true" IconName="@(ExitCount > 0 ? FontAwesome.Replace : FontAwesome.Delete)" AlwaysShowLabel="true" />
+            <AppButton Label="Cancel" Href="@WithoutDelete" AlwaysShowLabel="true" />
+        </form>
+    </div>
 }
 
 <TableTemplate Items="ModuleEndProfiles?.OrderBy(p => p.Scale.Denominator).ThenBy(p => p.ModuleStandard?.ShortName).ThenBy(p => p.Designation)">
@@ -43,6 +70,18 @@
                 {
                     <AppButton Label="EndProfileDrawing" Href="@($"ModuleStandards/EndProfiles/{item.Id}/Drawing")" IconName="@FontAwesome.Drawing" />
                 }
+                @if (MayDelete)
+                {
+                    @* An end profile in module exits is replaced in them when deleted, so its button has another symbol. *@
+                    @if (ExitCounts.ContainsKey(item.Id))
+                    {
+                        <AppButton Label="Replace" Href="@DeleteHref(item.Id)" IconName="@FontAwesome.Replace" />
+                    }
+                    else
+                    {
+                        <AppButton Label="Delete" Href="@DeleteHref(item.Id)" />
+                    }
+                }
             </td>
         }
     </RowTemplate>
@@ -50,16 +89,39 @@
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    [SupplyParameterFromQuery(Name = "delete")] public int? DeleteId { get; set; }
+    [SupplyParameterFromForm(FormName = "delete")] public int DeleteEndProfileId { get; set; }
+    [SupplyParameterFromForm(FormName = "delete")] public int? ReplacementEndProfileId { get; set; }
 
     ClaimsPrincipal? Principal;
     IEnumerable<ModuleEndProfile>? ModuleEndProfiles;
+    IReadOnlyDictionary<int, int> ExitCounts = new Dictionary<int, int>();
+    int ExitCount => EndProfileToDelete is not null && ExitCounts.TryGetValue(EndProfileToDelete.Id, out var count) ? count : 0;
     bool MayEdit => Principal.MayManageEndProfiles();
+    bool MayDelete => Principal.IsGlobalAdministrator() && !Principal.IsReadOnly();
     // The column is shown to everyone when an end profile has a drawing to view; otherwise only to those who edit.
-    bool HasActions => MayEdit || ModuleEndProfiles?.Any(p => p.DrawingId.HasValue) == true;
+    bool HasActions => MayEdit || MayDelete || ModuleEndProfiles?.Any(p => p.DrawingId.HasValue) == true;
 
     protected override async Task OnInitializedAsync()
     {
         Principal = await AuthenticationStateTask.GetClaimsPrincipalAsync();
         ModuleEndProfiles = await ModuleEndProfileService.GetAllAsync();
+        if (MayDelete) ExitCounts = await ModuleEndProfileService.ExitCountsAsync(Principal);
     }
+
+    async Task DeleteAsync()
+    {
+        // The service checks again that the user is a global administrator and, when module exits have the end profile, the replacement the form requires.
+        var deleted = (await ModuleEndProfileService.DeleteAsync(Principal, DeleteEndProfileId, ReplacementEndProfileId)).Count > 0;
+        HttpContext.SetFlashMessage(deleted ? "DeletedSuccessfully" : "DeleteFailed", deleted);
+        Navigator.NavigateTo(WithoutDelete);
+    }
+
+    ModuleEndProfile? EndProfileToDelete => MayDelete && DeleteId > 0 ? ModuleEndProfiles?.FirstOrDefault(p => p.Id == DeleteId) : null;
+    // The end profiles that may replace the one to delete in module exits: the others of the same scale.
+    IEnumerable<ModuleEndProfile> Replacements => EndProfileToDelete is null || ModuleEndProfiles is null ? [] :
+        ModuleEndProfiles.Where(p => p.ScaleId == EndProfileToDelete.ScaleId && p.Id != EndProfileToDelete.Id).OrderBy(p => p.ModuleStandard?.ShortName).ThenBy(p => p.Designation);
+    string DeleteHref(int id) => Navigator.GetUriWithQueryParameter("delete", id);
+    string WithoutDelete => Navigator.GetUriWithQueryParameter("delete", (string?)null);
 }

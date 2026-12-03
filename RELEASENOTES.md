@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.0.1
+Released 2026-12-03
+- Global administrators can delete end profiles; module exits with a deleted end profile get the end profile that replaces it.
 ## Release 2.0.0
 Released 2026-12-02
 - AI assistants can search the Registry through its MCP server, with your API key, and add new cargo types; see Tools.

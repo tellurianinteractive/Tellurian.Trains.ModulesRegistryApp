@@ -3066,4 +3066,13 @@
   <data name="McpMayBeSupportedLater" xml:space="preserve">
     <value>Wird vielleicht später unterstützt: Eine Verbindung mit einem API-Schlüssel ist noch nicht möglich.</value>
   </data>
+  <data name="EndProfileDeleteReplacesInExits" xml:space="preserve">
+    <value>{0} Modulausgänge haben dieses Endprofil. Es wird ersetzt durch:</value>
+  </data>
+  <data name="EndProfileReplacementRequired" xml:space="preserve">
+    <value>Die Modulausgänge mit dem Endprofil brauchen ein anderes Endprofil derselben Baugröße, das es ersetzt.</value>
+  </data>
+  <data name="Replace" xml:space="preserve">
+    <value>Ersetzen</value>
+  </data>
 </root>

@@ -1,4 +1,6 @@
-﻿namespace ModulesRegistry.Services.Implementations;
+﻿using ModulesRegistry.Resources;
+
+namespace ModulesRegistry.Services.Implementations;
 
 public class ModuleEndProfileService(IDbContextFactory<ModulesDbContext> factory)
 {
@@ -99,4 +101,45 @@ public class ModuleEndProfileService(IDbContextFactory<ModulesDbContext> factory
         }
         return principal.SaveNotAuthorised<ModuleEndProfile>();
     }
+
+    /// <summary>
+    /// The number of module exits per end profile that has any, for global administrators: <see cref="DeleteAsync"/> moves them to
+    /// the end profile that replaces it.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<int, int>> ExitCountsAsync(ClaimsPrincipal? principal)
+    {
+        if (!MayDelete(principal)) return new Dictionary<int, int>();
+        using var dbContext = Factory.CreateDbContext();
+        return await dbContext.ModuleExits.GroupBy(e => e.EndProfileId)
+            .Select(g => new { EndProfileId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.EndProfileId, x => x.Count)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Deletes an end profile, only for global administrators. Module exits with it get the replacing end profile, which must be
+    /// another one of the same scale; without exits, no replacement is needed. Its documents are left unreferenced and deleted later
+    /// by <see cref="Scheduling.UnreferencedDocumentCleanupTask"/>.
+    /// </summary>
+    public async Task<(int Count, string Message)> DeleteAsync(ClaimsPrincipal? principal, int id, int? replacementId)
+    {
+        if (!MayDelete(principal)) return principal.NotAuthorized<ModuleEndProfile>();
+        using var dbContext = Factory.CreateDbContext();
+        var existing = await dbContext.ModuleEndProfiles.FindAsync(id).ConfigureAwait(false);
+        if (existing is null) return principal.NotFoundResult<ModuleEndProfile>();
+        var exits = await dbContext.ModuleExits.Where(e => e.EndProfileId == id).ToListAsync().ConfigureAwait(false);
+        if (exits.Count > 0)
+        {
+            var isValidReplacement = replacementId != id &&
+                await dbContext.ModuleEndProfiles.AnyAsync(p => p.Id == replacementId && p.ScaleId == existing.ScaleId).ConfigureAwait(false);
+            if (!isValidReplacement) return Strings.EndProfileReplacementRequired.DeleteResult();
+            // Through the change tracker, so it is logged.
+            foreach (var exit in exits) exit.EndProfileId = replacementId!.Value;
+        }
+        dbContext.ModuleEndProfiles.Remove(existing);
+        var count = await dbContext.SaveChangesAsync().ConfigureAwait(false);
+        return count.DeleteResult();
+    }
+
+    private static bool MayDelete(ClaimsPrincipal? principal) => principal.IsGlobalAdministrator() && !principal.IsReadOnly();
 }

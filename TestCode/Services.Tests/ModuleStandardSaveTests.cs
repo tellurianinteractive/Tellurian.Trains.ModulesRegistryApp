@@ -277,6 +277,77 @@ public sealed class ModuleStandardSaveTests
     }
 
     [TestMethod]
+    public async Task DeletingAnEndProfileReplacesItInModuleExits()
+    {
+        await SeedExitsAsync();
+        var target = new ModuleEndProfileService(_factory);
+        var exitCounts = await target.ExitCountsAsync(GlobalAdministrator);
+        Assert.AreEqual(1, exitCounts[1]);
+        Assert.IsFalse(exitCounts.ContainsKey(3));
+
+        var (count, _) = await target.DeleteAsync(GlobalAdministrator, 1, replacementId: 3);
+
+        Assert.IsGreaterThan(0, count);
+        Assert.IsNull(await _factory.FindAsync<ModuleEndProfile>(1));
+        Assert.AreEqual(3, (await _factory.FindAsync<ModuleExit>(1))!.EndProfileId);
+        Assert.AreEqual(2, (await _factory.FindAsync<ModuleExit>(2))!.EndProfileId, "Exits with other end profiles are kept as they are.");
+    }
+
+    [TestMethod]
+    [DataRow(null, DisplayName = "None")]
+    [DataRow(1, DisplayName = "Itself")]
+    [DataRow(4, DisplayName = "Another scale")]
+    [DataRow(99, DisplayName = "Does not exist")]
+    public async Task AnEndProfileInModuleExitsNeedsAReplacementOfTheSameScale(int? replacementId)
+    {
+        await SeedExitsAsync();
+
+        var (count, _) = await new ModuleEndProfileService(_factory).DeleteAsync(GlobalAdministrator, 1, replacementId);
+
+        Assert.AreEqual(0, count);
+        Assert.IsNotNull(await _factory.FindAsync<ModuleEndProfile>(1));
+        Assert.AreEqual(1, (await _factory.FindAsync<ModuleExit>(1))!.EndProfileId);
+    }
+
+    [TestMethod]
+    public async Task AnEndProfileNotInModuleExitsNeedsNoReplacement()
+    {
+        await SeedExitsAsync();
+
+        var (count, _) = await new ModuleEndProfileService(_factory).DeleteAsync(GlobalAdministrator, 3, replacementId: null);
+
+        Assert.IsGreaterThan(0, count);
+        Assert.IsNull(await _factory.FindAsync<ModuleEndProfile>(3));
+    }
+
+    private async Task SeedExitsAsync()
+    {
+        await _factory.SeedAsync(
+            new ModuleEndProfile { Id = 2, ScaleId = 3, Designation = "FREMO 2" },
+            new ModuleEndProfile { Id = 3, ScaleId = 3, Designation = "FREMO 3" },
+            new ModuleEndProfile { Id = 4, ScaleId = 1, Designation = "FREMO N" });
+        await _factory.SeedAsync(new Module { Id = 1, FullName = "Module", ScaleId = 3, StandardId = 1, Length = 100, NumberOfThroughTracks = 1 });
+        await _factory.SeedAsync(
+            new ModuleExit { Id = 1, ModuleId = 1, EndProfileId = 1, Label = "East" },
+            new ModuleExit { Id = 2, ModuleId = 1, EndProfileId = 2, Label = "West" });
+    }
+
+    [TestMethod]
+    public async Task OnlyGlobalAdministratorsMayDeleteAnEndProfile()
+    {
+        var target = new ModuleEndProfileService(_factory);
+        var endProfileManager = Principal(new Claim(AppClaimTypes.MayManageEndProfiles, "true"));
+        var readOnlyAdministrator = Principal(new Claim(AppClaimTypes.GlobalAdministrator, "true"), new Claim(AppClaimTypes.ReadOnly, "true"));
+
+        Assert.AreEqual(0, (await target.DeleteAsync(endProfileManager, 1, null)).Count);
+        Assert.AreEqual(0, (await target.DeleteAsync(CountryAdministrator, 1, null)).Count);
+        Assert.AreEqual(0, (await target.DeleteAsync(readOnlyAdministrator, 1, null)).Count);
+        Assert.AreEqual(0, (await target.DeleteAsync(null, 1, null)).Count);
+        Assert.IsEmpty(await target.ExitCountsAsync(endProfileManager));
+        Assert.IsNotNull(await _factory.FindAsync<ModuleEndProfile>(1));
+    }
+
+    [TestMethod]
     public async Task TheScaleOfEachStandardLocksAnEndProfilesScale()
     {
         await _factory.SeedAsync(new Scale { Id = 4, ShortName = "N", Denominator = 160 });

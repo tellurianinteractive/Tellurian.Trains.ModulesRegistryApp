@@ -3066,4 +3066,13 @@
   <data name="McpMayBeSupportedLater" xml:space="preserve">
     <value>Kan komma att stödjas senare: den kan ännu inte ansluta med en API-nyckel.</value>
   </data>
+  <data name="EndProfileDeleteReplacesInExits" xml:space="preserve">
+    <value>{0} modulutfarter har denna ändprofil. Den ersätts av:</value>
+  </data>
+  <data name="EndProfileReplacementRequired" xml:space="preserve">
+    <value>Modulutfarterna med ändprofilen behöver en annan ändprofil i samma skala som ersätter den.</value>
+  </data>
+  <data name="Replace" xml:space="preserve">
+    <value>Ersätt</value>
+  </data>
 </root>
