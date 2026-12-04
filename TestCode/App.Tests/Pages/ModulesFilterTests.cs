@@ -35,6 +35,18 @@ public sealed class ModulesFilterTests
     }
 
     [TestMethod]
+    public void StorageMatchesPartOfTheStoragePlacesNameOrCity()
+    {
+        var stored = NewModule(5, "Stored", H0, "Anna", "Svensson");
+        stored.StoredAtLocality = new Locality { Id = 1, Name = "Klubblokalen", CityName = "Värnamo" };
+        Module[] modules = [.. All, stored];
+
+        CollectionAssert.AreEqual(new[] { stored }, new ModulesFilter { Storage = "klubb" }.Apply(modules).ToArray());
+        CollectionAssert.AreEqual(new[] { stored }, new ModulesFilter { Storage = "värnamo" }.Apply(modules).ToArray());
+        Assert.IsTrue(new ModulesFilter { Storage = "x" }.HasFilter);
+    }
+
+    [TestMethod]
     public void NameMatchesTheModuleNameOrTheStationNameShown()
     {
         CollectionAssert.AreEqual(new[] { Station }, new ModulesFilter { ModuleName = "hallsberg" }.Apply(All).ToArray());

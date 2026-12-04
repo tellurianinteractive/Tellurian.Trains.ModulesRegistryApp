@@ -70,7 +70,7 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
             using var dbContext = Factory.CreateDbContext();
             var name = groupName?.Trim() ?? string.Empty;
             var byGroup = groupId > 0 || name.Length > 0;
-            return await dbContext.Modules.AsNoTracking()
+            var modules = await dbContext.Modules.AsNoTracking()
                 .Where(m =>
                     (scaleId == 0 || m.ScaleId == scaleId) &&
                     (themeId == 0 || m.PrimaryThemeId == themeId) &&
@@ -88,9 +88,25 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
                 .Include(m => m.Standard)
                 .OrderBy(m => m.Scale.Denominator).ThenBy(m => m.FullName)
                 .ToListAsync();
-
+            await AddVisibleStorageAsync(dbContext, principal, modules);
+            return modules;
         }
         return Enumerable.Empty<Module>();
+    }
+
+    /// <summary>
+    /// Sets <see cref="Module.StoredAtLocality"/> of the modules whose storage place the user sees (a group's storage place is seen
+    /// only by its members and the administrators); for the others it stays null, so a hidden storage place isn't shown.
+    /// </summary>
+    private static async Task AddVisibleStorageAsync(ModulesDbContext dbContext, ClaimsPrincipal principal, IEnumerable<Module> modules)
+    {
+        var localityIds = modules.Where(m => m.StoredAtLocalityId.HasValue).Select(m => m.StoredAtLocalityId!.Value).Distinct().ToArray();
+        if (localityIds.Length == 0) return;
+        var localities = await dbContext.VisibleLocalities(principal).AsNoTracking()
+            .Where(l => localityIds.Contains(l.Id))
+            .ToDictionaryAsync(l => l.Id);
+        foreach (var module in modules)
+            if (module.StoredAtLocalityId is int id && localities.TryGetValue(id, out var locality)) module.StoredAtLocality = locality;
     }
 
     public Task<IEnumerable<Module>> GetAllAsync(ClaimsPrincipal? principal) => GetAllAsync(principal, ModuleOwnershipRef.None);

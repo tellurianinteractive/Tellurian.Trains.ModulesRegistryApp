@@ -8,7 +8,7 @@ namespace ModulesRegistry.Services.Tests;
 
 /// <summary>
 /// Where a module is stored: only a locality marked as storage, in the country of the module's owner (person or group), that the
-/// user sees (a group's storage place only its members).
+/// user sees (a group's storage place only its members). The modules list shows a storage place only to those who see it.
 /// </summary>
 [TestClass]
 public sealed class ModuleStorageTests
@@ -124,6 +124,25 @@ public sealed class ModuleStorageTests
         Assert.AreEqual(1, count);
         Assert.AreEqual(ClubStorage, (await _factory.FindAsync<Module>(PersonsModule))!.StoredAtLocalityId);
     }
+
+    [TestMethod]
+    public async Task TheModulesListShowsAGroupsStorageOnlyToItsMembers()
+    {
+        await SetStorageAsync(PersonsModule, ClubStorage);
+        await SetStorageAsync(ClubsModule, SwedishStorage);
+
+        var forMember = await ListedStorageAsync(ClubMember);
+        var forOthers = await ListedStorageAsync(Owner);
+
+        Assert.AreEqual("Club storage", forMember[PersonsModule]);
+        Assert.AreEqual("Swedish storage", forMember[ClubsModule]);
+        Assert.IsNull(forOthers[PersonsModule]);
+        Assert.AreEqual("Swedish storage", forOthers[ClubsModule]);
+    }
+
+    private async Task<Dictionary<int, string?>> ListedStorageAsync(int personId) =>
+        (await new ModuleService(_factory, new SystemTimeProvider()).GetAllInCountryAsync(Principal(personId), Sweden))
+            .ToDictionary(m => m.Id, m => m.StoredAtLocality?.Name);
 
     private async Task<int[]> StorageIdsAsync(int personId, int moduleId, ModuleOwnershipRef ownerRef) =>
         [.. (await new LocalityService(_factory).StorageListboxItemsAsync(Principal(personId), moduleId, ownerRef)).Select(i => i.Id)];

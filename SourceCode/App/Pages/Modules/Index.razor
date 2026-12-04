@@ -55,6 +55,8 @@
             </span>
         </TemplateColumn>
         <FilterColumn Title="@Localizer["Owners"]" Property="p => p.OwnerNames()" Sortable="true" FilterForm="modules-filter" FilterName="owner" FilterValue="@OwnerName" />
+        @* Only a storage place the user sees; a group's storage place only its members and the administrators (ModuleService). *@
+        <FilterColumn Title="@Localizer["StoredAt"]" Property="p => p.StorageName()" Sortable="true" FilterForm="modules-filter" FilterName="storage" FilterValue="@Storage" />
         <TemplateColumn Context="module" Title="@Localizer["Actions"]">
             <HeaderTemplate Context="column">
                 <div class="col-title"><div class="col-title-text">@column.Title</div></div>
@@ -96,6 +98,7 @@
     [SupplyParameterFromQuery(Name = "scale")] public string? Scale { get; set; }
     [SupplyParameterFromQuery(Name = "name")] public string? ModuleName { get; set; }
     [SupplyParameterFromQuery(Name = "owner")] public string? OwnerName { get; set; }
+    [SupplyParameterFromQuery(Name = "storage")] public string? Storage { get; set; }
     [SupplyParameterFromQuery(Name = "sort")] public string? Sort { get; set; }
     [SupplyParameterFromQuery(Name = "direction")] public string? Direction { get; set; }
 
@@ -105,7 +108,7 @@
     private IEnumerable<ListboxItem>? Countries;
     private IEnumerable<ListboxItem> Groups = [];
 
-    ModulesFilter Filter => new() { Scale = Scale, ModuleName = ModuleName, OwnerName = OwnerName, GroupId = GroupId };
+    ModulesFilter Filter => new() { Scale = Scale, ModuleName = ModuleName, OwnerName = OwnerName, Storage = Storage, GroupId = GroupId };
 
     private bool IsSelectCountryVisible => Countries is not null && Countries.Count() > 1;
     // The Actions column is shown to all, since it also holds Clear filter and View; its edit buttons only to administrators, as before.
@@ -132,7 +135,7 @@
 
     IQueryable<Module> FilteredModules => Filter.Apply(Modules).AsQueryable();
 
-    string ClearFilterHref => Navigator.GetUriWithQueryParameters(new Dictionary<string, object?> { ["scale"] = null, ["name"] = null, ["owner"] = null, ["group"] = null, ["page"] = null });
+    string ClearFilterHref => Navigator.GetUriWithQueryParameters(new Dictionary<string, object?> { ["scale"] = null, ["name"] = null, ["owner"] = null, ["storage"] = null, ["group"] = null, ["page"] = null });
 
     string EditModuleHref(Module? module) =>
         module is null ? string.Empty :

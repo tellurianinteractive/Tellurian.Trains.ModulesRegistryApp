@@ -103,9 +103,9 @@ else
             <tr><th>@Localizer["LandscapeSeason"]</th><td>@(Module.LandscapeSeason.ToEnumLocalized<LandscapeSeason>())</td></tr>
             <tr><th>@Text("SignalFeature")</th><td>@(Module.SignalFeature.ToEnumLocalized<SignalFeature>())</td></tr>
             <tr><th>@Text("OverheadLineFeature")</th><td>@(Module.OverheadLineFeature.ToEnumLocalized<OverheadLineFeature>())</td></tr>
-            @if (Module.StoredAtLocality is Locality storage)
+            @if (Module.StoredAtLocality is not null)
             {
-                <tr><th>@Localizer["StoredAt"]</th><td>@storage.Name, @storage.CityName</td></tr>
+                <tr><th>@Localizer["StoredAt"]</th><td>@Module.StorageName()</td></tr>
             }
             @if (Features.Any())
             {

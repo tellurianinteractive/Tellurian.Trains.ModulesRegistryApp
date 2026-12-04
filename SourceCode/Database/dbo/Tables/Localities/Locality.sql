@@ -6,7 +6,9 @@
     [IsMeetingVenue]    BIT             DEFAULT ((0)) NOT NULL,
     [StreetAddress]     NVARCHAR (100)  NULL,
     [PostalCode]        NVARCHAR (10)   NULL,
-    [CityName]          NVARCHAR (50)   NOT NULL,
+    [CityName]          NVARCHAR (50)   NOT NULL, -- OBSOLETE REPLACED BY PostalName
+    [PostalName]        NVARCHAR (50)   NOT NULL,
+    [NearCityName]      NVARCHAR (50)   NULL,
     [Latitude]          DECIMAL (9, 6)  NULL,
     [Longitude]         DECIMAL (9, 6)  NULL,
     [Description]       NVARCHAR (MAX)  NULL,

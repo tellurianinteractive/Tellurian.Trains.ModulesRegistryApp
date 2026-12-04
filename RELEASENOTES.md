@@ -1,6 +1,10 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.0.3
+Released 2026-12-04
+- Save and other form buttons show a spinner while the form is saved.
+- The modules list can be filtered and sorted by storage place.
 ## Release 2.0.2
 Released 2026-12-04
 - AI assistants can search modules through the MCP server.

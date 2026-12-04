@@ -407,25 +407,14 @@ blockquote {
     opacity: 0.65;
 }
 
-/* A form being posted (busy-form.js): its buttons dimmed, their icons spinning. */
+/* A form being posted (busy-form.js): its buttons dimmed, the icon of the one clicked a spinner. */
 .form-busy button {
     cursor: progress;
     opacity: 0.65;
 }
 
-.form-busy button .fa {
-    display: inline-block;
-    animation: busy-spin 1s linear infinite;
-}
-
-@keyframes busy-spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .form-busy button .fa {
+    .form-busy .fa-spin {
         animation: none;
     }
 }

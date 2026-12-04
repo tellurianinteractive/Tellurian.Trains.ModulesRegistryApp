@@ -9,6 +9,10 @@ static public class ModuleExtensions
         module is null || module.ModuleOwnerships is null ? "?" :
         module.ModuleOwnerships.OwnerNames();
 
+    /// <summary>The storage place as name and city, as the module page shows it; empty when there is none or the user doesn't see it.</summary>
+    public static string StorageName(this Module? module) =>
+        module?.StoredAtLocality is Locality storage ? $"{storage.Name}, {storage.CityName}" : string.Empty;
+
     public static bool IsStation(this Module? module) =>
         module is not null && module.StationId > 0;
 
