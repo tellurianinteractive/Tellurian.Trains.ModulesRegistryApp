@@ -56,7 +56,7 @@ public sealed class ExternalStationCustomerFormTests
     {
         Assert.IsEmpty(InvalidMembers(ExistingCustomer().AsFormData()));
         Assert.IsEmpty(InvalidMembers(ExistingCargo().AsFormData()));
-        Assert.IsEmpty(InvalidMembers(ExternalStationCustomerCargo.Default(7).AsFormData().With(f => { f.CargoId = 5; f.Quantity = 1; })), "A new flow with a cargo type and a quantity.");
+        Assert.IsEmpty(InvalidMembers(ExternalStationCustomerCargo.Default(7).AsFormData().With(f => f.CargoId = 5)), "A new flow with a cargo type; the quantity is 1.");
     }
 
     [TestMethod]

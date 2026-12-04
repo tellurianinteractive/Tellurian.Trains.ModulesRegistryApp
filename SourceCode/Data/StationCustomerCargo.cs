@@ -146,7 +146,7 @@ public static class StationCustomerCargoMapping
             entity.Property(e => e.SpecificWagonClass).HasMaxLength(10);
             entity.Property(e => e.SpecialCargoName).HasMaxLength(20);
             entity.Property(e => e.OperatingDayId).HasDatabaseDefault("0");
-            entity.Property(e => e.Quantity).HasDatabaseDefault("0");
+            entity.Property(e => e.Quantity).HasDatabaseDefault("1");
             entity.HasOne<VehicleOperator>()
                 .WithMany()
                 .HasForeignKey("OperatorId")

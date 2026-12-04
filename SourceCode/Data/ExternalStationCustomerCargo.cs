@@ -7,7 +7,7 @@ namespace ModulesRegistry.Data;
 public partial class ExternalStationCustomerCargo
 {
     public static ExternalStationCustomerCargo Default(int customerId) => 
-        new () { ExternalStationCustomerId = customerId, DirectionId = 1, QuantityUnitId = 4, OperatingDayId = 8 };
+        new () { ExternalStationCustomerId = customerId, DirectionId = 1, QuantityUnitId = 4, Quantity = 1, OperatingDayId = 8 };
 
     public int Id { get; set; }
     public int ExternalStationCustomerId { get; set; }

@@ -46,9 +46,9 @@ public sealed class EntityCorrectionExtensionsTests
     [TestMethod]
     public void StationCustomerAndItsCargoFlows()
     {
-        var customer = new StationCustomer { CustomerName = "ica Maxi", OpenedYear = 0, ClosedYear = 1990, TrackOrAreaColor = "f80", Cargos = [new StationCustomerCargo { FromYear = 1995, UptoYear = 1970, TrackOrAreaColor = "#00ff00" }] };
+        var customer = new StationCustomer { CustomerName = "ICA maxi", OpenedYear = 0, ClosedYear = 1990, TrackOrAreaColor = "f80", Cargos = [new StationCustomerCargo { FromYear = 1995, UptoYear = 1970, TrackOrAreaColor = "#00ff00" }] };
         customer.CorrectInput();
-        Assert.AreEqual("Ica Maxi", customer.CustomerName);
+        Assert.AreEqual("ICA Maxi", customer.CustomerName, "A business name: every word, abbreviations kept.");
         Assert.IsNull(customer.OpenedYear, "Zero is not given.");
         Assert.AreEqual((short)1990, customer.ClosedYear);
         Assert.AreEqual(RegionColors.Orange, customer.TrackOrAreaColor, "The nearest of the palette.");
@@ -61,9 +61,9 @@ public sealed class EntityCorrectionExtensionsTests
     [TestMethod]
     public void ExternalStationCustomerAndItsCargoFlows()
     {
-        var customer = new ExternalStationCustomer { CustomerName = "stora Enso", ExternalStationCustomerCargos = [new ExternalStationCustomerCargo { FromYear = -1, UptoYear = 2012 }] };
+        var customer = new ExternalStationCustomer { CustomerName = "stora enso ab", ExternalStationCustomerCargos = [new ExternalStationCustomerCargo { FromYear = -1, UptoYear = 2012 }] };
         customer.CorrectInput();
-        Assert.AreEqual("Stora Enso", customer.CustomerName);
+        Assert.AreEqual("Stora Enso AB", customer.CustomerName, "A business name: every word, the legal form as it should be.");
         Assert.IsNull(customer.ExternalStationCustomerCargos.Single().FromYear);
     }
 

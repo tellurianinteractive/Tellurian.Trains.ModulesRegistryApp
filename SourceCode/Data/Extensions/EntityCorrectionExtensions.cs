@@ -41,7 +41,7 @@ public static class EntityCorrectionExtensions
     {
         public void CorrectInput()
         {
-            customer.CustomerName = customer.CustomerName.Corrected(TextCase.InitialCapital);
+            customer.CustomerName = customer.CustomerName.Corrected(TextCase.Organisation); // A business: "Stora Enso AB", "ICA Maxi".
             (customer.OpenedYear, customer.ClosedYear) = YearPeriod.Corrected(customer.OpenedYear, customer.ClosedYear);
             foreach (var cargo in customer.ExternalStationCustomerCargos ?? []) cargo.CorrectInput();
         }
@@ -61,7 +61,7 @@ public static class EntityCorrectionExtensions
     {
         public void CorrectInput()
         {
-            customer.CustomerName = customer.CustomerName.Corrected(TextCase.InitialCapital);
+            customer.CustomerName = customer.CustomerName.Corrected(TextCase.Organisation); // A business: "Stora Enso AB", "ICA Maxi".
             customer.Comment = customer.Comment.Corrected(TextCase.AsTyped, Optional);
             customer.TrackOrArea = customer.TrackOrArea.Corrected(TextCase.AsTyped, Optional);
             (customer.OpenedYear, customer.ClosedYear) = YearPeriod.Corrected(customer.OpenedYear, customer.ClosedYear);

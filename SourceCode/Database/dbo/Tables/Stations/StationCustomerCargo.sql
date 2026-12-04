@@ -10,7 +10,7 @@
     [DirectionId]        INT           NOT NULL,
     [OperatingDayId]     INT           CONSTRAINT [DF_StationCustomerCargo_OperatingDayId] DEFAULT ((0)) NOT NULL,
     [QuantityUnitId]     INT           NOT NULL,
-    [Quantity]           INT           CONSTRAINT [DF_StationCustomerCargo_Quantity] DEFAULT ((0)) NOT NULL,
+    [Quantity]           INT           CONSTRAINT [DF_StationCustomerCargo_Quantity] DEFAULT ((1)) NOT NULL,
     [OperatorId]         INT           NULL,
     [MaxTrainsetLength]  INT           NULL,
     [ReadyTimeId]        INT           NOT NULL,

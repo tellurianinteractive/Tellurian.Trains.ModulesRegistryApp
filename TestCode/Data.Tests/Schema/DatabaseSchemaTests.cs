@@ -36,7 +36,7 @@ public sealed class DatabaseSchemaTests
         Assert.AreEqual("(Id)", cargo.PrimaryKey);
         Assert.AreEqual("int NOT NULL IDENTITY", cargo.Columns["Id"].ToString());
         Assert.AreEqual("nchar(7) NULL", cargo.Columns["TrackOrAreaColor"].ToString());
-        Assert.AreEqual("int NOT NULL DEFAULT 0", cargo.Columns["Quantity"].ToString());
+        Assert.AreEqual("int NOT NULL DEFAULT 1", cargo.Columns["Quantity"].ToString());
         Assert.Contains("(StationCustomerId) -> StationCustomer(Id) ON DELETE NO ACTION", cargo.ForeignKeys);
         Assert.Contains("(StationCustomerId) INCLUDE (CargoId, DirectionId, OperatingDayId, PackageUnitId, QuantityUnitId)", cargo.Indexes);
         Assert.Contains("(UserId) WHERE useridisnotnull", SqlTables["Person"].UniqueKeys);
