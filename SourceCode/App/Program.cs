@@ -163,6 +163,7 @@ builder.Services.AddScoped<ModuleCatalogueService>();
 builder.Services.AddScoped<ModuleEndProfileService>();
 builder.Services.AddScoped<ModuleStandardService>();
 builder.Services.AddScoped<ModuleStandardSummaryService>();
+builder.Services.AddScoped<ModuleSummaryService>();
 builder.Services.AddScoped<OperatingDayService>();
 builder.Services.AddScoped<PersonService>();
 builder.Services.AddScoped<IPersonSearchSource, PersonSearchSource>();

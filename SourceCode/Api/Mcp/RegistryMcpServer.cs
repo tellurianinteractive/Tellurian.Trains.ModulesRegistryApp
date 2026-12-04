@@ -44,7 +44,7 @@ public static class RegistryMcpServer
     private const string Instructions =
         "The Module Registry is the FREMO community's registry of model railway modules and module meetings in Europe. " +
         "Use these tools to search and read its public information: the help texts and articles about using the Registry, " +
-        "the module standards and end profiles, the cargo types, grouped by the NHM goods classification, the stations, external stations and freight customers that send and receive them, and the module meetings, their layouts and the meeting venues. " +
+        "the modules, the module standards and end profiles, the cargo types, grouped by the NHM goods classification, the stations, external stations and freight customers that send and receive them, and the module meetings, their layouts and the meeting venues. " +
         "Texts can be had in English (en), German (de), Danish (da), Swedish (sv) and Norwegian (nb); " +
         "give the language parameter in the user's language. The tools only read, except add_cargo_type, which adds a cargo type a user asks for after checks " +
         "(start with check_cargo_type_name); no tool returns personal data. " +
@@ -80,6 +80,7 @@ public static class RegistryMcpServer
                 .WithTools<CargoTypeAdditionTools>()
                 .WithTools<ContentTools>()
                 .WithTools<MeetingTools>()
+                .WithTools<ModuleTools>()
                 .WithTools<StandardTools>()
                 .WithTools<StationTools>();
             return services;

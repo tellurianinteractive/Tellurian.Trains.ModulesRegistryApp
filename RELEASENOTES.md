@@ -1,6 +1,13 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.0.2
+Released 2026-12-04
+- AI assistants can search modules through the MCP server.
+- The modules list has a button that shows a station module's station.
+- Module end profiles can be filtered, sorted and paged.
+- Freight customer names are corrected as organisation names.
+- A new cargo flow of an external station starts with quantity 1.
 ## Release 2.0.1
 Released 2026-12-03
 - Global administrators can delete end profiles; module exits with a deleted end profile get the end profile that replaces it.

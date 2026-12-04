@@ -1,9 +1,9 @@
-﻿<!-- LastModified: 2026-12-02T00:00:00Z -->
+﻿<!-- LastModified: 2026-12-03T00:00:00Z -->
 This page contains some useful links to tools and utilities for the module meeting preparation.
 
 #### AI Assistant (MCP)
 The Module Registry has an *MCP server*, so your AI assistant, such as Claude, ChatGPT or GitHub Copilot, can search the Registry for you:
-help texts, module standards and end profiles, cargo types, stations, external stations and freight customers, module meetings and their venues,
+help texts, modules, module standards and end profiles, cargo types, stations, external stations and freight customers, module meetings and their venues,
 for example who sends or receives a certain cargo. It can also add a new cargo type for you, after checking that no similar one exists, that the names fit on waybills and that an NHM code fits. Otherwise it only reads, and it never returns personal data.
 
 To add it to your AI assistant, you need your API key, which you find in your [user settings](/Users/Settings). Add an MCP server with:

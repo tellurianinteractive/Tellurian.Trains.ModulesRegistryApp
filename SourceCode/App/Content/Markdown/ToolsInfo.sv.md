@@ -1,9 +1,9 @@
-﻿<!-- LastModified: 2026-12-02T00:00:00Z -->
+﻿<!-- LastModified: 2026-12-03T00:00:00Z -->
 Den här sidan innehåller några användbara länkar till riktlinjer och program som underlättar dina förberedelser inför modulträffar.
 
 #### AI-assistent (MCP)
 Modulregistret har en *MCP-server*, så att din AI-assistent, till exempel Claude, ChatGPT eller GitHub Copilot, kan söka i registret åt dig:
-hjälptexter, modulstandarder och ändprofiler, godsslag, stationer, externa stationer och godskunder, modulträffar och deras träfflokaler,
+hjälptexter, moduler, modulstandarder och ändprofiler, godsslag, stationer, externa stationer och godskunder, modulträffar och deras träfflokaler,
 till exempel vem som skickar eller tar emot ett visst gods. Den kan också lägga till ett nytt godsslag åt dig, efter att ha kontrollerat att det inte finns något liknande, att namnen får plats på fraktsedlarna och att en NHM-kod passar. Annars läser den bara, och den lämnar aldrig ut personuppgifter.
 
 För att lägga till den i din AI-assistent behöver du din API-nyckel, som du hittar i dina [användarinställningar](/Users/Settings). Lägg till en MCP-server med:

@@ -1,9 +1,9 @@
-﻿<!-- LastModified: 2026-12-02T00:00:00Z -->
+﻿<!-- LastModified: 2026-12-03T00:00:00Z -->
 Denne siden inneholder noen nyttige lenker til dokumenter og verktøy for forberedelse av modultreffet.
 
 #### AI-assistent (MCP)
 Modulregisteret har en *MCP-server*, slik at AI-assistenten din, for eksempel Claude, ChatGPT eller GitHub Copilot, kan søke i registeret for deg:
-hjelpetekster, modulstandarder og endeprofiler, godstyper, stasjoner, eksterne stasjoner og godskunder, modultreff og treffstedene deres,
+hjelpetekster, moduler, modulstandarder og endeprofiler, godstyper, stasjoner, eksterne stasjoner og godskunder, modultreff og treffstedene deres,
 for eksempel hvem som sender eller mottar en bestemt type gods. Den kan også legge til en ny godstype for deg, etter å ha sjekket at det ikke finnes en lignende, at navnene får plass på fraktbrevene, og at en NHM-kode passer. Ellers leser den bare, og den gir aldri ut personopplysninger.
 
 For å legge den til i AI-assistenten din trenger du API-nøkkelen din, som du finner i [brukerinnstillingene](/Users/Settings). Legg til en MCP-server med:

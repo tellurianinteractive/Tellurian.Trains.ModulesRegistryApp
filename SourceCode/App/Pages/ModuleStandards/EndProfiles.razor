@@ -1,7 +1,9 @@
 ﻿@page "/ModuleStandards/EndProfiles"
 
 @attribute [Authorize(Policy = "User")]
-@* Static SSR (Migration step 3.6): the module end profiles, only text and links; Add and Edit for global administrators. The drawing
+@* Static SSR (Migration step 3.6): the module end profiles, only text and links; Add and Edit for global administrators.
+   The list is a QuickGrid as the other lists: the filter fields for scale, module standard and designation are in the column
+   headers (FilterColumn), joined to the GET form end-profiles-filter, so filter, sort and page are in the query string. The drawing
    from Module Draw, when there is one, is shown to everyone on its own page (EndProfileDrawing). Delete, only for global administrators,
    is a link that adds ?delete={id}, which shows a confirmation with a POST form; when module exits have the end profile, the form
    also asks for the end profile of the same scale that replaces it in them. The result is a one-time message. *@
@@ -42,54 +44,74 @@
     </div>
 }
 
-<TableTemplate Items="ModuleEndProfiles?.OrderBy(p => p.Scale.Denominator).ThenBy(p => p.ModuleStandard?.ShortName).ThenBy(p => p.Designation)">
-    <TableHeader>
-        <th>@Localizer["Scale"]</th>
-        <th>@Localizer["ModuleStandard"]</th>
-        <th>@Localizer["Designation"]</th>
-        <th class="text-end">@Localizer["Width"]</th>
-        @if (HasActions)
-        {
-            <th>@Localizer["Actions"]</th>
-        }
-    </TableHeader>
-    <RowTemplate Context="item">
-        <td>@item.Scale.Display()</td>
-        <td>@item.ModuleStandard?.ShortName</td>
-        <td>@item.Designation</td>
-        <td class="text-end">@(item.WidthMillimeter is int width ? $"{width} mm" : null)</td>
-        @if (HasActions)
-        {
-            <td style="white-space: nowrap">
-                @* Edit first, so it is in the same place on every row; the less common buttons after it. *@
-                @if (MayEdit)
+<form id="end-profiles-filter" method="get" data-auto-submit data-enhance class="noprint">
+    @if (Sort.HasValue)
+    {
+        <input type="hidden" name="sort" value="@Sort" />
+        <input type="hidden" name="direction" value="@Direction" />
+    }
+    <button type="submit" class="visually-hidden">@Localizer["Filter"]</button>
+</form>
+
+<div class="grid" tabindex="-1">
+    <QuickGrid Items="FilteredItems" Pagination="PaginationState">
+        <FilterTemplateColumn Title="@Localizer["Scale"]" SortBy="@ScaleSort" Context="item"
+                              FilterForm="end-profiles-filter" FilterName="@EndProfilesFilter.ScaleName" FilterValue="@ScaleFilter">
+            @item.Scale.Display()
+        </FilterTemplateColumn>
+        <FilterColumn Property="@(p => p.ModuleStandard!.ShortName)" Title="@Localizer["ModuleStandard"]" Sortable="true"
+                      FilterForm="end-profiles-filter" FilterName="@EndProfilesFilter.StandardName" FilterValue="@StandardFilter" />
+        <FilterColumn Property="@(p => p.Designation)" Title="@Localizer["Designation"]" Sortable="true"
+                      FilterForm="end-profiles-filter" FilterName="@EndProfilesFilter.DesignationName" FilterValue="@DesignationFilter" />
+        <TemplateColumn Title="@Localizer["Width"]" Align="Align.End" Context="item">
+            @(item.WidthMillimeter is int width ? $"{width} mm" : null)
+        </TemplateColumn>
+        <TemplateColumn Title="@Localizer["Actions"]" Context="item">
+            <HeaderTemplate Context="column">
+                <div class="col-title"><div class="col-title-text">@column.Title</div></div>
+                @if (Filter.HasFilter)
                 {
-                    <AppButton Label="Edit" Href="@($"ModuleStandards/EndProfiles/{item.Id}/Edit")" />
+                    <div class="col-filter-clear"><AppButton Label="ClearFilter" Href="@ClearFilterHref" IconName="@FontAwesome.Erase" /></div>
                 }
-                @if (item.DrawingId.HasValue)
-                {
-                    <AppButton Label="EndProfileDrawing" Href="@($"ModuleStandards/EndProfiles/{item.Id}/Drawing")" IconName="@FontAwesome.Drawing" />
-                }
-                @if (MayDelete)
-                {
-                    @* An end profile in module exits is replaced in them when deleted, so its button has another symbol. *@
-                    @if (ExitCounts.ContainsKey(item.Id))
+            </HeaderTemplate>
+            <ChildContent>
+                <span style="white-space: nowrap">
+                    @* Edit first, so it is in the same place on every row; the less common buttons after it. *@
+                    @if (MayEdit)
                     {
-                        <AppButton Label="Replace" Href="@DeleteHref(item.Id)" IconName="@FontAwesome.Replace" />
+                        <AppButton Label="Edit" Href="@($"ModuleStandards/EndProfiles/{item.Id}/Edit")" />
                     }
-                    else
+                    @if (item.DrawingId.HasValue)
                     {
-                        <AppButton Label="Delete" Href="@DeleteHref(item.Id)" />
+                        <AppButton Label="EndProfileDrawing" Href="@($"ModuleStandards/EndProfiles/{item.Id}/Drawing")" IconName="@FontAwesome.Drawing" />
                     }
-                }
-            </td>
-        }
-    </RowTemplate>
-</TableTemplate>
+                    @if (MayDelete)
+                    {
+                        @* An end profile in module exits is replaced in them when deleted, so its button has another symbol. *@
+                        @if (ExitCounts.ContainsKey(item.Id))
+                        {
+                            <AppButton Label="Replace" Href="@DeleteHref(item.Id)" IconName="@FontAwesome.Replace" />
+                        }
+                        else
+                        {
+                            <AppButton Label="Delete" Href="@DeleteHref(item.Id)" />
+                        }
+                    }
+                </span>
+            </ChildContent>
+        </TemplateColumn>
+    </QuickGrid>
+</div>
+<Paginator State="@PaginationState" />
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    [SupplyParameterFromQuery(Name = EndProfilesFilter.ScaleName)] public string? ScaleFilter { get; set; }
+    [SupplyParameterFromQuery(Name = EndProfilesFilter.StandardName)] public string? StandardFilter { get; set; }
+    [SupplyParameterFromQuery(Name = EndProfilesFilter.DesignationName)] public string? DesignationFilter { get; set; }
+    [SupplyParameterFromQuery(Name = "sort")] public string? Sort { get; set; }
+    [SupplyParameterFromQuery(Name = "direction")] public string? Direction { get; set; }
     [SupplyParameterFromQuery(Name = "delete")] public int? DeleteId { get; set; }
     [SupplyParameterFromForm(FormName = "delete")] public int DeleteEndProfileId { get; set; }
     [SupplyParameterFromForm(FormName = "delete")] public int? ReplacementEndProfileId { get; set; }
@@ -100,8 +122,12 @@
     int ExitCount => EndProfileToDelete is not null && ExitCounts.TryGetValue(EndProfileToDelete.Id, out var count) ? count : 0;
     bool MayEdit => Principal.MayManageEndProfiles();
     bool MayDelete => Principal.IsGlobalAdministrator() && !Principal.IsReadOnly();
-    // The column is shown to everyone when an end profile has a drawing to view; otherwise only to those who edit.
-    bool HasActions => MayEdit || MayDelete || ModuleEndProfiles?.Any(p => p.DrawingId.HasValue) == true;
+    PaginationState PaginationState = new() { ItemsPerPage = 20 };
+    EndProfilesFilter Filter => new() { Scale = ScaleFilter, Standard = StandardFilter, Designation = DesignationFilter };
+    // Without a chosen sort, the end profiles are in order of scale, module standard and designation.
+    IQueryable<ModuleEndProfile> FilteredItems => ModuleEndProfiles is null ? Enumerable.Empty<ModuleEndProfile>().AsQueryable() :
+        Filter.Apply(ModuleEndProfiles).OrderBy(p => p.Scale.Denominator).ThenBy(p => p.ModuleStandard?.ShortName).ThenBy(p => p.Designation).AsQueryable();
+    static readonly GridSort<ModuleEndProfile> ScaleSort = GridSort<ModuleEndProfile>.ByAscending(p => p.Scale.Denominator).ThenAscending(p => p.Scale.ShortName);
 
     protected override async Task OnInitializedAsync()
     {
@@ -124,4 +150,8 @@
         ModuleEndProfiles.Where(p => p.ScaleId == EndProfileToDelete.ScaleId && p.Id != EndProfileToDelete.Id).OrderBy(p => p.ModuleStandard?.ShortName).ThenBy(p => p.Designation);
     string DeleteHref(int id) => Navigator.GetUriWithQueryParameter("delete", id);
     string WithoutDelete => Navigator.GetUriWithQueryParameter("delete", (string?)null);
+    string ClearFilterHref => Navigator.GetUriWithQueryParameters(new Dictionary<string, object?>
+    {
+        [EndProfilesFilter.ScaleName] = null, [EndProfilesFilter.StandardName] = null, [EndProfilesFilter.DesignationName] = null, ["page"] = null, ["delete"] = null
+    });
 }

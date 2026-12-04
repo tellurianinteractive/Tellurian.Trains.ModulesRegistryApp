@@ -1,9 +1,9 @@
-﻿<!-- LastModified: 2026-12-02T00:00:00Z -->
+﻿<!-- LastModified: 2026-12-03T00:00:00Z -->
 Diese Seite enthält einige nützliche Links zu Tools und Hilfsmitteln zur Vorbereitung von Modultreffen.
 
 #### KI-Assistent (MCP)
 Das Modulregister hat einen *MCP-Server*, damit Dein KI-Assistent, zum Beispiel Claude, ChatGPT oder GitHub Copilot, für Dich im Register suchen kann:
-Hilfetexte, Modulnormen und Endprofile, Güterarten, Bahnhöfe, externe Bahnhöfe und Güterkunden, Modultreffen und ihre Veranstaltungsorte,
+Hilfetexte, Module, Modulnormen und Endprofile, Güterarten, Bahnhöfe, externe Bahnhöfe und Güterkunden, Modultreffen und ihre Veranstaltungsorte,
 zum Beispiel wer ein bestimmtes Gut versendet oder empfängt. Er kann für Dich auch eine neue Güterart anlegen, nachdem er geprüft hat, dass es keine ähnliche gibt, die Namen auf die Frachtbriefe passen und ein NHM-Code passt. Sonst liest er nur, und er gibt nie personenbezogene Daten heraus.
 
 Um ihn in Deinem KI-Assistenten hinzuzufügen, brauchst Du Deinen API-Schlüssel, den Du in Deinen [Benutzereinstellungen](/Users/Settings) findest. Füge einen MCP-Server hinzu mit:

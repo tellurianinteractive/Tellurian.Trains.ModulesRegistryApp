@@ -32,7 +32,7 @@ public sealed class McpServerTests
     private const string InitializeRequest =
         """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}}}""";
 
-    private static readonly string[] ExpectedTools = ["add_cargo_type", "check_cargo_type_name", "find_cargo_customers", "get_content_page", "get_external_station", "get_meeting", "get_station", "list_cargo_groups", "list_content_pages", "list_end_profiles", "list_module_standards", "search_cargo_types", "search_content", "search_external_stations", "search_meetings", "search_stations", "search_venues"];
+    private static readonly string[] ExpectedTools = ["add_cargo_type", "check_cargo_type_name", "find_cargo_customers", "get_content_page", "get_external_station", "get_meeting", "get_station", "list_cargo_groups", "list_content_pages", "list_end_profiles", "list_module_standards", "search_cargo_types", "search_content", "search_external_stations", "search_meetings", "search_modules", "search_stations", "search_venues"];
 
     private DirectoryInfo _content = null!;
     private FakeApiCallerBlocks _blocks = null!;

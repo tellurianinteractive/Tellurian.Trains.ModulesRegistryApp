@@ -64,7 +64,12 @@
                 }
             </HeaderTemplate>
             <ChildContent>
-                <AppButton Label="View" IconName="@FontAwesome.View" Href="@($"Modules/{module.Id}/View")" />
+                @* The view buttons have the symbols of the corresponding edit buttons; the colour tells view from edit. *@
+                <AppButton Label="View" IconName="@FontAwesome.Module" Href="@($"Modules/{module.Id}/View")" />
+                @if (module.IsPrimaryStationModule())
+                {
+                    <AppButton Label="View" IconName="@FontAwesome.Station" Href="@($"Stations/{module.StationId}/View")" />
+                }
                 @if (IsAdministrator)
                 {
                     <AppButton Label="Edit" IconName="@FontAwesome.Module" Href="@EditModuleHref(module)" IsDisabled="(!MayEdit(module))" />
