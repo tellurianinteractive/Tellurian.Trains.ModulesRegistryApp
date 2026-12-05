@@ -7,7 +7,7 @@ Released 2026-12-05
 - City and venue name are hidden in the meeting form when a registered venue is chosen.
 - A locality's description is written in a larger text box.
 - Map links open in a new window.
-- A locality's group field is named "Visible only to group".
+- A locality's group field and the localities list column are named "Visible only to group".
 ## Release 2.0.4
 Released 2026-12-05
 - Localities have a postal name and an optional nearby city, shown as "Fagerås near Kil".
