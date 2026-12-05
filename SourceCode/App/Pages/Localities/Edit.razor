@@ -26,7 +26,7 @@
         <AppFormRow>
             <AppInputText Width="4" Label="Name" @bind-Value="Form!.Name" />
             <AppInputSelect Width="2" Label="Country" Items="CountryItems" ShowPleaseSelect="true" IsDisabled="@(!MaySelectCountry)" @bind-Value="Form!.CountryId" />
-            <AppInputSelectNullable Width="3" Label="UsedByGroup" Items="GroupItems" ShowNoneOption="@MaySelectGroup" NoneLabel="None" IsDisabled="@(!MayChangeGroup)" @bind-Value="Form!.UsedByGroupId" />
+            <AppInputSelectNullable Width="3" Label="VisibleOnlyToGroup" Items="GroupItems" ShowNoneOption="@MaySelectGroup" NoneLabel="None" IsDisabled="@(!MayChangeGroup)" @bind-Value="Form!.UsedByGroupId" />
         </AppFormRow>
         <AppFormRow>
             <AppInputText Width="3" Label="StreetAddress" @bind-Value="Form!.StreetAddress" />
@@ -36,7 +36,7 @@
             <AppInputText Width="2" Label="Coordinates" Placeholder="57.182900, 14.047400" @bind-Value="Form!.Coordinates" />
         </AppFormRow>
         <AppFormRow>
-            <AppInputText Width="10" Label="Description" Placeholder="LanguageTaggedTextExample" @bind-Value="Form!.Description" />
+            <AppInputText Width="10" Label="Description" NumberOfRows="3" Placeholder="LanguageTaggedTextExample" @bind-Value="Form!.Description" />
         </AppFormRow>
         <p class="form-text">@Localizer["LanguageTaggedTextHint"]</p>
         <AppCheckGroup>

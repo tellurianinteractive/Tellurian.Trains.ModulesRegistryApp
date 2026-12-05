@@ -62,7 +62,7 @@
         <td style="white-space: nowrap">
             @if (GeoCoordinates.From(item.Locality.Latitude, item.Locality.Longitude) is GeoCoordinates coordinates)
             {
-                <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" />
+                <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" OpenInNewTab="true" />
             }
             @if (item.Locality.DrawingId.HasValue)
             {

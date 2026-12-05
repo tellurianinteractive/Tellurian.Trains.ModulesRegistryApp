@@ -24,7 +24,7 @@ else
         @Locality.FullAddressWithNearCity
         @if (GeoCoordinates.From(Locality.Latitude, Locality.Longitude) is GeoCoordinates coordinates)
         {
-            <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" />
+            <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" OpenInNewTab="true" />
         }
         <DocumentLink DocumentId="Locality.DrawingId" FileExtension="@LocalityDrawings.FileExtension" />
     </p>

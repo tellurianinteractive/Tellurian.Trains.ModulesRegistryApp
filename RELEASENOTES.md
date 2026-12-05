@@ -1,6 +1,13 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.0.5
+Released 2026-12-05
+- The meetings list shows the venue's name and place from its locality, with a map link when it has a position.
+- City and venue name are hidden in the meeting form when a registered venue is chosen.
+- A locality's description is written in a larger text box.
+- Map links open in a new window.
+- A locality's group field is named "Visible only to group".
 ## Release 2.0.4
 Released 2026-12-05
 - Localities have a postal name and an optional nearby city, shown as "Fagerås near Kil".

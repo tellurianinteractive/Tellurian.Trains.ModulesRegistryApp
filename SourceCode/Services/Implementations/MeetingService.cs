@@ -37,6 +37,7 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
             .Include(m => m.OrganiserGroup).ThenInclude(og => og.GroupMembers.Where(gm => gm.IsMeetingAdministrator))
             .Include(m => m.Layouts).ThenInclude(l => l.PrimaryModuleStandard).ThenInclude(pms => pms.Scale)
             .Include(m => m.Layouts).ThenInclude(l => l.OrganisingGroup).ThenInclude(og => og.GroupMembers.Where(gm => gm.IsMeetingAdministrator))
+            .Include(m => m.VenueLocality) // A venue is seen by everyone (LocalityQueryExtensions).
             .ToReadOnlyListAsync();
 
         return meetings

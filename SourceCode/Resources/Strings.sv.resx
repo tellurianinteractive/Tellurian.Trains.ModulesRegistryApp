@@ -2919,6 +2919,9 @@
   <data name="UsedByGroup" xml:space="preserve">
     <value>Används av grupp</value>
   </data>
+  <data name="VisibleOnlyToGroup" xml:space="preserve">
+    <value>Synlig endast för grupp</value>
+  </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>Karta</value>
   </data>

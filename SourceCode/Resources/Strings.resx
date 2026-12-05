@@ -2919,6 +2919,9 @@
   <data name="UsedByGroup" xml:space="preserve">
     <value>Used by group</value>
   </data>
+  <data name="VisibleOnlyToGroup" xml:space="preserve">
+    <value>Visible only to group</value>
+  </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>Map</value>
   </data>

@@ -3,14 +3,14 @@
 @inherits AppInputBase<string>
 @inject IStringLocalizer<Strings> Localizer
 
-<div class="@WidthCss">
+<div class="@WidthCss" data-hidden-by="@HiddenBy" hidden="@IsHidden">
     @if (!string.IsNullOrWhiteSpace(Label))
     {
         <label class="form-control-label" for="@Label">@LabelText(Localizer)</label>
     }
     @if (IsTextArea)
     {
-        <textarea style="color: @TextColor; background-color: @BackColor" disabled="@IsDisabled" class="form-control @CssClass" id="@Label" name="@NameAttributeValue" @bind="@CurrentValue" rows="@NumberOfRows"/>
+        <textarea style="color: @TextColor; background-color: @BackColor" disabled="@IsDisabled" class="form-control @CssClass" id="@Label" name="@NameAttributeValue" @bind="@CurrentValue" rows="@NumberOfRows" placeholder="@PlaceholderText" />
     }      
     else if (Type == "password")
     {
@@ -25,7 +25,9 @@
         @* With Suggestions, the browser suggests the matching values while typing (a combo box); any other value may still be entered.
            With SuggestionsFilteredBy (names of other fields in the form), suggestion-filter.js shows only the suggestions that match
            those fields; without JavaScript, all are shown. With EnabledBy (names of checkboxes in the form), enabled-by.js enables
-           the field only while one of them is checked; IsDisabled sets the state the page is rendered with. *@
+           the field only while one of them is checked; IsDisabled sets the state the page is rendered with. With HiddenBy (the name of
+           a list in the form), hidden-by.js hides the whole field while the list has a value; IsHidden sets the state the page is
+           rendered with. *@
         @if (Suggestions is not null)
         {
             <datalist id="@SuggestionsId" data-filter-by="@SuggestionsFilteredBy">
@@ -57,6 +59,8 @@
     [Parameter] public IEnumerable<TextSuggestion>? Suggestions { get; set; }
     [Parameter] public string? SuggestionsFilteredBy { get; set; }
     [Parameter] public string? EnabledBy { get; set; }
+    [Parameter] public string? HiddenBy { get; set; }
+    [Parameter] public bool IsHidden { get; set; }
 
     protected override bool TryParseValueFromString(string? value, [MaybeNullWhen(false)] out string result, [NotNullWhen(false)] out string? validationErrorMessage)
     {

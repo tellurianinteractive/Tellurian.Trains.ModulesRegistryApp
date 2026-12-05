@@ -2919,6 +2919,9 @@
   <data name="UsedByGroup" xml:space="preserve">
     <value>Bruges af gruppe</value>
   </data>
+  <data name="VisibleOnlyToGroup" xml:space="preserve">
+    <value>Kun synlig for gruppe</value>
+  </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>Kort</value>
   </data>
