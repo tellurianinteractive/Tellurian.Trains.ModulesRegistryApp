@@ -164,7 +164,7 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
             var venue = await dbContext.Localities.AsNoTracking()
                 .SingleOrDefaultAsync(l => l.Id == venueId && (venueId == storedVenueId || (l.IsMeetingVenue && l.CountryId == countryId))).ConfigureAwait(false);
             if (venue is null) return false;
-            entity.CityName = venue.CityName.Truncated(50);
+            entity.CityName = venue.PostalName.Truncated(50);
             entity.VenueName = venue.Name.Truncated(50);
             return true;
         }

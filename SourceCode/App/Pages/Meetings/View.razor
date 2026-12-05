@@ -32,7 +32,7 @@ else
     @if (Meeting.VenueLocality is Locality venue)
     {
         <div class="noprint">
-            @venue.FullAddress
+            @venue.FullAddressWithNearCity
             @if (GeoCoordinates.From(venue.Latitude, venue.Longitude) is GeoCoordinates coordinates)
             {
                 <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" />
@@ -41,6 +41,7 @@ else
             {
                 <AppButton Label="LocalityDrawing" Href="@($"Localities/{venue.Id}/Drawing")" IconName="@FontAwesome.MeetingVenue" />
             }
+            <LocalityDescription Locality="venue" />
         </div>
     }
     @Item("Duration", Meeting.DurationText())

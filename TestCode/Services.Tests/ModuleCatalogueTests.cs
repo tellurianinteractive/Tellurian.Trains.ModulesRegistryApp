@@ -56,10 +56,10 @@ public sealed class ModuleCatalogueTests
             new Document { Id = 1, FileExtension = "json", ContentType = "application/json", Content = EndProfileFile() },
             new Document { Id = 2, FileExtension = "json", ContentType = "application/json", Content = LocalityDrawingFile() });
         await _factory.SeedAsync(
-            new Locality { Id = Venue, CountryId = Sweden, Name = "Sporthallen", StreetAddress = "Storgatan 1", PostalCode = "331 30", CityName = "Värnamo", IsMeetingVenue = true },
-            new Locality { Id = DrawnVenue, CountryId = Sweden, Name = "Folkets hus", CityName = "Borås", IsMeetingVenue = true, DrawingId = 2 },
-            new Locality { Id = Storage, CountryId = Sweden, Name = "Garage", CityName = "Jönköping", IsModuleStorage = true },
-            new Locality { Id = DanishVenue, CountryId = Denmark, Name = "Hallen", CityName = "Odense", IsMeetingVenue = true });
+            new Locality { Id = Venue, CountryId = Sweden, Name = "Sporthallen", StreetAddress = "Storgatan 1", PostalCode = "331 30", PostalName = "Värnamo", IsMeetingVenue = true },
+            new Locality { Id = DrawnVenue, CountryId = Sweden, Name = "Folkets hus", PostalName = "Borås", IsMeetingVenue = true, DrawingId = 2 },
+            new Locality { Id = Storage, CountryId = Sweden, Name = "Garage", PostalName = "Jönköping", IsModuleStorage = true },
+            new Locality { Id = DanishVenue, CountryId = Denmark, Name = "Hallen", PostalName = "Odense", IsMeetingVenue = true });
         await _factory.SeedAsync(
             new ModuleEndProfile { Id = B96, ScaleId = H0, Designation = "B96", ModuleStandardId = Fremo, DrawingId = 1 },
             new ModuleEndProfile { Id = Mmm480, ScaleId = H0, Designation = "MMM480", ModuleStandardId = Mmm },

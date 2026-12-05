@@ -39,11 +39,16 @@ public class LocalityFormData : IValidatableObject
     [OrdinaryText]
     public string? PostalCode { get; set; }
 
-    [Display(Name = "CityName")]
+    [Display(Name = "PostalName")]
     [Required]
     [StringLength(50)]
     [OrdinaryText]
-    public string CityName { get; set; } = string.Empty;
+    public string PostalName { get; set; } = string.Empty;
+
+    [Display(Name = "NearCityName")]
+    [StringLength(50)]
+    [OrdinaryText]
+    public string? NearCityName { get; set; }
 
     [Display(Name = "Coordinates")]
     [StringLength(50)]
@@ -77,7 +82,8 @@ public static class LocalityFormExtensions
             IsMeetingVenue = entity.IsMeetingVenue,
             StreetAddress = entity.StreetAddress,
             PostalCode = entity.PostalCode,
-            CityName = entity.CityName,
+            PostalName = entity.PostalName,
+            NearCityName = entity.NearCityName,
             Coordinates = GeoCoordinates.From(entity.Latitude, entity.Longitude)?.ToString(),
             Description = entity.Description,
             UsedByGroupId = entity.UsedByGroupId,
@@ -100,7 +106,8 @@ public static class LocalityFormExtensions
             entity.IsMeetingVenue = form.IsMeetingVenue;
             entity.StreetAddress = form.StreetAddress;
             entity.PostalCode = form.PostalCode;
-            entity.CityName = form.CityName;
+            entity.PostalName = form.PostalName;
+            entity.NearCityName = form.NearCityName;
             entity.Latitude = coordinates?.Latitude;
             entity.Longitude = coordinates?.Longitude;
             entity.Description = form.Description;

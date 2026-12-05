@@ -167,6 +167,6 @@ public sealed class ModuleStorageTests
 
     private static Locality NewLocality(int id, string name, int countryId, bool storage = false, bool venue = false, int? groupId = null) => new()
     {
-        Id = id, Name = name, CountryId = countryId, CityName = "City", IsModuleStorage = storage, IsMeetingVenue = venue, UsedByGroupId = groupId,
+        Id = id, Name = name, CountryId = countryId, PostalName = "City", IsModuleStorage = storage, IsMeetingVenue = venue, UsedByGroupId = groupId,
     };
 }

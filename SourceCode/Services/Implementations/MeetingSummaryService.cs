@@ -1,4 +1,5 @@
 using ModulesRegistry.Resources;
+using ModulesRegistry.Services.Localization;
 
 namespace ModulesRegistry.Services.Implementations;
 
@@ -62,7 +63,7 @@ public sealed class MeetingSummaryService(IDbContextFactory<ModulesDbContext> fa
             .Select(g => new { LayoutId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(g => g.LayoutId, g => g.Count).ConfigureAwait(false);
         var venue = meeting.VenueLocality is { IsMeetingVenue: true } locality
-            ? Venue(locality, await UpcomingMeetingsAsync(dbContext, [locality.Id]).ConfigureAwait(false))
+            ? Venue(locality, await UpcomingMeetingsAsync(dbContext, [locality.Id]).ConfigureAwait(false), culture)
             : null;
         var summary = Summary(meeting, culture);
         return new(
@@ -78,25 +79,26 @@ public sealed class MeetingSummaryService(IDbContextFactory<ModulesDbContext> fa
     }
 
     /// <summary>
-    /// The meeting venues whose name or city contains <paramref name="query"/>, in <paramref name="country"/> (a two-letter code), when
-    /// given, with their address, position and number of upcoming meetings. Ordered by country and name; at most <paramref name="limit"/>,
-    /// with the total number found.
+    /// The meeting venues whose name, postal name or nearby city contains <paramref name="query"/>, in <paramref name="country"/> (a
+    /// two-letter code), when given, with their address, position, description in <paramref name="language"/> and number of upcoming
+    /// meetings. Ordered by country and name; at most <paramref name="limit"/>, with the total number found.
     /// </summary>
-    public async Task<VenueSearchResult> SearchVenuesAsync(string? query = null, string? country = null, int limit = 50)
+    public async Task<VenueSearchResult> SearchVenuesAsync(string? query = null, string? country = null, string? language = null, int limit = 50)
     {
+        var culture = language.FullySupportedOrDefaultCulture();
         using var dbContext = Factory.CreateDbContext();
         var venues = await dbContext.Localities.AsNoTracking()
             .Where(l => l.IsMeetingVenue)
             .Include(l => l.Country)
             .ToListAsync().ConfigureAwait(false);
         var found = venues
-            .Where(v => query.IsEmpty || Contains(v.Name, query) || Contains(v.CityName, query))
+            .Where(v => query.IsEmpty || Contains(v.Name, query) || Contains(v.PostalName, query) || Contains(v.NearCityName, query))
             .Where(v => country.IsEmpty || country.Trim().Equals(v.Country?.IsoCode, StringComparison.OrdinalIgnoreCase))
             .OrderBy(v => v.Country?.IsoCode, StringComparer.OrdinalIgnoreCase).ThenBy(v => v.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
         var shown = found.Take(Math.Max(0, limit)).ToList();
         var upcoming = await UpcomingMeetingsAsync(dbContext, [.. shown.Select(v => v.Id)]).ConfigureAwait(false);
-        return new(found.Count, [.. shown.Select(v => Venue(v, upcoming))]);
+        return new(found.Count, [.. shown.Select(v => Venue(v, upcoming, culture))]);
     }
 
     #region Helpers
@@ -137,7 +139,7 @@ public sealed class MeetingSummaryService(IDbContextFactory<ModulesDbContext> fa
             showsTime ? TimeOnly.FromDateTime(meeting.EndDate) : null,
             meeting.Organiser(),
             meeting.OrganiserGroup?.Country?.IsoCode?.ToUpperInvariant(),
-            meeting.CityName.OrNullIfEmpty ?? venue?.CityName,
+            meeting.CityName.OrNullIfEmpty ?? venue?.PostalName,
             meeting.VenueName.OrNullIfEmpty ?? venue?.Name,
             venue?.Id,
             [.. meeting.Layouts.Select(l => l.PrimaryModuleStandard?.Scale?.ShortName).OfType<string>().Distinct()]);
@@ -160,15 +162,17 @@ public sealed class MeetingSummaryService(IDbContextFactory<ModulesDbContext> fa
         layout.MaxNumberOfParticipants,
         participants);
 
-    private static VenueSummary Venue(Locality venue, IReadOnlyDictionary<int, int> upcomingMeetings) => new(
+    private static VenueSummary Venue(Locality venue, IReadOnlyDictionary<int, int> upcomingMeetings, CultureInfo culture) => new(
         venue.Id,
         venue.Name,
         venue.StreetAddress.OrNullIfEmpty,
         venue.PostalCode.OrNullIfEmpty,
-        venue.CityName,
+        venue.PostalName,
+        venue.NearCityName.OrNullIfEmpty,
         venue.Country?.IsoCode?.ToUpperInvariant(),
         venue.Latitude,
         venue.Longitude,
+        venue.Description.InLanguage(culture),
         upcomingMeetings.GetValueOrDefault(venue.Id));
 
     private static bool IsInCountry(Meeting meeting, string country) =>
@@ -212,9 +216,13 @@ public sealed record LayoutSummary(
     int Id, string? Name, string? Theme, string? Standard, string? Scale, short? FirstYear, short? LastYear, string? Details, string? OrganisingGroup,
     bool IsRegistrationPermitted, DateOnly? RegistrationOpens, DateOnly? RegistrationCloses, DateOnly? ModuleRegistrationCloses, int? MaxParticipants, int Participants);
 
-/// <summary>A meeting venue: its address, position (WGS 84 degrees) and number of upcoming meetings.</summary>
+/// <summary>
+/// A meeting venue: its address, a better known city nearby when the postal name doesn't tell where it is, position (WGS 84 degrees),
+/// description (in the language asked for, when written in several) and number of upcoming meetings.
+/// </summary>
 public sealed record VenueSummary(
-    int Id, string Name, string? StreetAddress, string? PostalCode, string City, string? Country, decimal? Latitude, decimal? Longitude, int UpcomingMeetings);
+    int Id, string Name, string? StreetAddress, string? PostalCode, string PostalName, string? NearCity, string? Country, decimal? Latitude, decimal? Longitude,
+    string? Description, int UpcomingMeetings);
 
 /// <summary>The venues found, at most as many as asked for, and how many were found in all.</summary>
 public sealed record VenueSearchResult(int Total, IReadOnlyList<VenueSummary> Venues);

@@ -11,7 +11,8 @@ public sealed class LocalityFormTests
     private static Locality Existing() => new()
     {
         Id = 5, CountryId = 1, Name = "Sporthallen", IsModuleStorage = false, IsMeetingVenue = true, StreetAddress = "Storgatan 1",
-        PostalCode = "331 30", CityName = "Värnamo", Latitude = 57.1829m, Longitude = 14.0474m, Description = "Lastkaj på baksidan",
+        PostalCode = "331 30", PostalName = "Värnamo", NearCityName = "Jönköping", Latitude = 57.1829m, Longitude = 14.0474m,
+        Description = "[sv] Lastkaj på baksidan [en] Loading dock at the back",
         UsedByGroupId = 3, DrawingId = 9,
     };
 
@@ -58,9 +59,9 @@ public sealed class LocalityFormTests
     }
 
     [TestMethod]
-    public void NameCityAndCountryAreRequired()
+    public void NamePostalNameAndCountryAreRequired()
     {
-        CollectionAssert.AreEquivalent(new[] { "Name", "CityName", "CountryId" }, InvalidMembers(new LocalityFormData()));
+        CollectionAssert.AreEquivalent(new[] { "Name", "PostalName", "CountryId" }, InvalidMembers(new LocalityFormData()));
     }
 
     private static string[] InvalidMembers(object form)

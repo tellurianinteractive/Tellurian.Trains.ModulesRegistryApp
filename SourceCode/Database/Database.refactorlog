@@ -217,4 +217,11 @@
     <Property Name="ParentElementType" Value="SqlTable" />
     <Property Name="NewName" Value="DrawingId" />
   </Operation>
+  <Operation Name="Rename Refactor" Key="c5eada00-43f3-45e1-81ef-73e9beeb830f" ChangeDateTime="12/05/2026 12:00:00">
+    <Property Name="ElementName" Value="[dbo].[Locality].[CityName]" />
+    <Property Name="ElementType" Value="SqlSimpleColumn" />
+    <Property Name="ParentElementName" Value="[dbo].[Locality]" />
+    <Property Name="ParentElementType" Value="SqlTable" />
+    <Property Name="NewName" Value="PostalName" />
+  </Operation>
 </Operations>

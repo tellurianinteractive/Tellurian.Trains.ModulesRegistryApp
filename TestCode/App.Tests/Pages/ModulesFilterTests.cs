@@ -38,7 +38,7 @@ public sealed class ModulesFilterTests
     public void StorageMatchesPartOfTheStoragePlacesNameOrCity()
     {
         var stored = NewModule(5, "Stored", H0, "Anna", "Svensson");
-        stored.StoredAtLocality = new Locality { Id = 1, Name = "Klubblokalen", CityName = "Värnamo" };
+        stored.StoredAtLocality = new Locality { Id = 1, Name = "Klubblokalen", PostalName = "Värnamo" };
         Module[] modules = [.. All, stored];
 
         CollectionAssert.AreEqual(new[] { stored }, new ModulesFilter { Storage = "klubb" }.Apply(modules).ToArray());

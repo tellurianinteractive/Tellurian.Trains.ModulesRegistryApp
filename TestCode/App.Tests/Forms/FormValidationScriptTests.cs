@@ -49,6 +49,7 @@ public sealed class FormValidationScriptTests
         ["under_streck", "under_streck", false],
         ["STRAẞE", "STRAẞE", true],
         ["1º piano, 2ª", "1º piano, 2ª", true],
+        ["[en] Entrance [sv] Ingång", "[en] Entrance [sv] Ingång", true],
         ["Łódź, Žilina, Hőmérséklet, Œuvre, IJmuiden", "Łódź, Žilina, Hőmérséklet, Œuvre, IJmuiden", true],
         ["Große \u201EStraße\u201C", "Große \"Straße\"", true],
     ];

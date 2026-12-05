@@ -108,7 +108,7 @@ public sealed class LocalityServiceTests
     {
         await MakeDataAdministratorAsync(ClubId);
 
-        var (count, _, entity) = await Target.SaveAsync(User, new Locality { CountryId = OtherCountryId, Name = "garage", CityName = "värnamo", UsedByGroupId = ClubId });
+        var (count, _, entity) = await Target.SaveAsync(User, new Locality { CountryId = OtherCountryId, Name = "garage", PostalName = "värnamo", UsedByGroupId = ClubId });
 
         Assert.AreEqual(1, count);
         Assert.AreEqual(CountryId, entity!.CountryId);
@@ -120,8 +120,8 @@ public sealed class LocalityServiceTests
     {
         await MakeDataAdministratorAsync(ClubId);
 
-        Assert.AreEqual(0, (await Target.SaveAsync(User, new Locality { CountryId = CountryId, Name = "Garage", CityName = "City", UsedByGroupId = OtherClubId })).Count);
-        Assert.AreEqual(0, (await Target.SaveAsync(User, new Locality { CountryId = CountryId, Name = "Garage", CityName = "City" })).Count);
+        Assert.AreEqual(0, (await Target.SaveAsync(User, new Locality { CountryId = CountryId, Name = "Garage", PostalName = "City", UsedByGroupId = OtherClubId })).Count);
+        Assert.AreEqual(0, (await Target.SaveAsync(User, new Locality { CountryId = CountryId, Name = "Garage", PostalName = "City" })).Count);
         Assert.IsFalse(await Target.MayAddAsync(Principal(CountryId), OtherCountryId));
     }
 
@@ -129,7 +129,7 @@ public sealed class LocalityServiceTests
     public async Task UserWithoutRightsMayNotAdd()
     {
         Assert.IsFalse(await Target.MayAddAsync(User, CountryId));
-        Assert.AreEqual(0, (await Target.SaveAsync(User, new Locality { CountryId = CountryId, Name = "Garage", CityName = "City" })).Count);
+        Assert.AreEqual(0, (await Target.SaveAsync(User, new Locality { CountryId = CountryId, Name = "Garage", PostalName = "City" })).Count);
     }
 
     [TestMethod]
@@ -159,7 +159,7 @@ public sealed class LocalityServiceTests
     [TestMethod]
     public async Task TheGroupMustBeInTheLocalitysCountry()
     {
-        var (count, _, _) = await Target.SaveAsync(GlobalAdministrator, new Locality { CountryId = CountryId, Name = "Garage", CityName = "City", UsedByGroupId = 3 });
+        var (count, _, _) = await Target.SaveAsync(GlobalAdministrator, new Locality { CountryId = CountryId, Name = "Garage", PostalName = "City", UsedByGroupId = 3 });
 
         Assert.AreEqual(0, count);
     }
@@ -167,10 +167,10 @@ public sealed class LocalityServiceTests
     [TestMethod]
     public async Task SavedTextsAndKindAreCorrected()
     {
-        var (_, _, entity) = await Target.SaveAsync(CountryAdministrator, new Locality { CountryId = CountryId, Name = "garage", CityName = "värnamo", PostalCode = "abc 12", Latitude = 57m });
+        var (_, _, entity) = await Target.SaveAsync(CountryAdministrator, new Locality { CountryId = CountryId, Name = "garage", PostalName = "värnamo", PostalCode = "abc 12", Latitude = 57m });
 
         Assert.AreEqual("Garage", entity!.Name);
-        Assert.AreEqual("Värnamo", entity.CityName);
+        Assert.AreEqual("Värnamo", entity.PostalName);
         Assert.AreEqual("ABC 12", entity.PostalCode);
         Assert.IsTrue(entity.IsModuleStorage);
         Assert.IsNull(entity.Latitude);
@@ -225,6 +225,6 @@ public sealed class LocalityServiceTests
 
     private static Locality NewLocality(int id, string name, bool storage = false, bool venue = false, int? groupId = null, int countryId = CountryId) => new()
     {
-        Id = id, CountryId = countryId, Name = name, CityName = "City", IsModuleStorage = storage, IsMeetingVenue = venue, UsedByGroupId = groupId,
+        Id = id, CountryId = countryId, Name = name, PostalName = "City", IsModuleStorage = storage, IsMeetingVenue = venue, UsedByGroupId = groupId,
     };
 }

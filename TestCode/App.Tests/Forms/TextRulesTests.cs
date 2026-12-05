@@ -13,6 +13,7 @@ public sealed class TextRulesTests
     [DataRow("", true)]
     [DataRow("Malmö C, spår 1-3 (öst)", true)]
     [DataRow("Ærøskøbing & Łódź: 20 % «test»", true)]
+    [DataRow("[en] Entrance at the back [sv] Ingång på baksidan", true)]
     [DataRow("Москва", false)]
     [DataRow("Tab\there", false)]
     [DataRow("Emoji 🚂", false)]

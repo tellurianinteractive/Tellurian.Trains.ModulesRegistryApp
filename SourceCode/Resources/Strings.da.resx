@@ -345,6 +345,21 @@
   <data name="CityName" xml:space="preserve">
     <value>Bynavn</value>
   </data>
+  <data name="LanguageTaggedTextExample" xml:space="preserve">
+    <value>[da] Indgang på bagsiden [en] Entrance at the back</value>
+  </data>
+  <data name="LanguageTaggedTextHint" xml:space="preserve">
+    <value>Beskrivelsen kan skrives på flere sprog: sæt sprogkoden i kantede parenteser før hvert sprogs tekst, f.eks. [da] Dansk tekst [en] Engelsk tekst. Tekst før den første kode vises på alle sprog. Læsere ser deres eget sprog, ellers engelsk, ellers det første. Koder: en, de, da, sv, nb.</value>
+  </data>
+  <data name="NearCity" xml:space="preserve">
+    <value>nær {0}</value>
+  </data>
+  <data name="NearCityName" xml:space="preserve">
+    <value>Nærliggende by</value>
+  </data>
+  <data name="PostalName" xml:space="preserve">
+    <value>By</value>
+  </data>
   <data name="Class" xml:space="preserve">
     <value>Litra</value>
   </data>

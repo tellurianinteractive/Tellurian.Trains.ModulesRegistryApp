@@ -52,7 +52,8 @@ public static partial class TextRules
     {
         private bool IsDigit() => c.IsInRange(0x0030, 0x0039);
 
-        private bool IsPermittedPunctuationOrSymbol() => " (),.:;-+*!?%&§#±°²³/«»£€´'\"ºª".Contains(c);
+        // Square brackets for language tags in texts written in several languages (LanguageTaggedText in Services).
+        private bool IsPermittedPunctuationOrSymbol() => " ()[],.:;-+*!?%&§#±°²³/«»£€´'\"ºª".Contains(c);
         private bool IsLatinChar() =>
             c.IsInRange(0x0061, 0x007A) ||
             c.IsInRange(0x0041, 0x005A) ||

@@ -21,13 +21,14 @@ else
 {
     <h2>@Locality.Name</h2>
     <p>
-        @Locality.FullAddress
+        @Locality.FullAddressWithNearCity
         @if (GeoCoordinates.From(Locality.Latitude, Locality.Longitude) is GeoCoordinates coordinates)
         {
             <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" />
         }
         <DocumentLink DocumentId="Locality.DrawingId" FileExtension="@LocalityDrawings.FileExtension" />
     </p>
+    <LocalityDescription Locality="Locality" />
     <div class="locality-drawing">
         <LocalityDrawingView Json="@Json" Label="@Locality.Name" FitText="@Localizer["FitInView"]" Error="@Localizer["LocalityDrawingCannotBeShown"]" />
     </div>

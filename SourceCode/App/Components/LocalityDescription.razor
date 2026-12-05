@@ -1,0 +1,12 @@
+﻿@using ModulesRegistry.Services.Localization
+
+@* The description of a locality in the current language (LanguageTaggedText); nothing without one. *@
+
+@if (Locality?.Description.InCurrentLanguage is string description)
+{
+    <p class="locality-description">@description</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public Locality? Locality { get; set; }
+}

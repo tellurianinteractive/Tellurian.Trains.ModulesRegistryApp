@@ -1,6 +1,12 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.0.4
+Released 2026-12-05
+- Localities have a postal name and an optional nearby city, shown as "Fagerås near Kil".
+- A locality's description can be written in several languages; readers see their own language.
+- Meeting pages and locality drawing pages show the venue's description.
+- AI assistants get a venue's nearby city and description in their language.
 ## Release 2.0.3
 Released 2026-12-04
 - Save and other form buttons show a spinner while the form is saved.

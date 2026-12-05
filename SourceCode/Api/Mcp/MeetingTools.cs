@@ -43,13 +43,14 @@ public sealed class MeetingTools(MeetingSummaryService summaries)
 
     [McpServerTool(Name = "search_venues", Title = "Search meeting venues", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description(
-        "Searches the meeting venues: places where module meetings are held, with address, position (latitude and longitude) and the number " +
-        "of upcoming meetings. Find the meetings at a venue with search_meetings and the venue's name.")]
+        "Searches the meeting venues: places where module meetings are held, with address, a better known city nearby when given, position " +
+        "(latitude and longitude), description and the number of upcoming meetings. Find the meetings at a venue with search_meetings and the venue's name.")]
     public Task<VenueSearchResult> SearchVenuesAsync(
-        [Description("Part of the venue's name or city.")] string? query = null,
+        [Description("Part of the venue's name, postal name or nearby city.")] string? query = null,
         [Description(CountryDescription)] string? country = null,
+        [Description(LanguageDescription)] string? language = null,
         [Description("The highest number of venues to return, 1 to 200. Default 50.")] int limit = 50) =>
-        summaries.SearchVenuesAsync(query, country, Math.Clamp(limit, 1, 200));
+        summaries.SearchVenuesAsync(query, country, language, Math.Clamp(limit, 1, 200));
 
     private static MeetingType? Type(string? type) => type?.Trim().ToLowerInvariant().Replace(" ", "").Replace("_", "") switch
     {

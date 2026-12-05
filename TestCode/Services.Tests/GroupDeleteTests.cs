@@ -117,7 +117,7 @@ public sealed class GroupDeleteTests
     [TestMethod]
     public async Task GroupUsingLocalityIsNotDeletable()
     {
-        await _factory.SeedAsync(new Locality { Id = 1, CountryId = CountryId, Name = "Club room", CityName = "City", IsModuleStorage = true, UsedByGroupId = 1 });
+        await _factory.SeedAsync(new Locality { Id = 1, CountryId = CountryId, Name = "Club room", PostalName = "City", IsModuleStorage = true, UsedByGroupId = 1 });
 
         await AssertNotDeletableAsync(1);
     }

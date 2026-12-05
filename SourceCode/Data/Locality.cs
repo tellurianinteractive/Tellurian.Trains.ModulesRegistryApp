@@ -16,9 +16,15 @@ public class Locality
     public bool IsMeetingVenue { get; set; }
     public string? StreetAddress { get; set; }
     public string? PostalCode { get; set; }
-    public string CityName { get; set; } = string.Empty;
+    /// <summary>The place name of the postal address (<c>Fagerås</c>).</summary>
+    public string PostalName { get; set; } = string.Empty;
+    /// <summary>A better known city nearby, when the postal name doesn't tell where the locality is (<c>Kil</c> for Fagerås).</summary>
+    public string? NearCityName { get; set; }
     public decimal? Latitude { get; set; }
     public decimal? Longitude { get; set; }
+    /// <summary>
+    /// Free text, in one language, or in several with a language tag before each language's text (<c>[en] By the station [sv] Vid stationen</c>).
+    /// </summary>
     public string? Description { get; set; }
     public int? UsedByGroupId { get; set; }
     /// <summary>The locality drawing of a meeting venue, a locality drawing file from Module Draw.</summary>
@@ -33,9 +39,20 @@ public static class LocalityExtensions
 {
     extension(Locality locality)
     {
-        /// <summary>The address on one line: street, postal code and city, as given (<c>Storgatan 1, 331 30 Värnamo</c>).</summary>
+        /// <summary>The address on one line: street, postal code and postal name, as given (<c>Storgatan 1, 331 30 Värnamo</c>).</summary>
         public string FullAddress =>
-            string.Join(", ", new[] { locality.StreetAddress, $"{locality.PostalCode} {locality.CityName}".Trim() }.Where(p => !string.IsNullOrWhiteSpace(p)));
+            string.Join(", ", new[] { locality.StreetAddress, $"{locality.PostalCode} {locality.PostalName}".Trim() }.Where(p => !string.IsNullOrWhiteSpace(p)));
+
+        /// <summary>The postal name, with the city it is near when given, in the current language (<c>Fagerås near Kil</c>).</summary>
+        public string Place => $"{locality.PostalName} {locality.NearCity}".Trim();
+
+        /// <summary><see cref="FullAddress"/>, with the city it is near when given, in the current language (<c>Byvägen 1, 665 91 Fagerås, near Kil</c>).</summary>
+        public string FullAddressWithNearCity =>
+            string.Join(", ", new[] { locality.FullAddress, locality.NearCity }.Where(p => p.Length > 0));
+
+        // "near Kil" in the current language; empty without a city nearby.
+        private string NearCity =>
+            string.IsNullOrWhiteSpace(locality.NearCityName) ? string.Empty : string.Format(Resources.Strings.NearCity, locality.NearCityName);
     }
 
     extension(ModelBuilder builder)
@@ -50,7 +67,8 @@ public static class LocalityExtensions
                 entity.Property(l => l.IsMeetingVenue).HasDatabaseDefault("0");
                 entity.Property(l => l.StreetAddress).HasMaxLength(100);
                 entity.Property(l => l.PostalCode).HasMaxLength(10);
-                entity.Property(l => l.CityName).IsRequired().HasMaxLength(50);
+                entity.Property(l => l.PostalName).IsRequired().HasMaxLength(50);
+                entity.Property(l => l.NearCityName).HasMaxLength(50);
                 entity.Property(l => l.Latitude).HasPrecision(9, 6);
                 entity.Property(l => l.Longitude).HasPrecision(9, 6);
 

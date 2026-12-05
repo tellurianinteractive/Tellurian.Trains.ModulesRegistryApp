@@ -40,7 +40,7 @@
         <th>@Localizer["Name"]</th>
         <th></th>
         <th>@Localizer["StreetAddress"]</th>
-        <th>@Localizer["CityName"]</th>
+        <th>@Localizer["PostalName"]</th>
         <th>@Localizer["UsedByGroup"]</th>
         <th>@Localizer["Actions"]</th>
     </TableHeader>
@@ -57,7 +57,7 @@
             }
         </td>
         <td>@item.Locality.StreetAddress @item.Locality.PostalCode</td>
-        <td>@item.Locality.CityName</td>
+        <td>@item.Locality.Place</td>
         <td>@item.Locality.UsedByGroup?.FullName</td>
         <td style="white-space: nowrap">
             @if (GeoCoordinates.From(item.Locality.Latitude, item.Locality.Longitude) is GeoCoordinates coordinates)

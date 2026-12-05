@@ -41,9 +41,9 @@ public sealed class MeetingVenueTests
             new Group { Id = SwedishClub, CountryId = Sweden, FullName = "Club", ShortName = "C", Category = "Club", CityName = "City" },
             new Group { Id = NorwegianClub, CountryId = Norway, FullName = "Klubb", ShortName = "K", Category = "Club", CityName = "By" });
         await _factory.SeedAsync(
-            new Locality { Id = SwedishVenue, CountryId = Sweden, Name = "Sporthallen", CityName = "Värnamo", IsMeetingVenue = true },
-            new Locality { Id = SwedishStorage, CountryId = Sweden, Name = "Garage", CityName = "Jönköping", IsModuleStorage = true },
-            new Locality { Id = NorwegianVenue, CountryId = Norway, Name = "Idrettshallen", CityName = "Arendal", IsMeetingVenue = true });
+            new Locality { Id = SwedishVenue, CountryId = Sweden, Name = "Sporthallen", PostalName = "Värnamo", IsMeetingVenue = true },
+            new Locality { Id = SwedishStorage, CountryId = Sweden, Name = "Garage", PostalName = "Jönköping", IsModuleStorage = true },
+            new Locality { Id = NorwegianVenue, CountryId = Norway, Name = "Idrettshallen", PostalName = "Arendal", IsMeetingVenue = true });
         await _factory.SeedAsync(new Meeting { Id = MeetingId, OrganiserGroupId = SwedishClub, Name = "Meeting", CityName = "City", StartDate = new DateTime(2027, 1, 1), EndDate = new DateTime(2027, 1, 3) });
     }
 

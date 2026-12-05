@@ -100,9 +100,9 @@ public sealed class LocalityDrawingTests
             new Country { Id = Norway, EnglishName = "Norway", DomainSuffix = "no", Languages = "nb" });
         await _factory.SeedAsync(new Group { Id = Club, CountryId = Sweden, FullName = "Club", ShortName = "C", Category = "Club", CityName = "City" });
         await _factory.SeedAsync(
-            new Locality { Id = MeetingVenue, CountryId = Sweden, Name = "Sporthallen", StreetAddress = "Storgatan 1", PostalCode = "331 30", CityName = "Värnamo", IsMeetingVenue = true },
-            new Locality { Id = Storage, CountryId = Sweden, Name = "Garage", CityName = "Jönköping", IsModuleStorage = true },
-            new Locality { Id = ClubStorage, CountryId = Sweden, Name = "Club store", CityName = "Jönköping", IsModuleStorage = true, UsedByGroupId = Club });
+            new Locality { Id = MeetingVenue, CountryId = Sweden, Name = "Sporthallen", StreetAddress = "Storgatan 1", PostalCode = "331 30", PostalName = "Värnamo", IsMeetingVenue = true },
+            new Locality { Id = Storage, CountryId = Sweden, Name = "Garage", PostalName = "Jönköping", IsModuleStorage = true },
+            new Locality { Id = ClubStorage, CountryId = Sweden, Name = "Club store", PostalName = "Jönköping", IsModuleStorage = true, UsedByGroupId = Club });
     }
 
     [TestCleanup]
@@ -141,7 +141,7 @@ public sealed class LocalityDrawingTests
     public void AFileThatCantBeReadIsGivenAsStored()
     {
         byte[] content = [1, 2, 3];
-        CollectionAssert.AreEqual(content, LocalityDrawings.WithRegistryData(content, new Locality { Id = 1, Name = "Hall", CityName = "City" }));
+        CollectionAssert.AreEqual(content, LocalityDrawings.WithRegistryData(content, new Locality { Id = 1, Name = "Hall", PostalName = "City" }));
     }
 
     [TestMethod]

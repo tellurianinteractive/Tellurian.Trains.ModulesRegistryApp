@@ -345,6 +345,21 @@
   <data name="CityName" xml:space="preserve">
     <value>Ort</value>
   </data>
+  <data name="LanguageTaggedTextExample" xml:space="preserve">
+    <value>[de] Eingang auf der Rückseite [en] Entrance at the back</value>
+  </data>
+  <data name="LanguageTaggedTextHint" xml:space="preserve">
+    <value>Die Beschreibung kann in mehreren Sprachen geschrieben werden: Setzen Sie den Sprachcode in eckigen Klammern vor den Text jeder Sprache, etwa [de] Deutscher Text [en] Englischer Text. Text vor dem ersten Code wird in allen Sprachen angezeigt. Leser sehen ihre eigene Sprache, sonst Englisch, sonst die erste. Codes: en, de, da, sv, nb.</value>
+  </data>
+  <data name="NearCity" xml:space="preserve">
+    <value>bei {0}</value>
+  </data>
+  <data name="NearCityName" xml:space="preserve">
+    <value>In der Nähe von</value>
+  </data>
+  <data name="PostalName" xml:space="preserve">
+    <value>Ort</value>
+  </data>
   <data name="Class" xml:space="preserve">
     <value>Klasse</value>
   </data>

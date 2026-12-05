@@ -38,9 +38,10 @@ public sealed class MeetingSummaryTests
             new Group { Id = Club, CountryId = Sweden, FullName = "Värnamo modulklubb", ShortName = "VMK", Category = "Club", CityName = "Värnamo" },
             new Group { Id = DanishClub, CountryId = Denmark, FullName = "Odense modelbaneklub", ShortName = "OMK", Category = "Club", CityName = "Odense" });
         await _factory.SeedAsync(
-            new Locality { Id = Hall, CountryId = Sweden, Name = "Sporthallen", StreetAddress = "Storgatan 1", PostalCode = "331 30", CityName = "Värnamo", Latitude = 57.18m, Longitude = 14.04m, IsMeetingVenue = true },
-            new Locality { Id = Garage, CountryId = Sweden, Name = "Annas garage", StreetAddress = "Hemvägen 2", CityName = "Växjö", IsModuleStorage = true },
-            new Locality { Id = DanishHall, CountryId = Denmark, Name = "Idrætshallen", CityName = "Odense", IsMeetingVenue = true });
+            new Locality { Id = Hall, CountryId = Sweden, Name = "Sporthallen", StreetAddress = "Storgatan 1", PostalCode = "331 30", PostalName = "Värnamo", NearCityName = "Jönköping", Latitude = 57.18m, Longitude = 14.04m, IsMeetingVenue = true,
+                Description = "Parkering vid entrén. [sv] Lastkaj på baksidan [en] Loading dock at the back" },
+            new Locality { Id = Garage, CountryId = Sweden, Name = "Annas garage", StreetAddress = "Hemvägen 2", PostalName = "Växjö", IsModuleStorage = true },
+            new Locality { Id = DanishHall, CountryId = Denmark, Name = "Idrætshallen", PostalName = "Odense", IsMeetingVenue = true });
         await _factory.SeedAsync(
             NewMeeting(Upcoming, "Värnamoträffen", new DateTime(2027, 4, 10), venueId: Hall),
             NewMeeting(Past, "Höstträffen", new DateTime(2027, 1, 10), venueId: Hall),
@@ -172,6 +173,17 @@ public sealed class MeetingSummaryTests
         Assert.AreEqual(14.04m, hall.Longitude);
         Assert.AreEqual(1, hall.UpcomingMeetings, "Not past or internal meetings.");
         Assert.AreEqual(Hall, (await Service.SearchVenuesAsync(query: "värnamo", country: "se")).Venues.Single().Id);
+    }
+
+    [TestMethod]
+    public async Task VenuesWithNearbyCityAndDescriptionInTheLanguage()
+    {
+        var hall = (await Service.SearchVenuesAsync(query: "jönköping", language: "sv")).Venues.Single();
+
+        Assert.AreEqual("Värnamo", hall.PostalName);
+        Assert.AreEqual("Jönköping", hall.NearCity);
+        Assert.AreEqual("Parkering vid entrén. Lastkaj på baksidan", hall.Description);
+        Assert.AreEqual("Parkering vid entrén. Loading dock at the back", (await Service.SearchVenuesAsync(query: "jönköping", language: "de")).Venues.Single().Description, "English when the language has none.");
     }
 
     private static Meeting NewMeeting(int id, string name, DateTime start, int? venueId = null, int groupId = Club, bool isInternal = false,

@@ -20,7 +20,7 @@ public sealed class LocalityService(IDbContextFactory<ModulesDbContext> factory)
         var localities = await Visible(dbContext, principal)
             .Where(l => l.CountryId == countryId)
             .Include(l => l.UsedByGroup)
-            .OrderBy(l => l.CityName).ThenBy(l => l.Name)
+            .OrderBy(l => l.PostalName).ThenBy(l => l.Name)
             .AsNoTracking()
             .ToListAsync();
         var groupIds = await DataAdministratedGroupIdsAsync(dbContext, principal);
@@ -144,11 +144,12 @@ public sealed class LocalityService(IDbContextFactory<ModulesDbContext> factory)
         using var dbContext = Factory.CreateDbContext();
         var countryIds = await dbContext.ModuleOwnerCountryIdsAsync(moduleId, ownerRef);
         var currentId = moduleId > 0 ? await dbContext.Modules.Where(m => m.Id == moduleId).Select(m => m.StoredAtLocalityId).SingleOrDefaultAsync() : null;
-        return await dbContext.VisibleLocalities(principal)
+        var localities = await dbContext.VisibleLocalities(principal)
             .Where(l => (l.IsModuleStorage && countryIds.Contains(l.CountryId)) || l.Id == currentId)
-            .OrderBy(l => l.Name).ThenBy(l => l.CityName)
-            .Select(l => new ListboxItem(l.Id, l.Name + ", " + l.CityName))
-            .ToReadOnlyListAsync();
+            .OrderBy(l => l.Name).ThenBy(l => l.PostalName)
+            .Select(l => new Locality { Id = l.Id, Name = l.Name, PostalName = l.PostalName, NearCityName = l.NearCityName })
+            .ToListAsync();
+        return [.. localities.Select(ListboxItem)];
     }
 
     /// <summary>
@@ -186,12 +187,16 @@ public sealed class LocalityService(IDbContextFactory<ModulesDbContext> factory)
         if (!principal.IsAuthenticated()) return [];
         using var dbContext = Factory.CreateDbContext();
         var countryId = await dbContext.Groups.Where(g => g.Id == organiserGroupId).Select(g => (int?)g.CountryId).SingleOrDefaultAsync() ?? principal.CountryId();
-        return await dbContext.VisibleLocalities(principal)
+        var localities = await dbContext.VisibleLocalities(principal)
             .Where(l => (l.IsMeetingVenue && l.CountryId == countryId) || l.Id == currentVenueId)
-            .OrderBy(l => l.Name).ThenBy(l => l.CityName)
-            .Select(l => new ListboxItem(l.Id, l.Name + ", " + l.CityName))
-            .ToReadOnlyListAsync();
+            .OrderBy(l => l.Name).ThenBy(l => l.PostalName)
+            .Select(l => new Locality { Id = l.Id, Name = l.Name, PostalName = l.PostalName, NearCityName = l.NearCityName })
+            .ToListAsync();
+        return [.. localities.Select(ListboxItem)];
     }
+
+    // The name with the postal name and the city it is near: "Folkets hus, Fagerås near Kil".
+    private static ListboxItem ListboxItem(Locality locality) => new(locality.Id, $"{locality.Name}, {locality.Place}");
 
     private static IQueryable<Locality> Visible(ModulesDbContext dbContext, ClaimsPrincipal principal) =>
         dbContext.VisibleLocalities(principal);

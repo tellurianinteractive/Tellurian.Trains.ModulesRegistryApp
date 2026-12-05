@@ -69,7 +69,7 @@ public sealed class ModuleCatalogueService(IDbContextFactory<ModulesDbContext> f
         var venues = await dbContext.Localities.AsNoTracking()
             .Include(l => l.Country)
             .Where(l => l.IsMeetingVenue && l.Country.IsoCode.ToLower() == isoCode)
-            .OrderBy(l => l.Name).ThenBy(l => l.CityName)
+            .OrderBy(l => l.Name).ThenBy(l => l.PostalName)
             .ToListAsync();
         var drawingIds = venues.Where(l => l.DrawingId.HasValue).Select(l => l.DrawingId!.Value).ToList();
         var drawings = await dbContext.Documents.AsNoTracking()
