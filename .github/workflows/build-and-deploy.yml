@@ -171,12 +171,13 @@ jobs:
         run: bash .github/scripts/verify-deployment.sh publish
 
       # The site takes a while to start after a deploy and may restart once more, so require three good answers in a row.
+      # Until the app has started, Linux App Service answers 200 with its own welcome page, which doesn't count.
       - name: Wait until the site responds
         run: |
           good=0
           for attempt in $(seq 1 30); do
             status=$(curl --silent --output page.html --write-out "%{http_code}" --max-time 60 https://moduleregistry.azurewebsites.net/ || true)
-            if [ "$status" = "200" ]; then good=$((good + 1)); else good=0; fi
+            if [ "$status" = "200" ] && ! grep -q 'Microsoft Azure App Service' page.html; then good=$((good + 1)); else good=0; fi
             echo "Attempt $attempt: HTTP $status ($good good in a row)"
             if [ "$good" -ge 3 ]; then echo "The site responds."; exit 0; fi
             sleep 10
