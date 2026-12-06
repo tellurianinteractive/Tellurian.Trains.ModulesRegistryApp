@@ -171,6 +171,7 @@ jobs:
 
       # The site takes a while to start after a deploy and may restart once more, so require three good answers in a row,
       # each the home page of the new version (the menu shows "<app name> <version>"). That also proves that the new files run.
+      # (A forced redeploy of the same version can pass before the restart, since the old instance shows the same version.)
       - name: Wait until the new version responds
         run: |
           good=0

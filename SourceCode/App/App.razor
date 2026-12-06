@@ -22,6 +22,10 @@
     <link href="@Assets["css/fontawesome/css/all.css"]" rel="stylesheet">
     <link href="@Assets["css/site.css"]" rel="stylesheet" />
     <link href="@Assets["ModulesRegistry.styles.css"]" rel="stylesheet" />
+    @* Installable as an app; the service worker shows offline.html when the server can't be reached. *@
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#1d6605" />
+    <link rel="apple-touch-icon" href="images/app/icon-192.png" />
     <HeadOutlet />
 </head>
 <body>
@@ -50,6 +54,7 @@
     <script src="@Assets["js/enabled-by.js"]"></script>
     <script src="@Assets["js/locked-by.js"]"></script>
     <script src="@Assets["js/hidden-by.js"]"></script>
+    <script src="@Assets["js/service-worker-registration.js"]"></script>
     <script>
         window.clipboardCopy = {
             copyText: function (text, message) {

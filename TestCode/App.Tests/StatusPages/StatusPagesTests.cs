@@ -11,11 +11,15 @@ using ModulesRegistry.StatusPages;
 namespace ModulesRegistry.AppTests.StatusPages;
 
 /// <summary>
-/// The error page must work when nothing else does: self-contained, in all fully supported languages.
+/// The error page, and the page the service worker shows when the server can't be reached (wwwroot/offline.html), must work
+/// when nothing else does: self-contained, in all fully supported languages.
 /// </summary>
 [TestClass]
 public sealed partial class StatusPagesTests
 {
+    /// <summary>In wwwroot; linked into the test output's StatusPages folder.</summary>
+    private const string OfflinePage = "offline.html";
+
     private static string PagePath(string fileName) => Path.Combine(AppContext.BaseDirectory, "StatusPages", fileName);
 
     [TestMethod]
@@ -42,9 +46,11 @@ public sealed partial class StatusPagesTests
     }
 
     [TestMethod]
-    public void PageHasAllFullySupportedLanguages()
+    [DataRow(ErrorPage.FileName)]
+    [DataRow(OfflinePage)]
+    public void PageHasAllFullySupportedLanguages(string fileName)
     {
-        var html = File.ReadAllText(PagePath(ErrorPage.FileName));
+        var html = File.ReadAllText(PagePath(fileName));
 
         var sections = SectionLanguage().Matches(html).Select(m => m.Groups[1].Value).ToArray();
         CollectionAssert.AreEquivalent(LanguageExtensions.FullySupportedLanguages, sections);
@@ -53,9 +59,11 @@ public sealed partial class StatusPagesTests
     }
 
     [TestMethod]
-    public void PageLoadsNothingElse()
+    [DataRow(ErrorPage.FileName)]
+    [DataRow(OfflinePage)]
+    public void PageLoadsNothingElse(string fileName)
     {
-        var html = File.ReadAllText(PagePath(ErrorPage.FileName));
+        var html = File.ReadAllText(PagePath(fileName));
 
         Assert.DoesNotContain("<link", html);
         Assert.DoesNotContain(" src=", html);
