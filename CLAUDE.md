@@ -93,7 +93,7 @@ Three parallel mechanisms; know which to touch:
 - **Long-form help / articles** → Markdown under `App/Content/Markdown/` (and `Markdown/Articles/`, `Markdown/Help/`). Same pattern: `About.md` is the master, `About.sv.md` is the Swedish translation. The `ContentService` + `ContentView` component load these by current culture.
 - **Per-row multilingual content** (e.g. cargo / NHM names) → dedicated columns per language on the table itself. Extension methods in `Data/Extensions` select the correct column for the current culture.
 
-- **Status pages** (`App/StatusPages/error.html`, `site-unavailable.html`) → all languages in the same self-contained HTML file, since they must work when the app (or its content loading) doesn't. Add a `<section data-lang="xx">` and the code to the script's `supported` list when a language becomes fully supported; a test checks this. `site-unavailable.html` was uploaded as `app_offline.htm` during deploys on Windows; on Linux that mechanism doesn't exist, so it is unused for now and must never be published under that name.
+- **Status page** (`App/StatusPages/error.html`) → all languages in the same self-contained HTML file, since it must work when the app (or its content loading) doesn't. Add a `<section data-lang="xx">` and the code to the script's `supported` list when a language becomes fully supported; a test checks this.
 
 **Do not translate `Content/Markdown/TermsOfUse.md`.** Fully-supported UI languages are defined by `LanguageExtensions.FullySupportedLanguages` (en, de, da, sv, nb). The languages with cargo names (nl, pl, it, fr, `AppLanguages.WithCargoNames`) are partially supported: they have partial resource translations (the texts for printing waybills), and so has hu.
 

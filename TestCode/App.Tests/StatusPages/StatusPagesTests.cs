@@ -11,7 +11,7 @@ using ModulesRegistry.StatusPages;
 namespace ModulesRegistry.AppTests.StatusPages;
 
 /// <summary>
-/// The error page and the site unavailable page must work when nothing else does: self-contained, in all fully supported languages.
+/// The error page must work when nothing else does: self-contained, in all fully supported languages.
 /// </summary>
 [TestClass]
 public sealed partial class StatusPagesTests
@@ -42,11 +42,9 @@ public sealed partial class StatusPagesTests
     }
 
     [TestMethod]
-    [DataRow(ErrorPage.FileName)]
-    [DataRow("site-unavailable.html")]
-    public void PageHasAllFullySupportedLanguages(string fileName)
+    public void PageHasAllFullySupportedLanguages()
     {
-        var html = File.ReadAllText(PagePath(fileName));
+        var html = File.ReadAllText(PagePath(ErrorPage.FileName));
 
         var sections = SectionLanguage().Matches(html).Select(m => m.Groups[1].Value).ToArray();
         CollectionAssert.AreEquivalent(LanguageExtensions.FullySupportedLanguages, sections);
@@ -55,24 +53,14 @@ public sealed partial class StatusPagesTests
     }
 
     [TestMethod]
-    [DataRow(ErrorPage.FileName)]
-    [DataRow("site-unavailable.html")]
-    public void PageLoadsNothingElse(string fileName)
+    public void PageLoadsNothingElse()
     {
-        var html = File.ReadAllText(PagePath(fileName));
+        var html = File.ReadAllText(PagePath(ErrorPage.FileName));
 
         Assert.DoesNotContain("<link", html);
         Assert.DoesNotContain(" src=", html);
         Assert.DoesNotContain("@import", html);
         Assert.DoesNotContain("url(", html);
-    }
-
-    [TestMethod]
-    public void SiteUnavailablePageIsNeverInTheOutputAsAppOffline()
-    {
-        // An app_offline.htm next to the app takes the site offline; only the deploy workflow may put it there.
-        Assert.IsFalse(File.Exists(Path.Combine(AppContext.BaseDirectory, "app_offline.htm")));
-        Assert.IsFalse(File.Exists(Path.Combine(AppContext.BaseDirectory, "wwwroot", "app_offline.htm")));
     }
 
     [GeneratedRegex("<section data-lang=\"([a-z]{2})\"")]
