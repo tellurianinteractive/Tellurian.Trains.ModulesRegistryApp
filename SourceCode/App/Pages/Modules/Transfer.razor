@@ -78,9 +78,10 @@ else
                 <input type="hidden" name="Form.OriginId" value="@Origin.Id" />
                 <AppInputSelect Width="2" Label="TransferredShare" Items="ShareItems" @bind-Value="Form!.ShareIndex" />
                 <AppInputSelectNullable Width="3" Label="NewPersonalOwner" Items="Persons" @bind-Value="Form!.NewPersonId" ShowNoneOption="true" />
-                @if (Origin.GroupId is null)
+                @if (Origin.GroupId is null || Principal.IsGlobalAdministrator())
                 {
-                    @* A group's module goes to one of its members; only persons' modules go to a group. *@
+                    @* A group's module goes to one of its members, and only persons' modules go to a group; a global administrator
+                       also gives a group's module to anyone, also another group (ModuleOwnershipService). *@
                     <AppInputSelectNullable Width="3" Label="NewGroupOwner" Items="Groups" @bind-Value="Form!.NewGroupId" ShowNoneOption="true" />
                 }
             </Inputs>
@@ -129,7 +130,7 @@ else
         CountryId = SelectedCountryId ?? await CurrentOwnerCountryIdAsync();
         Countries = await CountryService.ListboxItemsAsync(Principal, true, true);
         Persons = await PersonService.ListboxItemsAsync(Principal, CountryId);
-        Groups = await GroupService.ListboxItemsAsync(Principal, CountryId);
+        Groups = [.. (await GroupService.ListboxItemsAsync(Principal, CountryId)).Where(g => g.Id != Origin.GroupId)];
     }
 
     ModuleOwnershipRef OwnershipRef =>

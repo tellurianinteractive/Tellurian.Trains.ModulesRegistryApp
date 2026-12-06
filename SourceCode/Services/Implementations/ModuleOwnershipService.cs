@@ -12,6 +12,8 @@ namespace ModulesRegistry.Services.Implementations;
 /// the group to the group.</item>
 /// <item>A country administrator does all of that for owners and groups in their country.</item>
 /// <item>Only a global administrator transfers to an owner in another country than the current owners.</item>
+/// <item>A global administrator also transfers a group's module to any person or to another group, in any country (decided
+/// 2026-12-06).</item>
 /// </list>
 /// The stored ownerships decide, never values posted by the page.
 /// </summary>
@@ -77,12 +79,22 @@ public class ModuleOwnershipService(IDbContextFactory<ModulesDbContext> factory)
         return principal.NotAuthorized<ModuleOwnership>();
     }
 
-    /// <summary>A module owned only by members of the group becomes the group's, 1/1; assistants stay.</summary>
+    /// <summary>
+    /// A module owned only by members of the group becomes the group's, 1/1; assistants stay.
+    /// A global administrator also gives a group's module to another group.
+    /// </summary>
     private static async Task<string?> TransferToGroupAsync(ModulesDbContext dbContext, ClaimsPrincipal principal, ModuleOwnership origin, int groupId)
     {
-        if (origin.GroupId.HasValue) return Strings.TransferBetweenGroupsIsNotSupported;
+        if (origin.GroupId.HasValue && !principal.IsGlobalAdministrator()) return Strings.TransferBetweenGroupsIsNotSupported;
+        if (origin.GroupId == groupId) return Strings.NotFound;
         var group = await dbContext.Groups.AsNoTracking().SingleOrDefaultAsync(g => g.Id == groupId);
         if (group is null) return Strings.NotFound;
+        if (origin.GroupId.HasValue)
+        {
+            dbContext.ModuleOwnerships.RemoveRange(origin.Module.ModuleOwnerships.Where(mo => mo.GroupId.HasValue));
+            dbContext.ModuleOwnerships.Add(new ModuleOwnership { ModuleId = origin.ModuleId, GroupId = groupId, OwnedShare = 1 });
+            return null;
+        }
         var owners = Owners(origin.Module);
         if (owners.Any(o => o.GroupId.HasValue)) return Strings.GroupOwnsWholeModuleAlone;
         var ownerIds = owners.Select(o => o.PersonId!.Value).ToList();
@@ -100,12 +112,12 @@ public class ModuleOwnershipService(IDbContextFactory<ModulesDbContext> factory)
         return null;
     }
 
-    /// <summary>The group's module, 1/1, becomes one of its members'.</summary>
+    /// <summary>The group's module, 1/1, becomes one of its members'; a global administrator gives it to any person.</summary>
     private static async Task<string?> TransferFromGroupAsync(ModulesDbContext dbContext, ClaimsPrincipal principal, ModuleOwnership origin, int personId)
     {
         var groupId = origin.GroupId!.Value;
         var groupCountryId = await dbContext.Groups.Where(g => g.Id == groupId).Select(g => g.CountryId).SingleAsync();
-        if (!await dbContext.GroupMembers.AnyAsync(gm => gm.GroupId == groupId && gm.PersonId == personId)) return Strings.NewOwnerMustBeGroupMember;
+        if (!principal.IsGlobalAdministrator() && !await dbContext.GroupMembers.AnyAsync(gm => gm.GroupId == groupId && gm.PersonId == personId)) return Strings.NewOwnerMustBeGroupMember;
         var personCountryId = await dbContext.People.Where(p => p.Id == personId).Select(p => (int?)p.CountryId).SingleOrDefaultAsync();
         if (personCountryId is null) return Strings.NotFound;
 

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>ModulesRegistry.Services</AssemblyName>
     <RootNamespace>ModulesRegistry.Services</RootNamespace>
@@ -11,9 +11,9 @@
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="11.0.0" />
-    <PackageReference Include="Tellurian.Localization" Version="1.8.0" />
-    <PackageReference Include="Tellurian.Trains.Models.Drawings" Version="1.1.3" />
-    <PackageReference Include="Tellurian.Trains.Models.Layouts" Version="1.1.3" />
+    <PackageReference Include="Tellurian.Localization" Version="2.0.0" />
+    <PackageReference Include="Tellurian.Trains.Models.Drawings" Version="1.1.6" />
+    <PackageReference Include="Tellurian.Trains.Models.Layouts" Version="1.1.6" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Data.Api\Data.Api.csproj" />

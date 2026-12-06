@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.1
+Released 2026-12-06
+- Global administrators can transfer a group's module to any person or another group, also in another country.
 ## Release 2.1.0
 Released 2026-12-06
 - Module Draw can fetch the modules you may edit, auto-draw line modules from their data, and upload the checked drawings.

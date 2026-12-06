@@ -10,7 +10,8 @@ namespace ModulesRegistry.Services.Tests;
 /// <summary>
 /// Who may transfer module ownership, and how (decided 2026-11-21): a person owner to another person; a group's data administrator
 /// from the group to a member, or from members to the group; a country administrator all that in their country; only a global
-/// administrator to an owner in another country. A group owns a whole module alone.
+/// administrator to an owner in another country. A group owns a whole module alone. A global administrator also transfers a group's
+/// module to any person or another group (decided 2026-12-06).
 /// </summary>
 [TestClass]
 public sealed class ModuleOwnershipTransferTests
@@ -23,7 +24,9 @@ public sealed class ModuleOwnershipTransferTests
     private const int DataAdministrator = 4;
     private const int Outsider = 5;
     private const int Norwegian = 6;
+    private const int NorwegianOutsider = 7;
     private const int TheGroup = 1;
+    /// <summary>A Norwegian group without members.</summary>
     private const int OtherGroup = 2;
     private SqliteDbContextFactory _factory = null!;
 
@@ -48,8 +51,8 @@ public sealed class ModuleOwnershipTransferTests
             new Country { Id = Norway, EnglishName = "Norway", DomainSuffix = "no", Languages = "nb" });
         await _factory.SeedAsync(new Scale { Id = 1, ShortName = "H0", Denominator = 87 });
         await _factory.SeedAsync(new ModuleStandard { Id = 1, ShortName = "Fremo H0", ScaleId = 1, TrackSystem = "Track", PreferredTheme = "Europe" });
-        await _factory.SeedAsync([.. Enumerable.Range(1, 6).Select(id => (object)new Person { Id = id, FirstName = "First", LastName = $"Last{id}", CityName = "City", CountryId = id == Norwegian ? Norway : Sweden })]);
-        await _factory.SeedAsync(NewGroup(TheGroup), NewGroup(OtherGroup));
+        await _factory.SeedAsync([.. Enumerable.Range(1, 7).Select(id => (object)new Person { Id = id, FirstName = "First", LastName = $"Last{id}", CityName = "City", CountryId = id is Norwegian or NorwegianOutsider ? Norway : Sweden })]);
+        await _factory.SeedAsync(NewGroup(TheGroup, Sweden), NewGroup(OtherGroup, Norway));
         await _factory.SeedAsync(
             new GroupMember { Id = 1, GroupId = TheGroup, PersonId = Owner },
             new GroupMember { Id = 2, GroupId = TheGroup, PersonId = OtherOwner },
@@ -171,13 +174,35 @@ public sealed class ModuleOwnershipTransferTests
     }
 
     [TestMethod]
-    public async Task GroupsModuleIsNotTransferredToAnotherGroup()
+    public async Task OnlyGlobalAdministratorTransfersGroupsModuleToAnotherGroup()
+    {
+        await SeedOwnershipsAsync(
+            new ModuleOwnership { Id = 1, ModuleId = 1, GroupId = TheGroup, OwnedShare = 1 },
+            new ModuleOwnership { Id = 2, ModuleId = 1, PersonId = Member, OwnedShare = 0 });
+
+        var byDataAdministrator = await NewService().TransferOwnershipAsync(Principal(DataAdministrator), 1, ToGroup(OtherGroup));
+        var byCountryAdministrator = await NewService().TransferOwnershipAsync(CountryAdministrator(Sweden), 1, ToGroup(OtherGroup));
+        var toSameGroup = await NewService().TransferOwnershipAsync(GlobalAdministrator, 1, ToGroup(TheGroup));
+        var (count, message, _) = await NewService().TransferOwnershipAsync(GlobalAdministrator, 1, ToGroup(OtherGroup));
+
+        Assert.AreEqual(Strings.TransferBetweenGroupsIsNotSupported, byDataAdministrator.Message);
+        Assert.AreEqual(Strings.TransferBetweenGroupsIsNotSupported, byCountryAdministrator.Message);
+        Assert.AreEqual(0, toSameGroup.Count);
+        Assert.IsGreaterThan(0, count, message);
+        await AssertSharesAsync((null, OtherGroup, 1), (Member, null, 0));
+    }
+
+    [TestMethod]
+    public async Task GlobalAdministratorTransfersGroupsModuleToPersonAbroadOutsideTheGroup()
     {
         await SeedOwnershipsAsync(new ModuleOwnership { Id = 1, ModuleId = 1, GroupId = TheGroup, OwnedShare = 1 });
 
-        var (_, message, _) = await NewService().TransferOwnershipAsync(GlobalAdministrator, 1, ToGroup(OtherGroup));
+        var byDataAdministrator = await NewService().TransferOwnershipAsync(Principal(DataAdministrator), 1, ToPerson(NorwegianOutsider, 1));
+        var (count, message, _) = await NewService().TransferOwnershipAsync(GlobalAdministrator, 1, ToPerson(NorwegianOutsider, 1));
 
-        Assert.AreEqual(Strings.TransferBetweenGroupsIsNotSupported, message);
+        Assert.AreEqual(Strings.NewOwnerMustBeGroupMember, byDataAdministrator.Message);
+        Assert.IsGreaterThan(0, count, message);
+        await AssertSharesAsync((NorwegianOutsider, null, 1));
     }
 
     [TestMethod]
@@ -214,10 +239,10 @@ public sealed class ModuleOwnershipTransferTests
         }
     }
 
-    private static Group NewGroup(int id) => new()
+    private static Group NewGroup(int id, int countryId) => new()
     {
         Id = id,
-        CountryId = Sweden,
+        CountryId = countryId,
         FullName = $"Group {id}",
         ShortName = $"G{id}",
         Category = "Club",
