@@ -2,10 +2,20 @@
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
 ## Release 2.1.0
-Released 2026-12-05
+Released 2026-12-06
 - Module Draw can fetch the modules you may edit, auto-draw line modules from their data, and upload the checked drawings.
 - Exits are no longer edited in the Module Registry: a module's exits are those of its Module Draw drawing.
 - SketchUp drawings of modules can be fetched with an API key, to convert them to Module Draw drawings.
+## Release 2.0.6
+Released 2026-12-06
+- Maintenance update.
+## Release 2.0.5
+Released 2026-12-05
+- The meetings list shows the venue's name and place from its locality, with a map link when it has a position.
+- City and venue name are hidden in the meeting form when a registered venue is chosen.
+- A locality's description is written in a larger text box.
+- Map links open in a new window.
+- A locality's group field and the localities list column are named "Visible only to group".
 ## Release 2.0.4
 Released 2026-12-05
 - Localities have a postal name and an optional nearby city, shown as "Fagerås near Kil".
