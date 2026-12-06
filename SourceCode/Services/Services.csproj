@@ -12,8 +12,8 @@
     <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="11.0.0" />
     <PackageReference Include="Tellurian.Localization" Version="2.0.0" />
-    <PackageReference Include="Tellurian.Trains.Models.Drawings" Version="1.1.6" />
-    <PackageReference Include="Tellurian.Trains.Models.Layouts" Version="1.1.6" />
+    <PackageReference Include="Tellurian.Trains.Models.Drawings" Version="1.1.5" />
+    <PackageReference Include="Tellurian.Trains.Models.Layouts" Version="1.1.5" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Data.Api\Data.Api.csproj" />
