@@ -161,28 +161,28 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # A zip deploy to the Linux App Service replaces the files and restarts the app; Azure shows its own page meanwhile.
+      # The App Service runs from the package (app setting WEBSITE_RUN_FROM_PACKAGE=1, since 2026-12-06): the zip is mounted
+      # read-only as wwwroot when the app restarts, so only a complete version ever runs. (Files replaced in place under the
+      # running app gave HTTP 500 for minutes.) Azure shows its own page while the app restarts.
       - uses: azure/webapps-deploy@v3
         with:
           app-name: ModuleRegistry
           package: publish
 
-      - name: Verify deployed files
-        run: bash .github/scripts/verify-deployment.sh publish
-
-      # The site takes a while to start after a deploy and may restart once more, so require three good answers in a row.
-      # Until the app has started, Linux App Service answers 200 with its own welcome page, which doesn't count.
-      - name: Wait until the site responds
+      # The site takes a while to start after a deploy and may restart once more, so require three good answers in a row,
+      # each the home page of the new version (the menu shows "<app name> <version>"). That also proves that the new files run.
+      - name: Wait until the new version responds
         run: |
           good=0
+          pattern="Module Registry $VERSION([^0-9.]|\$)" # Not followed by more digits: 2.1.1 isn't 2.1.10.
           for attempt in $(seq 1 30); do
             status=$(curl --silent --output page.html --write-out "%{http_code}" --max-time 60 https://moduleregistry.azurewebsites.net/ || true)
-            if [ "$status" = "200" ] && ! grep -q 'Microsoft Azure App Service' page.html; then good=$((good + 1)); else good=0; fi
+            if [ "$status" = "200" ] && grep -qE "$pattern" page.html; then good=$((good + 1)); else good=0; fi
             echo "Attempt $attempt: HTTP $status ($good good in a row)"
-            if [ "$good" -ge 3 ]; then echo "The site responds."; exit 0; fi
+            if [ "$good" -ge 3 ]; then echo "Version $VERSION responds."; exit 0; fi
             sleep 10
           done
-          echo "::error::The site didn't respond within five minutes after the deploy."
+          echo "::error::Version $VERSION didn't respond within five minutes after the deploy."
           exit 1
 
       - name: Tag and create GitHub release
