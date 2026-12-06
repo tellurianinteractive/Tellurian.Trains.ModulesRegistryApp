@@ -120,7 +120,7 @@ To release:
 If the change affects the users or the app's security, add a very short bullet. If it only has internal changes (refactoring, tests, documentation), add the bullet `- Maintenance update.`
 3. Push to `master`. The workflow builds, tests, publishes and deploys, checks that the deployed files match the build,
 and then creates the tag `v<Version>` and a GitHub release with the release notes.
-4. Check the site in a browser. The App Service runs on the Free plan, so the first page load after a deploy can be slow.
+4. Check the site in a browser. The App Service (Linux, B1 with Always On) restarts after a deploy, so the first page load can be slow.
 
 Other things to know:
 - **Redeploy** the current version: *Actions → Build and deploy → Run workflow* with *force* checked.

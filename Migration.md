@@ -2,7 +2,7 @@
 
 Things to address when modernising dependencies and moving to .NET 11. Tick items off as they are done. A chapter checklist item that a roadmap step replaced or made unnecessary is marked *(replaced)* or *(not needed)*, so the open boxes are the real remaining work.
 
-Current state (2026-11-24): `net11.0` (published self-contained for win-x86), Blazor Web App with every page static SSR (no circuits, no SignalR, since 1.16.0), release 1.18.1. The EF model describes the schema exactly (step 4.1, checked by `DatabaseSchemaTests`); the SQL Server schema is still maintained in `Database.sqlproj` (DACPAC) with no EF migrations.
+Current state (2026-11-24): `net11.0` (published self-contained for win-x86; since 2026-12-06 framework-dependent for a Linux App Service, B1 with Always On), Blazor Web App with every page static SSR (no circuits, no SignalR, since 1.16.0), release 1.18.1. The EF model describes the schema exactly (step 4.1, checked by `DatabaseSchemaTests`); the SQL Server schema is still maintained in `Database.sqlproj` (DACPAC) with no EF migrations.
 
 **Remaining work (2026-11-24):**
 - Stage 5: publish 5.3, then 5.4–5.8 (5.9 any time).

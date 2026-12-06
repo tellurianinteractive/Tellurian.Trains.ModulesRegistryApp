@@ -115,12 +115,10 @@ jobs:
             END { exit ok ? 0 : 1 }
           ' || { echo "::error::RELEASENOTES.md needs a section '## Release $VERSION', then 'Released yyyy-MM-dd', then at least one bullet (e.g. '- Maintenance update.')."; exit 1; }
 
-      # Self-contained: the App Service only has a preview of .NET 11, which can't run apps built for the released runtime.
-      # win-x86 because the Free plan runs the site as a 32-bit process. Go back to framework-dependent (remove --runtime
-      # and --self-contained) when the released .NET 11 runtime is installed on Windows App Service.
+      # Framework-dependent for the Linux App Service (runtime stack dotnet:11, B1 plan with Always On since 2026-12-06).
       - name: Publish
         if: steps.version.outputs.deploy == 'true'
-        run: dotnet publish "SourceCode/App/App.csproj" --configuration Release --runtime win-x86 --self-contained true --output publish
+        run: dotnet publish "SourceCode/App/App.csproj" --configuration Release --runtime linux-x64 --self-contained false --output publish
 
       # The Terms of Use date decides whether users must accept the terms again; it must come from the file content.
       - name: Check Terms of Use date
@@ -163,79 +161,22 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # While wwwroot/app_offline.htm exists, the ASP.NET Core Module shuts the app down (which should release its files)
-      # and serves that file with 503, so visitors see our localised "site unavailable" page during the deploy.
-      # Kudu deletes app_offline.htm at the end of its deployment, which starts the new version.
-      - name: Show the site unavailable page
-        run: |
-          token=$(az account get-access-token --resource https://management.core.windows.net/ --query accessToken --output tsv)
-          curl --silent --show-error --fail --request PUT --header "Authorization: Bearer $token" --header "If-Match: *" \
-            --data-binary @SourceCode/App/StatusPages/site-unavailable.html \
-            "https://moduleregistry.scm.azurewebsites.net/api/vfs/site/wwwroot/app_offline.htm"
-          for attempt in $(seq 1 12); do
-            if curl --silent https://moduleregistry.azurewebsites.net/ | grep -q 'data-page="site-unavailable"'; then
-              echo "The site unavailable page is shown; waiting for the app to shut down."
-              sleep 15
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "::warning::The site unavailable page didn't show up within a minute; deploying anyway."
-
+      # A zip deploy to the Linux App Service replaces the files and restarts the app; Azure shows its own page meanwhile.
       - uses: azure/webapps-deploy@v3
-        id: deploy
-        continue-on-error: true
         with:
           app-name: ModuleRegistry
           package: publish
 
       - name: Verify deployed files
-        id: verify
-        continue-on-error: true
         run: bash .github/scripts/verify-deployment.sh publish
 
-      # Fallback if files were still locked: self-contained publishing puts the runtime and the IIS handler
-      # (aspnetcorev2_inprocess.dll) in wwwroot, and 1.14.2 failed because the worker process kept them locked.
-      # Kudu runs in its own sandbox and keeps deploying while the site is stopped (visitors then get Azure's own page).
-      - name: Stop the site (fallback)
-        if: steps.verify.outcome == 'failure'
-        run: |
-          echo "::warning::The files were not replaced with the app offline; stopping the site and deploying again."
-          az webapp stop --resource-group Tellurian.Trains --name ModuleRegistry
-
-      - uses: azure/webapps-deploy@v3
-        if: steps.verify.outcome == 'failure'
-        with:
-          app-name: ModuleRegistry
-          package: publish
-
-      # Always (after a fallback stop), so a failed deploy doesn't leave the site stopped.
-      - name: Start the site (fallback)
-        if: always() && steps.verify.outcome == 'failure'
-        run: az webapp start --resource-group Tellurian.Trains --name ModuleRegistry
-
-      - name: Verify deployed files (fallback)
-        if: steps.verify.outcome == 'failure'
-        run: bash .github/scripts/verify-deployment.sh publish
-
-      # Always: Kudu normally deletes it, but after a failed deploy it would keep the site offline.
-      - name: Remove the site unavailable page
-        if: always()
-        run: |
-          token=$(az account get-access-token --resource https://management.core.windows.net/ --query accessToken --output tsv)
-          status=$(curl --silent --output /dev/null --write-out "%{http_code}" --request DELETE \
-            --header "Authorization: Bearer $token" --header "If-Match: *" \
-            "https://moduleregistry.scm.azurewebsites.net/api/vfs/site/wwwroot/app_offline.htm")
-          echo "Deleting app_offline.htm: HTTP $status (404 means Kudu had already removed it)."
-
-      # The site takes a while to start after a deploy, and Kudu restarts it once more right after removing app_offline.htm
-      # (1.14.6 answered 200 and then 503 for about 45 seconds), so require three good answers in a row.
+      # The site takes a while to start after a deploy and may restart once more, so require three good answers in a row.
       - name: Wait until the site responds
         run: |
           good=0
           for attempt in $(seq 1 30); do
             status=$(curl --silent --output page.html --write-out "%{http_code}" --max-time 60 https://moduleregistry.azurewebsites.net/ || true)
-            if [ "$status" = "200" ] && ! grep -q 'data-page="site-unavailable"' page.html; then good=$((good + 1)); else good=0; fi
+            if [ "$status" = "200" ]; then good=$((good + 1)); else good=0; fi
             echo "Attempt $attempt: HTTP $status ($good good in a row)"
             if [ "$good" -ge 3 ]; then echo "The site responds."; exit 0; fi
             sleep 10
