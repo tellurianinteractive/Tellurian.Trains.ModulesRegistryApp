@@ -1,0 +1,579 @@
+{
+  "format": "tellurian-drawing",
+  "kind": "Module",
+  "schemaVersion": 3,
+  "appVersion": "0.14.0",
+  "content": {
+    "module": {
+      "id": "50b6ed77-03fd-4d80-ad06-bc856b6a9428",
+      "name": "Straight 1200",
+      "hasFremoDesignation": false,
+      "standard": {
+        "id": "5b6f0c1e-2a41-4d8e-9c3a-0f1d2e3a4b01",
+        "shortName": "FREMO/H0-RE",
+        "scale": {
+          "shortName": "H0"
+        }
+      },
+      "tracks": [],
+      "addOns": [],
+      "numberOfThroughTracks": 1,
+      "isTurntable": false,
+      "isEndProfileSwitcher": false,
+      "isSignalModule": false,
+      "isStandAlone": false,
+      "revision": 0,
+      "revisionLog": [],
+      "drawing": {
+        "exits": [
+          {
+            "label": "W",
+            "direction": "Left",
+            "endProfile": {
+              "id": "5b6f0c1e-2a41-4d8e-9c3a-0f1d2e3a4d01",
+              "name": "FREMO-H0-B96"
+            },
+            "orientation": "Normal",
+            "railSystems": [
+              "TwoRail"
+            ],
+            "railTopOffset": 0,
+            "plateId": 1,
+            "pose": {
+              "x": 0,
+              "y": 0,
+              "heading": 180
+            },
+            "isPositionProvisional": false
+          },
+          {
+            "label": "E",
+            "direction": "Right",
+            "endProfile": {
+              "id": "5b6f0c1e-2a41-4d8e-9c3a-0f1d2e3a4d01",
+              "name": "FREMO-H0-B96"
+            },
+            "orientation": "Mirrored",
+            "railSystems": [
+              "TwoRail"
+            ],
+            "railTopOffset": 0,
+            "plateId": 2,
+            "pose": {
+              "x": 1200,
+              "y": 0,
+              "heading": 0
+            },
+            "isPositionProvisional": false
+          }
+        ],
+        "endPlates": [
+          {
+            "id": 1,
+            "pose": {
+              "x": 0,
+              "y": 0,
+              "heading": 180
+            },
+            "width": 500.0000000000002
+          },
+          {
+            "id": 2,
+            "pose": {
+              "x": 1200,
+              "y": 0,
+              "heading": 0
+            },
+            "width": 500.0000000000002
+          }
+        ],
+        "mainPath": {
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "steps": [
+            {
+              "type": "line",
+              "end": {
+                "x": 1200,
+                "y": 0
+              }
+            }
+          ],
+          "isClosed": false
+        },
+        "sides": [
+          {
+            "fromExit": {
+              "side": "Left",
+              "number": 1
+            },
+            "toExit": {
+              "side": "Right",
+              "number": 1
+            },
+            "fromPlate": 1,
+            "toPlate": 2,
+            "mode": "Auto",
+            "path": {
+              "start": {
+                "x": 0,
+                "y": -250.0000000000001
+              },
+              "steps": [
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1200,
+                    "y": -250.0000000000001
+                  }
+                }
+              ],
+              "isClosed": false
+            }
+          },
+          {
+            "fromExit": {
+              "side": "Right",
+              "number": 1
+            },
+            "toExit": {
+              "side": "Left",
+              "number": 1
+            },
+            "fromPlate": 2,
+            "toPlate": 1,
+            "mode": "Auto",
+            "path": {
+              "start": {
+                "x": 1200,
+                "y": 250.0000000000001
+              },
+              "steps": [
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 0,
+                    "y": 250.0000000000001
+                  }
+                }
+              ],
+              "isClosed": false
+            }
+          }
+        ],
+        "sections": [
+          {
+            "label": "1",
+            "outline": {
+              "start": {
+                "x": 0,
+                "y": -250.0000000000001
+              },
+              "steps": [
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1200,
+                    "y": -250.0000000000001
+                  }
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1200,
+                    "y": 250.0000000000001
+                  }
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 0,
+                    "y": 250.0000000000001
+                  }
+                },
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 0,
+                    "y": -250.0000000000001
+                  }
+                }
+              ],
+              "isClosed": true
+            }
+          }
+        ],
+        "internalJoints": [],
+        "trackElements": [
+          {
+            "type": "flex",
+            "path": {
+              "start": {
+                "x": 0,
+                "y": 0
+              },
+              "steps": [
+                {
+                  "type": "line",
+                  "end": {
+                    "x": 1200,
+                    "y": 0
+                  }
+                }
+              ],
+              "isClosed": false
+            },
+            "id": 1,
+            "isNarrowGauge": false,
+            "isGenerated": true
+          }
+        ],
+        "crossingSlips": [],
+        "operatorSpaces": [],
+        "publicSides": [],
+        "duckUnderAreas": [],
+        "labels": [],
+        "registryMeasures": {
+          "straight": 1200,
+          "length": 1200,
+          "width": 500
+        },
+        "autoDraw": {
+          "generatorVersion": "1.3",
+          "parameters": {
+            "name": "Straight 1200",
+            "standard": "FREMO/H0-RE",
+            "straight": 1200,
+            "length": 1200,
+            "width": 500,
+            "numberOfThroughTracks": 1,
+            "exits": [
+              {
+                "label": "W",
+                "direction": "Left",
+                "endProfile": "FREMO-H0-B96"
+              },
+              {
+                "label": "E",
+                "direction": "Right",
+                "endProfile": "FREMO-H0-B96"
+              }
+            ],
+            "isEndOfLine": false,
+            "isDuckunder": false,
+            "isTurntable": false,
+            "isEndProfileSwitcher": false,
+            "isOperationPlace": false,
+            "curveDirection": "Left",
+            "straightPosition": "Before",
+            "wideningSide": "Left",
+            "taperAngle": 45
+          }
+        }
+      }
+    },
+    "endProfiles": [
+      {
+        "id": "5b6f0c1e-2a41-4d8e-9c3a-0f1d2e3a4d01",
+        "designation": "FREMO-H0-B96",
+        "shortName": "B96",
+        "scale": "H0",
+        "standards": [
+          {
+            "id": "5b6f0c1e-2a41-4d8e-9c3a-0f1d2e3a4b01",
+            "name": "FREMO/H0-RE"
+          }
+        ],
+        "outline": {
+          "start": {
+            "x": -250,
+            "y": -195
+          },
+          "steps": [
+            {
+              "type": "line",
+              "end": {
+                "x": 250,
+                "y": -195
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 250.00000000000023,
+                "y": 46.55332147444176
+              }
+            },
+            {
+              "type": "arc",
+              "center": {
+                "x": 327,
+                "y": -495
+              },
+              "sweep": 18.9734982539195
+            },
+            {
+              "type": "arc",
+              "center": {
+                "x": 73.55769887408297,
+                "y": 1
+              },
+              "sweep": -27.065777620219407
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 60,
+                "y": -9
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 55,
+                "y": -14
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 45,
+                "y": -14
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 35,
+                "y": -4
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 24,
+                "y": -4
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 20,
+                "y": 0
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -20,
+                "y": 0
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -24,
+                "y": -4
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -35,
+                "y": -4
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -61,
+                "y": -30
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -250,
+                "y": -58
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -250,
+                "y": -195
+              }
+            }
+          ],
+          "isClosed": true
+        },
+        "groundLine": {
+          "start": {
+            "x": -250,
+            "y": -58
+          },
+          "steps": [
+            {
+              "type": "line",
+              "end": {
+                "x": -61,
+                "y": -30
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -35,
+                "y": -4
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -24,
+                "y": -4
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": -20,
+                "y": 0
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 20,
+                "y": 0
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 24,
+                "y": -4
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 35,
+                "y": -4
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 45,
+                "y": -14
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 55,
+                "y": -14
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 60,
+                "y": -9
+              }
+            },
+            {
+              "type": "line",
+              "end": {
+                "x": 73.55769887408297,
+                "y": -9
+              }
+            },
+            {
+              "type": "arc",
+              "center": {
+                "x": 73.55769887408297,
+                "y": 1
+              },
+              "sweep": 27.065777620219407
+            },
+            {
+              "type": "arc",
+              "center": {
+                "x": 327,
+                "y": -495
+              },
+              "sweep": -18.9734982539195
+            }
+          ],
+          "isClosed": false
+        },
+        "tracks": [
+          {
+            "offset": 0,
+            "gauges": [
+              16.5
+            ],
+            "railSystem": "TwoRail"
+          }
+        ],
+        "screwHoles": [
+          {
+            "center": {
+              "x": -180,
+              "y": -145
+            },
+            "diameter": 12
+          },
+          {
+            "center": {
+              "x": 180,
+              "y": -145
+            },
+            "diameter": 12
+          },
+          {
+            "center": {
+              "x": -180,
+              "y": -79
+            },
+            "diameter": 12
+          },
+          {
+            "center": {
+              "x": 180,
+              "y": -79
+            },
+            "diameter": 12
+          },
+          {
+            "center": {
+              "x": 0,
+              "y": -65
+            },
+            "diameter": 12
+          }
+        ],
+        "screwHolePattern": "FREMO-H0",
+        "source": {
+          "title": "FREMO H0-B96 dimensioned drawing, high and low profile (track at 195 / 104 mm above the plate bottom).",
+          "url": "https://github.com/tellurianinteractive/Tellurian.Trains.Drawing/blob/master/end-profiles/FREMO%20H0%20B96.png",
+          "revision": "drawing-2026-11-14"
+        },
+        "revision": 0,
+        "revisionLog": []
+      }
+    ],
+    "measures": {
+      "length": 1200,
+      "straight": 1200,
+      "angle": 0,
+      "width": 500.0000000000002,
+      "trackLength": 1200,
+      "numberOfSections": 1
+    }
+  }
+}

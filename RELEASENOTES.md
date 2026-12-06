@@ -1,6 +1,11 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.0
+Released 2026-12-05
+- Module Draw can fetch the modules you may edit, auto-draw line modules from their data, and upload the checked drawings.
+- Exits are no longer edited in the Module Registry: a module's exits are those of its Module Draw drawing.
+- SketchUp drawings of modules can be fetched with an API key, to convert them to Module Draw drawings.
 ## Release 2.0.4
 Released 2026-12-05
 - Localities have a postal name and an optional nearby city, shown as "Fagerås near Kil".

@@ -34,8 +34,14 @@
         <td><a href="@MeetingHref(item.meeting, "view")">@item.meeting.Name</a></td>
         <td>@item.meeting.Scales()</td>
         <td align="center">@item.meeting.DisplayedStatus(TimeProvider.LocalTime)</td>
-        <td>@item.meeting.VenueName</td>
-        <td>@item.meeting.CityName</td>
+        <td>
+            @item.meeting.DisplayedVenueName
+            @if (item.meeting.VenueCoordinates is GeoCoordinates coordinates)
+            {
+                <a class="noprint ms-1" href="@coordinates.MapHref" target="_blank" rel="noopener" title="@Localizer["ShowOnMap"]" aria-label="@Localizer["ShowOnMap"]"><span class="@FontAwesome.Locality"></span></a>
+            }
+        </td>
+        <td>@item.meeting.DisplayedCityName</td>
         <td align="center">@item.meeting.StartOrEventDate()</td>
         <td align="center">@item.meeting.EndDateOrTimes()</td>
         <td class="noprint">

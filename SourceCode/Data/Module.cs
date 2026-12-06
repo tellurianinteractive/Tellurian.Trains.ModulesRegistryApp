@@ -73,7 +73,7 @@ public partial class Module
     /// </summary>
     public int? SecondaryThemeId { get; set; }
     /// <summary>
-    /// Start date of the latest meeting the module was registered to; kept when meetings are purged.
+    /// Start date of the latest meeting the module was registered to; kept when meetings are deleted.
     /// </summary>
     public DateTimeOffset? LastMeetingRegistrationDate { get; set; }
 
@@ -283,7 +283,7 @@ public static class ModuleMeetingRegistrationExtensions
     {
         /// <summary>
         /// Remembers the start date of a meeting the module is registered to, when it is later than the one stored, so it is known
-        /// when the module was last used also after the meeting data is purged. Returns true when the date changed.
+        /// when the module was last used also after the meeting is deleted. Returns true when the date changed.
         /// </summary>
         public bool UpdateLastMeetingRegistrationDate(DateTime meetingStartDate)
         {

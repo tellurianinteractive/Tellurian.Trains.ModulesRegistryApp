@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations;
 namespace ModulesRegistry.Forms.Modules;
 
 /// <summary>
-/// The fields of the module form (Migration step 3.6); the exits have their own form (<see cref="ModuleExitFormData"/>). The module's
+/// The fields of the module form (Migration step 3.6); exits aren't edited in the Registry (2026-12-05). The module's
 /// id comes from the page's address; the scale follows the standard and the length is calculated from radius, angle and straight
 /// by the service. The display names and the messages are resource keys; the attributes are also checked in the browser, except
 /// the ranges of optional numbers and that only one of the variant and the box label may be given, which only the server checks.
@@ -152,25 +152,4 @@ public class ModuleFormData : IValidatableObject
         if (!string.IsNullOrWhiteSpace(ConfigurationLabel) && !string.IsNullOrWhiteSpace(PackageLabel))
             yield return new ValidationResult(Strings.VariantOrBoxLabel_Error, [nameof(ConfigurationLabel), nameof(PackageLabel)]);
     }
-}
-
-/// <summary>
-/// The fields of a module exit's form (Migration step 3.6). The module's and the exit's ids come from the page's address.
-/// </summary>
-[ValidatableType]
-public class ModuleExitFormData
-{
-    // Any value of ModuleExitDirection; the list offers only those.
-    [Display(Name = "Direction")]
-    public int Direction { get; set; }
-
-    [Display(Name = "Designation")]
-    [Required]
-    [StringLength(20)]
-    [OrdinaryText]
-    public string Label { get; set; } = string.Empty;
-
-    [Display(Name = "EndProfile")]
-    [Range(1, int.MaxValue, ErrorMessage = "MustBeSelected_Error")]
-    public int EndProfileId { get; set; }
 }

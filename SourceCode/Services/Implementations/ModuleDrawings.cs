@@ -124,6 +124,29 @@ public static class ModuleDrawings
         return Encoding.UTF8.GetBytes(new ModuleExporter().Write(file, ExportOptions.Default));
     }
 
+    /// <summary>The module's revision, which Module Draw steps up when it is saved; none for a file that can't be read.</summary>
+    public static int? Revision(byte[] content)
+    {
+        var result = new ModuleImporter().Import(Text(content));
+        return result.IsFailure ? null : result.Item.Module.Revision;
+    }
+
     /// <summary>The text of a module file, without a byte order mark.</summary>
     public static string Text(byte[] content) => LocalityDrawings.Text(content);
 }
+
+/// <summary>How saving a module drawing from Module Draw went (<see cref="DocumentService.SaveModuleDrawingAsync"/>).</summary>
+public enum ModuleDrawingUploadStatus
+{
+    Saved,
+    NotFound,
+    NotAuthorised,
+    TooLarge,
+    /// <summary>Not a module file the importer reads, or one that names another module.</summary>
+    Invalid,
+    /// <summary>The stored drawing is another one with the same or a higher revision.</summary>
+    Conflict,
+}
+
+/// <summary>The outcome of saving a module drawing, with the resource key of the reason when it wasn't saved.</summary>
+public sealed record ModuleDrawingUpload(ModuleDrawingUploadStatus Status, string? MessageKey = null);

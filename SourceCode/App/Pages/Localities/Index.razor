@@ -41,7 +41,7 @@
         <th></th>
         <th>@Localizer["StreetAddress"]</th>
         <th>@Localizer["PostalName"]</th>
-        <th>@Localizer["UsedByGroup"]</th>
+        <th>@Localizer["VisibleOnlyToGroup"]</th>
         <th>@Localizer["Actions"]</th>
     </TableHeader>
     <RowTemplate Context="item">
@@ -62,7 +62,7 @@
         <td style="white-space: nowrap">
             @if (GeoCoordinates.From(item.Locality.Latitude, item.Locality.Longitude) is GeoCoordinates coordinates)
             {
-                <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" />
+                <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" OpenInNewTab="true" />
             }
             @if (item.Locality.DrawingId.HasValue)
             {

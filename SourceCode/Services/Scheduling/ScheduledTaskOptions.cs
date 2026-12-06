@@ -10,7 +10,4 @@ public sealed class ScheduledTaskOptions
     /// production database.
     /// </summary>
     public bool Enabled { get; set; } = true;
-
-    /// <summary>Meetings are deleted this many days after they ended (<see cref="MeetingPurgeTask"/>); 0 never deletes them.</summary>
-    public int PurgeMeetingAfterDays { get; set; } = 180;
 }

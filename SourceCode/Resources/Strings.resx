@@ -2919,6 +2919,9 @@
   <data name="UsedByGroup" xml:space="preserve">
     <value>Used by group</value>
   </data>
+  <data name="VisibleOnlyToGroup" xml:space="preserve">
+    <value>Visible only to group</value>
+  </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>Map</value>
   </data>
@@ -2984,6 +2987,9 @@
   </data>
   <data name="LocalityDrawingIsOlder" xml:space="preserve">
     <value>The locality drawing is older than the one in the Module Registry, which someone else may have saved. Import the catalogue again and make the change on the latest drawing.</value>
+  </data>
+  <data name="ModuleDrawingIsOlder" xml:space="preserve">
+    <value>The module drawing is older than the one in the Module Registry, which someone else may have saved. Fetch the module again and make the change on the latest drawing.</value>
   </data>
   <data name="EndProfileDrawingIsOlder" xml:space="preserve">
     <value>The end profile drawing is older than the one in the Module Registry, which someone else may have saved. Import the catalogue again and make the change on the latest drawing.</value>

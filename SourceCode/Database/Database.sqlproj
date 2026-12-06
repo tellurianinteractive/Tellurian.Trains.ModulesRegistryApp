@@ -91,6 +91,7 @@
     <Build Include="dbo\Tables\ApiCallerBlock.sql" />
     <Build Include="dbo\Tables\ScheduledTaskRun.sql" />
     <Build Include="dbo\Tables\UserActivity.sql" />
+    <Build Include="dbo\Tables\UserLogin.sql" />
     <Build Include="dbo\Tables\ExternalLink.sql" />
     <Build Include="dbo\Tables\Feature.sql" />
     <Build Include="dbo\Tables\Vehicles\VehicleFeature.sql" />

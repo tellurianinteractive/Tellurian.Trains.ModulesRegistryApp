@@ -452,6 +452,137 @@ public sealed class PublicApiEndpointsTests
         Assert.AreEqual(ModuleDrawOrigin, response.Headers.GetValues("Access-Control-Allow-Origin").Single());
     }
 
+    private const string ModuleDrawingUrl = "/api/modules/5/drawing";
+    private static readonly byte[] ModuleDrawingFile = Encoding.UTF8.GetBytes("""{ "format": "tellurian-drawing", "kind": "Module" }""");
+
+    [TestMethod]
+    [DataRow("/api/modules/owners")]
+    [DataRow("/api/modules")]
+    [DataRow("/api/modules/5/autodraw")]
+    [DataRow("/api/modules/5/skp")]
+    public async Task ModuleEndpointsNeedAnApiKey(string url)
+    {
+        var response = await _client.GetAsync(url);
+
+        Assert.AreEqual(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.IsFalse(_source.WasCalled);
+    }
+
+    [TestMethod]
+    public async Task ModuleOwnersAreForTheKeysUser()
+    {
+        var response = await GetAsync("/api/modules/owners?query=Anna");
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        Assert.AreEqual((KeyUserId, "Anna"), _source.LastOwnersQuery!.Value);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var first = json.RootElement[0];
+        Assert.AreEqual("Person", first.GetProperty("kind").GetString());
+        Assert.AreEqual(7, first.GetProperty("id").GetInt32());
+        Assert.AreEqual("Group", json.RootElement[1].GetProperty("kind").GetString());
+    }
+
+    [TestMethod]
+    public async Task ModulesOfAGroupAreForTheKeysUser()
+    {
+        var response = await GetAsync("/api/modules?groupId=3");
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        Assert.AreEqual((KeyUserId, (int?)null, (int?)3), _source.LastModulesQuery!.Value);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var module = json.RootElement[0];
+        Assert.AreEqual(5, module.GetProperty("id").GetInt32());
+        Assert.AreEqual("FREMO/H0-RE", module.GetProperty("standard").GetString());
+        Assert.IsTrue(module.GetProperty("hasSkpDrawing").GetBoolean());
+    }
+
+    [TestMethod]
+    public async Task AutoDrawParametersAreModuleDrawsJson()
+    {
+        var response = await GetAsync("/api/modules/5/autodraw");
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        Assert.AreEqual("application/json; charset=utf-8", response.Content.Headers.ContentType?.ToString());
+        Assert.AreEqual(FakePublicApiSource.AutoDrawJson, await response.Content.ReadAsStringAsync());
+    }
+
+    [TestMethod]
+    public async Task ASkpDrawingIsAFile()
+    {
+        var response = await GetAsync("/api/modules/5/skp");
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        Assert.AreEqual("application/octet-stream", response.Content.Headers.ContentType?.MediaType);
+        Assert.AreEqual("Tellby.skp", response.Content.Headers.ContentDisposition?.FileName);
+        CollectionAssert.AreEqual(FakePublicApiSource.SkpContent, await response.Content.ReadAsByteArrayAsync());
+    }
+
+    [TestMethod]
+    [DataRow("/api/modules/5/autodraw", ModuleApiStatus.NotFound, HttpStatusCode.NotFound)]
+    [DataRow("/api/modules/5/autodraw", ModuleApiStatus.NotAuthorised, HttpStatusCode.Forbidden)]
+    [DataRow("/api/modules/5/skp", ModuleApiStatus.NotFound, HttpStatusCode.NotFound)]
+    [DataRow("/api/modules/5/skp", ModuleApiStatus.NotAuthorised, HttpStatusCode.Forbidden)]
+    public async Task AModuleThatIsNotGivenIsAProblem(string url, ModuleApiStatus status, HttpStatusCode expected)
+    {
+        _source.ModuleStatus = status;
+
+        var response = await GetAsync(url);
+
+        Assert.AreEqual(expected, response.StatusCode);
+    }
+
+    [TestMethod]
+    public async Task AModuleDrawingIsSavedForTheKeysUser()
+    {
+        var response = await PostDrawingAsync(ModuleDrawingFile, url: ModuleDrawingUrl);
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        var (userId, moduleId, content) = _source.LastModuleDrawingUpload!.Value;
+        Assert.AreEqual(KeyUserId, userId);
+        Assert.AreEqual(5, moduleId);
+        CollectionAssert.AreEqual(ModuleDrawingFile, content);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.AreEqual(5, json.RootElement.GetProperty("moduleId").GetInt32());
+    }
+
+    [TestMethod]
+    [DataRow(ModuleDrawingUploadStatus.NotFound, null, HttpStatusCode.NotFound, "NotFound")]
+    [DataRow(ModuleDrawingUploadStatus.NotAuthorised, null, HttpStatusCode.Forbidden, "NotAuthorized")]
+    [DataRow(ModuleDrawingUploadStatus.Invalid, "NotAModuleDrawing", HttpStatusCode.BadRequest, "NotAModuleDrawing")]
+    [DataRow(ModuleDrawingUploadStatus.Conflict, "ModuleDrawingIsOlder", HttpStatusCode.Conflict, "ModuleDrawingIsOlder")]
+    [DataRow(ModuleDrawingUploadStatus.TooLarge, "UploadFileToLarge", HttpStatusCode.RequestEntityTooLarge, "UploadFileToLarge")]
+    public async Task AModuleDrawingThatIsNotSavedIsAProblemWithItsReason(ModuleDrawingUploadStatus status, string? messageKey, HttpStatusCode expected, string expectedKey)
+    {
+        _source.ModuleDrawingUploadResult = new(status, messageKey);
+
+        var response = await PostDrawingAsync(ModuleDrawingFile, url: ModuleDrawingUrl);
+
+        Assert.AreEqual(expected, response.StatusCode);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.AreEqual(expectedKey, json.RootElement.GetProperty("key").GetString());
+        Assert.IsFalse(string.IsNullOrWhiteSpace(json.RootElement.GetProperty("title").GetString()));
+    }
+
+    [TestMethod]
+    public async Task AModuleDrawingLargerThanTheLimitIsNotRead()
+    {
+        var response = await PostDrawingAsync(new byte[DocumentService.MaxModuleDrawingSize + 1], url: ModuleDrawingUrl);
+
+        Assert.AreEqual(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.IsNull(_source.LastModuleDrawingUpload);
+    }
+
+    [TestMethod]
+    [DataRow("POST", ModuleDrawingUrl)]
+    [DataRow("GET", "/api/modules")]
+    [DataRow("GET", "/api/modules/5/autodraw")]
+    public async Task ModuleDrawMayCallTheModuleEndpoints(string method, string url)
+    {
+        var response = await PreflightAsync(ModuleDrawOrigin, method, url, method == "GET" ? ApiKeyFilter.HeaderName : $"{ApiKeyFilter.HeaderName},content-type");
+
+        Assert.AreEqual(ModuleDrawOrigin, response.Headers.GetValues("Access-Control-Allow-Origin").Single());
+    }
+
     private Task<HttpResponseMessage> PreflightAsync(string origin, string method = "POST", string url = DrawingUrl, string headers = $"{ApiKeyFilter.HeaderName},content-type")
     {
         var request = new HttpRequestMessage(HttpMethod.Options, url);
@@ -496,6 +627,13 @@ public sealed class PublicApiEndpointsTests
         public EndProfileDrawingUpload DrawingUploadResult { get; set; } = new(EndProfileDrawingUploadStatus.Saved, null, 500, 200);
         public (int UserId, int LocalityId, byte[] Content)? LastLocalityDrawingUpload { get; private set; }
         public LocalityDrawingUpload LocalityDrawingUploadResult { get; set; } = new(LocalityDrawingUploadStatus.Saved);
+        public (int UserId, int ModuleId, byte[] Content)? LastModuleDrawingUpload { get; private set; }
+        public ModuleDrawingUpload ModuleDrawingUploadResult { get; set; } = new(ModuleDrawingUploadStatus.Saved);
+        public (int UserId, string? Query)? LastOwnersQuery { get; private set; }
+        public (int UserId, int? PersonId, int? GroupId)? LastModulesQuery { get; private set; }
+        public ModuleApiStatus ModuleStatus { get; set; } = ModuleApiStatus.Found;
+        public const string AutoDrawJson = """{ "name": "Tellby", "standard": "FREMO/H0-RE" }""";
+        public static readonly byte[] SkpContent = [1, 2, 3, 4];
         public const string CatalogueFile = """{ "format": "tellurian-drawing", "kind": "Catalogue", "schemaVersion": 2, "content": {} }""";
 
         public Task<EndProfileDrawingUpload> SaveEndProfileDrawingAsync(ClaimsPrincipal principal, int endProfileId, byte[] content)
@@ -510,6 +648,40 @@ public sealed class PublicApiEndpointsTests
             WasCalled = true;
             LastLocalityDrawingUpload = (principal.UserId(), localityId, content);
             return Task.FromResult(LocalityDrawingUploadResult);
+        }
+
+        public Task<ModuleDrawingUpload> SaveModuleDrawingAsync(ClaimsPrincipal principal, int moduleId, byte[] content)
+        {
+            WasCalled = true;
+            LastModuleDrawingUpload = (principal.UserId(), moduleId, content);
+            return Task.FromResult(ModuleDrawingUploadResult);
+        }
+
+        public Task<IReadOnlyList<ModuleOwnerChoice>> ModuleOwnersAsync(ClaimsPrincipal principal, string? query)
+        {
+            WasCalled = true;
+            LastOwnersQuery = (principal.UserId(), query);
+            return Task.FromResult<IReadOnlyList<ModuleOwnerChoice>>([new(ModuleOwnerChoice.Person, 7, "Anna Ägare"), new(ModuleOwnerChoice.Group, 3, "Club")]);
+        }
+
+        public Task<IReadOnlyList<ModuleForDrawing>> ModulesForDrawingAsync(ClaimsPrincipal principal, int? personId, int? groupId)
+        {
+            WasCalled = true;
+            LastModulesQuery = (principal.UserId(), personId, groupId);
+            return Task.FromResult<IReadOnlyList<ModuleForDrawing>>(
+                [new(5, "Tellby", null, "H0", "FREMO/H0-RE", 1, 1000, 500, 1000, null, null, 2, false, false, false, false, false, false, false, true)]);
+        }
+
+        public Task<(ModuleApiStatus Status, string? Json)> AutoDrawParametersAsync(ClaimsPrincipal principal, int moduleId)
+        {
+            WasCalled = true;
+            return Task.FromResult<(ModuleApiStatus, string?)>((ModuleStatus, ModuleStatus == ModuleApiStatus.Found ? AutoDrawJson : null));
+        }
+
+        public Task<(ModuleApiStatus Status, byte[]? Content, string? FileName)> SkpDrawingAsync(ClaimsPrincipal principal, int moduleId)
+        {
+            WasCalled = true;
+            return Task.FromResult<(ModuleApiStatus, byte[]?, string?)>(ModuleStatus == ModuleApiStatus.Found ? (ModuleStatus, SkpContent, "Tellby.skp") : (ModuleStatus, null, null));
         }
 
         public List<CargoType> CargoTypes { get; } =

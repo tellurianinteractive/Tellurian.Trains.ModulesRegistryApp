@@ -2919,6 +2919,9 @@
   <data name="UsedByGroup" xml:space="preserve">
     <value>Brukes av gruppe</value>
   </data>
+  <data name="VisibleOnlyToGroup" xml:space="preserve">
+    <value>Kun synlig for gruppe</value>
+  </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>Kart</value>
   </data>
@@ -2984,6 +2987,9 @@
   </data>
   <data name="LocalityDrawingIsOlder" xml:space="preserve">
     <value>Lokaletegningen er eldre enn den i modulregisteret, som noen andre kan ha lagret. Importer katalogen på nytt og gjør endringen på den nyeste tegningen.</value>
+  </data>
+  <data name="ModuleDrawingIsOlder" xml:space="preserve">
+    <value>Modultegningen er eldre enn den i modulregisteret, som noen andre kan ha lagret. Hent modulen på nytt og gjør endringen på den nyeste tegningen.</value>
   </data>
   <data name="EndProfileDrawingIsOlder" xml:space="preserve">
     <value>Endeprofiltegningen er eldre enn den i modulregisteret, som noen andre kan ha lagret. Importer katalogen på nytt og gjør endringen på den nyeste tegningen.</value>

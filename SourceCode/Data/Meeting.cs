@@ -212,3 +212,20 @@ public static class MeetingMapping
         });
 }
 
+public static class MeetingVenueExtensions
+{
+    extension(Meeting meeting)
+    {
+        /// <summary>The venue's name: the registered venue's, when one is chosen, else as written for the meeting.</summary>
+        public string DisplayedVenueName => meeting.VenueLocality?.Name ?? meeting.VenueName;
+
+        /// <summary>
+        /// The city: the registered venue's postal name with the city it is near, in the current language (<c>Fagerås near Kil</c>), when
+        /// a venue is chosen, else as written for the meeting.
+        /// </summary>
+        public string DisplayedCityName => meeting.VenueLocality?.Place ?? meeting.CityName;
+
+        /// <summary>The registered venue's position, when it has one.</summary>
+        public GeoCoordinates? VenueCoordinates => GeoCoordinates.From(meeting.VenueLocality?.Latitude, meeting.VenueLocality?.Longitude);
+    }
+}

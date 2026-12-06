@@ -314,6 +314,38 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
         return count == 0 ? new(LocalityDrawingUploadStatus.Invalid, message) : new(LocalityDrawingUploadStatus.Saved);
     }
 
+    /// <summary>The largest module drawing accepted, as on the module page.</summary>
+    public const long MaxModuleDrawingSize = 500 * 1024;
+
+    /// <summary>
+    /// Saves the drawing of an existing module from Module Draw, through the public API: only for those who may edit the module (as
+    /// on the module page), only a module file that the module importer reads and that names no other module, and only when it
+    /// isn't older than the stored drawing: its revision must be higher than the stored one's, unless the content is the same, so a
+    /// drawing saved by someone else in between isn't replaced. The module takes what comes from the drawing.
+    /// </summary>
+    public async Task<ModuleDrawingUpload> SaveModuleDrawingAsync(ClaimsPrincipal? principal, int moduleId, byte[] content)
+    {
+        using var dbContext = Factory.CreateDbContext();
+        var module = await dbContext.Modules.AsNoTracking().SingleOrDefaultAsync(m => m.Id == moduleId);
+        if (module is null) return new(ModuleDrawingUploadStatus.NotFound);
+        if (!await dbContext.MayEditModuleAsync(principal, moduleId))
+        {
+            Denied(principal, "upload", nameof(Module), moduleId);
+            return new(ModuleDrawingUploadStatus.NotAuthorised);
+        }
+        if (content.LongLength > MaxModuleDrawingSize) return new(ModuleDrawingUploadStatus.TooLarge, FileTooLargeMessage);
+        if (ModuleDrawings.ErrorKey(content, moduleId) is string errorKey) return new(ModuleDrawingUploadStatus.Invalid, errorKey);
+        if (module.ModuleDrawingId is int drawingId)
+        {
+            var stored = await dbContext.Documents.AsNoTracking().Where(d => d.Id == drawingId).Select(d => d.Content).SingleOrDefaultAsync();
+            if (stored is not null && !stored.AsSpan().SequenceEqual(content) &&
+                ModuleDrawings.Revision(stored) is int storedRevision && ModuleDrawings.Revision(content) <= storedRevision)
+                return new(ModuleDrawingUploadStatus.Conflict, "ModuleDrawingIsOlder");
+        }
+        var (count, message, _) = await SaveAsync(principal, content, module, ModuleDrawings.FileExtension, MaxModuleDrawingSize);
+        return count == 0 ? new(ModuleDrawingUploadStatus.Invalid, message) : new(ModuleDrawingUploadStatus.Saved);
+    }
+
     /// <summary>
     /// For deleting a module or station: removes the documents it refers to, saved by the caller in the same save as
     /// the delete, so no orphans are left. A document belongs to one object only (by design), so nothing else refers

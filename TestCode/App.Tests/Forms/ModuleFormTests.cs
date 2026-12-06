@@ -22,13 +22,8 @@ public sealed class ModuleFormTests
         SpeedLimit = 80, LandscapeSeason = 3, PrimaryThemeId = (int)Theme.NorthAmerica, SecondaryThemeId = (int)Theme.Europe,
     };
 
-    private static ModuleExit ExistingExit() => new() { Id = 6, ModuleId = 3, EndProfileId = 2, Label = "East", Direction = (int)ModuleExitDirection.Eastwards };
-
     [TestMethod]
     public void ModuleRoundTripChangesNothing() => AssertSameValues(ExistingModule(), ExistingModule().AsFormData().AsEntity(ExistingModule()));
-
-    [TestMethod]
-    public void ExitRoundTripChangesNothing() => AssertSameValues(ExistingExit(), ExistingExit().AsFormData().AsEntity(ExistingExit()));
 
     [TestMethod]
     public void EditKeepsWhatTheFormDoesNotOwn()
@@ -44,13 +39,9 @@ public sealed class ModuleFormTests
     }
 
     [TestMethod]
-    public void ANewExitBelongsToTheModule() => Assert.AreEqual(5, ExistingExit().AsFormData().AsEntity(moduleId: 5).ModuleId);
-
-    [TestMethod]
-    public void ValidFormsHaveNoErrors()
+    public void AValidFormHasNoErrors()
     {
         Assert.IsEmpty(InvalidMembers(ExistingModule().AsFormData()));
-        Assert.IsEmpty(InvalidMembers(ExistingExit().AsFormData()));
     }
 
     [TestMethod]
@@ -81,15 +72,6 @@ public sealed class ModuleFormTests
         f.Radius = null; f.Angle = null; f.Straight = null; f.Width = null; f.SpeedLimit = null; f.FremoNumber = null; f.NumberOfSections = null;
         f.RepresentsFromYear = null; f.RepresentsUptoYear = null; f.StationId = null;
     })));
-
-    [TestMethod]
-    public void AnExitNeedsAnEndProfileAndADesignation()
-    {
-        var form = ExistingExit().AsFormData();
-        form.EndProfileId = 0;
-        form.Label = "";
-        CollectionAssert.AreEquivalent(new[] { nameof(ModuleExitFormData.EndProfileId), nameof(ModuleExitFormData.Label) }, InvalidMembers(form));
-    }
 
     private static ModuleFormData Change(Action<ModuleFormData> change)
     {

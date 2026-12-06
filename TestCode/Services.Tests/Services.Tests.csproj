@@ -30,6 +30,10 @@
     <None Update="Test data\LokExportModulregistret.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <!-- A module file from Module Draw's schemas/examples, with two exits on the end profile it embeds. -->
+    <None Update="Test data\straight-1200.module.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Using Include="Tellurian.Utilities" />

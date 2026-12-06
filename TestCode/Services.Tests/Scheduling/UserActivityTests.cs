@@ -6,7 +6,7 @@ using ModulesRegistry.Services.Scheduling;
 namespace ModulesRegistry.Services.Tests.Scheduling;
 
 /// <summary>
-/// Successful authentications counted per user, month and kind (<see cref="UserActivityRecorder"/>) and saved by <see cref="UserActivitySaveTask"/>.
+/// Successful authentications counted per user, month and kind, and the logins (<see cref="UserActivityRecorder"/>), saved by <see cref="UserActivitySaveTask"/>.
 /// </summary>
 [TestClass]
 public sealed class UserActivityTests
@@ -66,7 +66,7 @@ public sealed class UserActivityTests
 
         var summary = await _target.RunAsync(CancellationToken.None);
 
-        Assert.AreEqual("3 authentications of 1 users saved", summary);
+        Assert.AreEqual("3 authentications of 1 users and 2 logins saved", summary);
         var stored = await StoredAsync();
         Assert.AreEqual(12, stored.Single(a => a.Kind == UserActivityKind.Mcp).Count);
         Assert.AreEqual(1, stored.Single(a => a.Kind == UserActivityKind.SignIn).Count);
@@ -84,6 +84,54 @@ public sealed class UserActivityTests
     }
 
     [TestMethod]
+    public void EverySignInIsALogin()
+    {
+        _recorder.Record(TheUser, UserActivityKind.SignIn);
+        _factory.Time.Advance(TimeSpan.FromMinutes(1));
+        _recorder.Record(TheUser, UserActivityKind.SignIn);
+
+        var logins = _recorder.TakeLogins();
+
+        Assert.HasCount(2, logins);
+        Assert.IsTrue(logins.All(l => l.UserId == TheUser && l.Type == UserLoginType.Interactive));
+        Assert.AreEqual(_factory.Time.GetUtcNow(), logins[1].Timestamp);
+        Assert.IsEmpty(_recorder.TakeLogins(), "Taken logins are no longer held.");
+    }
+
+    [TestMethod]
+    public void OnlyTheFirstApiAndMcpCallInEachHourIsALogin()
+    {
+        _recorder.Record(TheUser, UserActivityKind.Api); // 12:00
+        _factory.Time.Advance(TimeSpan.FromMinutes(30));
+        _recorder.Record(TheUser, UserActivityKind.Api);
+        _recorder.Record(TheUser, UserActivityKind.Mcp);
+        _recorder.Record(DeletedUser, UserActivityKind.Api);
+        _factory.Time.Advance(TimeSpan.FromMinutes(30)); // 13:00
+        _recorder.Record(TheUser, UserActivityKind.Api);
+
+        var logins = _recorder.TakeLogins();
+
+        Assert.AreEqual(2, logins.Count(l => l.UserId == TheUser && l.Type == UserLoginType.Api));
+        Assert.AreEqual(1, logins.Count(l => l.UserId == TheUser && l.Type == UserLoginType.Mcp));
+        Assert.AreEqual(1, logins.Count(l => l.UserId == DeletedUser));
+    }
+
+    [TestMethod]
+    public async Task LoginsAreSavedExceptThoseOfDeletedUsers()
+    {
+        _recorder.Record(TheUser, UserActivityKind.Mcp);
+        _recorder.Record(DeletedUser, UserActivityKind.SignIn);
+
+        await _target.RunAsync(CancellationToken.None);
+
+        await using var dbContext = _factory.CreateDbContext();
+        var login = await dbContext.UserLogins.AsNoTracking().SingleAsync();
+        Assert.AreEqual(TheUser, login.UserId);
+        Assert.AreEqual(UserLoginType.Mcp, login.Type);
+        Assert.AreEqual(_factory.Time.GetUtcNow(), login.Timestamp);
+    }
+
+    [TestMethod]
     public async Task NothingToSave()
     {
         Assert.AreEqual("No authentications to save", await _target.RunAsync(CancellationToken.None));
@@ -98,6 +146,7 @@ public sealed class UserActivityTests
         await Assert.ThrowsAsync<Exception>(() => _target.RunAsync(CancellationToken.None));
 
         Assert.AreEqual(1, _recorder.TakeRecorded().Single().Count);
+        Assert.HasCount(1, _recorder.TakeLogins());
     }
 
     private async Task<List<UserActivity>> StoredAsync()

@@ -59,7 +59,7 @@ public class LocalityFormData : IValidatableObject
     [OrdinaryText]
     public string? Description { get; set; }
 
-    [Display(Name = "UsedByGroup")]
+    [Display(Name = "VisibleOnlyToGroup")]
     public int? UsedByGroupId { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

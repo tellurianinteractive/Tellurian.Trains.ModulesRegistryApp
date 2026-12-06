@@ -164,6 +164,7 @@ builder.Services.AddScoped<ModuleEndProfileService>();
 builder.Services.AddScoped<ModuleStandardService>();
 builder.Services.AddScoped<ModuleStandardSummaryService>();
 builder.Services.AddScoped<ModuleSummaryService>();
+builder.Services.AddScoped<ModuleForDrawingService>();
 builder.Services.AddScoped<OperatingDayService>();
 builder.Services.AddScoped<PersonService>();
 builder.Services.AddScoped<IPersonSearchSource, PersonSearchSource>();
@@ -192,7 +193,6 @@ builder.Services.Configure<ScheduledTaskOptions>(builder.Configuration.GetSectio
 builder.Services.AddSingleton<UserActivityRecorder>();
 builder.Services.AddSingleton<ScheduledTaskRunner>();
 builder.Services.AddScoped<IScheduledTask, ChangeLogCleanupTask>();
-builder.Services.AddScoped<IScheduledTask, MeetingPurgeTask>();
 builder.Services.AddScoped<IScheduledTask, UnreferencedDocumentCleanupTask>();
 builder.Services.AddScoped<IScheduledTask, UserActivitySaveTask>();
 // Only in production: the tasks delete data, and a local app may use the production database.

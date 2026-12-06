@@ -28,14 +28,14 @@ else
     else if (Meeting.PermitsRegistrations())
     {
     }
-    @Item("Venue", $"{Meeting.VenueName}: {Meeting.CityName}, {Meeting.OrganiserGroup.Country.EnglishName.AsLocalized()}")
+    @Item("Venue", $"{Meeting.DisplayedVenueName}: {Meeting.DisplayedCityName}, {Meeting.OrganiserGroup.Country.EnglishName.AsLocalized()}")
     @if (Meeting.VenueLocality is Locality venue)
     {
         <div class="noprint">
             @venue.FullAddressWithNearCity
             @if (GeoCoordinates.From(venue.Latitude, venue.Longitude) is GeoCoordinates coordinates)
             {
-                <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" />
+                <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" OpenInNewTab="true" />
             }
             @if (venue.DrawingId.HasValue)
             {

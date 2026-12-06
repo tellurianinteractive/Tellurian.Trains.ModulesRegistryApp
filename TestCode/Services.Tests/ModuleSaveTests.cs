@@ -189,32 +189,6 @@ public sealed class ModuleSaveTests
     }
 
     [TestMethod]
-    public async Task AnotherUserMayNotChangeOrDeleteSomeonesExit()
-    {
-        Assert.AreEqual(0, (await Target.SaveExitAsync(Principal(Stranger), new ModuleExit { Id = Exit, ModuleId = StrangersModule, EndProfileId = EndProfile, Label = "X" })).Count);
-        Assert.IsLessThanOrEqualTo(0, (await Target.DeleteExitAsync(Principal(Stranger), Exit)).Count);
-        var stored = (await _factory.FindAsync<ModuleExit>(Exit))!;
-        Assert.AreEqual("East", stored.Label);
-        Assert.AreEqual(OwnersModule, stored.ModuleId);
-    }
-
-    [TestMethod]
-    public async Task AnAssistantChangesAddsAndDeletesExits()
-    {
-        Assert.AreEqual(1, (await Target.SaveExitAsync(Principal(Assistant), new ModuleExit { Id = Exit, ModuleId = StrangersModule, EndProfileId = EndProfile, Label = "West", Direction = 2 })).Count);
-        Assert.AreEqual(OwnersModule, (await _factory.FindAsync<ModuleExit>(Exit))!.ModuleId, "An exit never moves to another module.");
-
-        var added = await Target.SaveExitAsync(Principal(Assistant), new ModuleExit { ModuleId = OwnersModule, EndProfileId = EndProfile, Label = "North", Direction = 99 });
-        Assert.AreEqual(1, added.Count);
-        Assert.AreEqual((int)ModuleExitDirection.Undefined, added.Entity!.Direction, "An unknown direction is corrected.");
-        Assert.AreEqual(1, (await Target.DeleteExitAsync(Principal(Assistant), added.Entity.Id)).Count);
-    }
-
-    [TestMethod]
-    public async Task AnExitNeedsAnExistingEndProfile() =>
-        Assert.AreEqual(0, (await Target.SaveExitAsync(Principal(Owner), new ModuleExit { ModuleId = OwnersModule, EndProfileId = 99, Label = "South" })).Count);
-
-    [TestMethod]
     public async Task OnlyThoseWhoMayEditFindTheModuleForEditing()
     {
         Assert.IsNotNull(await Target.FindForEditAsync(Principal(Assistant), OwnersModule));

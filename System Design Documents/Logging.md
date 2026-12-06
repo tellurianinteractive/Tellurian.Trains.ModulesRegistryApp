@@ -189,16 +189,15 @@ Saved data is not logged here but stored in the database table `ChangeLog` (step
 | Task | When (UTC) | Does |
 |---|---|---|
 | `ChangeLogCleanup` | Daily 02:00 | Deletes `ChangeLog` rows older than `ChangeLog:MaxAgeDays` |
-| `MeetingPurge` | 1st of the month 03:00 | Deletes meetings that ended more than `ScheduledTasks:PurgeMeetingAfterDays` (180) days ago, with participants, layouts and registrations (the delete triggers); 0 turns it off. A meeting that can't be deleted is listed by id in the summary |
 | `UnreferencedDocumentCleanup` | 1st of the month 03:30 | Deletes documents that nothing refers to and that weren't changed in the last day |
-| `UserActivitySave` | Every 30 minutes and when the app stops | Adds the successful authentications counted in memory (`UserActivityRecorder`) to `UserActivity`: per user, month (UTC) and kind (1 sign-in, 2 API, 3 MCP). The rows are deleted with the user |
+| `UserActivitySave` | Every 30 minutes and when the app stops | Adds the successful authentications counted in memory (`UserActivityRecorder`) to `UserActivity`: per user, month (UTC) and kind (1 sign-in, 2 API, 3 MCP). Saves the logins to `UserLogin` (user, time, type 1 interactive, 2 API, 3 MCP): every sign-in, and the first API and MCP call of each user in each hour (UTC); the hours are remembered in memory, so after a restart the first call in that hour is a login again. The rows of both are kept until the user is deleted |
 
 **Scheduled task events** (event ids 5001–5004, `Services/Diagnostics/ScheduledTaskLog.cs`):
 
 | Event id | Level | Event |
 |---|---|---|
 | 5001 | Information | Task started (task name) |
-| 5002 | Information | Task completed (task name, duration in ms, summary such as "3 meetings that ended more than 180 days ago removed") |
+| 5002 | Information | Task completed (task name, duration in ms, summary such as "2 unreferenced documents removed") |
 | 5003 | Error | Task failed (task name, exception) |
 | 5004 | Error | The tasks couldn't be run at all, for example when the database can't be reached |
 

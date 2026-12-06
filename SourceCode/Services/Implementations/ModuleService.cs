@@ -217,7 +217,7 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
         return null;
     }
     /// <summary>
-    /// Saves a module's own fields; its exits are saved one by one (<see cref="SaveExitAsync"/>). An existing module by a user who may
+    /// Saves a module's own fields; exits aren't edited in the Registry (2026-12-05). An existing module by a user who may
     /// edit it (<c>MayEditModuleAsync</c>, assistants included); a new module for the owner in <paramref name="ownerRef"/> by a user
     /// who may add modules for that owner (<c>MayAddModuleForAsync</c>). The scale follows the standard and the length is calculated;
     /// documents, exits, owners and the last meeting registration date are never changed here. Without a primary theme the module
@@ -372,46 +372,6 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
         var moduleId = await dbContext.Modules.Where(m => m.ModuleDrawingId == documentId).Select(m => (int?)m.Id).SingleOrDefaultAsync();
         if (moduleId is null) return (false, null);
         return (true, (await FindDrawingAsync(principal, moduleId.Value))?.Content);
-    }
-
-    /// <summary>An exit of a module the user may edit, or null.</summary>
-    public async Task<ModuleExit?> FindExitAsync(ClaimsPrincipal? principal, int moduleId, int exitId)
-    {
-        using var dbContext = Factory.CreateDbContext();
-        if (!await dbContext.MayEditModuleAsync(principal, moduleId)) return null;
-        return await dbContext.ModuleExits.AsNoTracking().SingleOrDefaultAsync(me => me.Id == exitId && me.ModuleId == moduleId);
-    }
-
-    /// <summary>
-    /// Saves an exit, by a user who may edit its module; an exit never moves to another module, its end profile must exist, and an
-    /// unknown direction is corrected. Before Migration step 3.6 exits were saved with the module.
-    /// </summary>
-    public async Task<(int Count, string Message, ModuleExit? Entity)> SaveExitAsync(ClaimsPrincipal? principal, ModuleExit entity)
-    {
-        entity.CorrectInput();
-        using var dbContext = Factory.CreateDbContext();
-        var existing = entity.Id > 0 ? await dbContext.ModuleExits.FindAsync(entity.Id) : null;
-        if (entity.Id > 0 && existing is null) return principal.SaveNotAuthorised<ModuleExit>();
-        if (existing is not null) entity.ModuleId = existing.ModuleId;
-        if (!await dbContext.MayEditModuleAsync(principal, entity.ModuleId)) return principal.SaveNotAuthorised<ModuleExit>();
-        if (!await dbContext.ModuleEndProfiles.AnyAsync(ep => ep.Id == entity.EndProfileId)) return principal.SaveNotAuthorised<ModuleExit>();
-        if (existing is null)
-        {
-            dbContext.ModuleExits.Add(entity);
-            return (await dbContext.SaveChangesAsync()).SaveResult(entity);
-        }
-        dbContext.Entry(existing).CurrentValues.SetValues(entity);
-        if (dbContext.Entry(existing).State == EntityState.Unchanged) return (-1).SaveResult(existing);
-        return (await dbContext.SaveChangesAsync()).SaveResult(existing);
-    }
-
-    public async Task<(int Count, string Message)> DeleteExitAsync(ClaimsPrincipal? principal, int exitId)
-    {
-        using var dbContext = Factory.CreateDbContext();
-        var existing = await dbContext.ModuleExits.FindAsync(exitId);
-        if (existing is null || !await dbContext.MayEditModuleAsync(principal, existing.ModuleId)) return principal.NotAuthorized<ModuleExit>();
-        dbContext.ModuleExits.Remove(existing);
-        return (await dbContext.SaveChangesAsync()).DeleteResult();
     }
 
     /// <summary>

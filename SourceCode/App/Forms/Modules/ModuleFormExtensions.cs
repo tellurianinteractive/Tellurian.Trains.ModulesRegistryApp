@@ -97,28 +97,4 @@ public static class ModuleFormExtensions
             return entity;
         }
     }
-
-    extension(ModuleExit entity)
-    {
-        /// <summary>Entity → form data (GET: populate the form).</summary>
-        public ModuleExitFormData AsFormData() => new()
-        {
-            Direction = entity.Direction,
-            Label = entity.Label ?? string.Empty,
-            EndProfileId = entity.EndProfileId,
-        };
-    }
-
-    extension(ModuleExitFormData form)
-    {
-        /// <summary>Form data → entity: <c>form.AsEntity(existing)</c>, or <c>form.AsEntity(moduleId: …)</c> for a new exit of the module.</summary>
-        public ModuleExit AsEntity(ModuleExit? existing = null, int moduleId = 0)
-        {
-            var entity = existing ?? new ModuleExit { ModuleId = moduleId };
-            entity.Direction = form.Direction;
-            entity.Label = form.Label;
-            entity.EndProfileId = form.EndProfileId;
-            return entity;
-        }
-    }
 }

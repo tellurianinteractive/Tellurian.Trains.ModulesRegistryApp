@@ -21,9 +21,13 @@ namespace ModulesRegistry.Api;
 /// <item><b>API key:</b> the whole group requires a valid API key (<see cref="ApiKeyFilter"/>).</item>
 /// <item><b>Contracts:</b> only <c>Data.Api</c> types are returned, never EF entities.</item>
 /// <item><b>Format:</b> <see cref="PublicApiJson"/>, unchanged from the earlier MVC controllers.</item>
-/// <item><b>Read, and a few writes:</b> GET endpoints, and POST for what Module Draw saves in the Registry (an end profile drawing),
-/// for the API key's user and only what that user may change in the app (decided 2026-11-26). A POST answers in the default JSON
-/// format, and its errors are problem details whose <c>key</c> is the resource key of the reason and whose title is its English text.</item>
+/// <item><b>Read, and a few writes:</b> GET endpoints, and POST for what Module Draw saves in the Registry (end profile, locality
+/// and module drawings), for the API key's user and only what that user may change in the app (decided 2026-11-26). A POST answers
+/// in the default JSON format, and its errors are problem details whose <c>key</c> is the resource key of the reason and whose title
+/// is its English text.</item>
+/// <item><b>Module Draw's module endpoints</b> (<c>/api/modules...</c>, decided 2026-12-05) give only the modules the API key's user may
+/// edit, for drawing them in Module Draw: the lists in the default JSON format, a module's auto-draw parameters in Module Draw's format,
+/// and its SketchUp drawing as a file. Exits aren't kept in the Registry for drawn modules: a module's exits are those of its drawing.</item>
 /// </list>
 /// The catalogue (<see cref="CataloguePath"/>), a Module Draw catalogue file with the module standards and end profiles, needs an
 /// API key too (since 2026-11-30). The browser app Module Draw on another origin calls it, so it has a CORS policy
@@ -59,6 +63,26 @@ public static class PublicApi
         "Each standard and end profile has a GUID derived from the Registry's id, which is also in externalReferences.moduleRegistry. " +
         "Optional filters: scale, a scale's short name such as H0, and country, a two-letter code, which leaves out the national standards of other countries. " +
         "With a country, the catalogue also has the meeting venues in that country as localities, those with a drawing with it.";
+
+    private const string ModuleOwnersDescription =
+        "For Module Draw, in the default JSON format: the API key's user, the groups the user is a data administrator of, " +
+        "and for country and global administrators the persons and groups whose name contains query (at least 3 characters), in the administrator's country or anywhere.";
+
+    private const string ModulesForDrawingDescription =
+        "For Module Draw, in the default JSON format: the modules of the person personId, or of the group groupId, or else of the API key's user, " +
+        "that the user may edit, with what tells how they can be drawn: measures, number of exits, station, flags and whether they have a Module Draw drawing or a SketchUp drawing.";
+
+    private const string AutoDrawDescription =
+        "The module's data as Module Draw's auto-draw parameters (AutoDrawParameters in the package Tellurian.Trains.Models.Drawings), in Module Draw's format: " +
+        "the standard by short name, measures, number of through tracks and sections, flags, and the exits with their end profiles by designation and by the catalogue's GUID (as in /api/catalogue). " +
+        "The exits registered earlier are given without a side.";
+
+    private const string ModuleDrawingDescription =
+        "The body is a module file from Module Draw (format tellurian-drawing, kind Module, at most 500 kB), described by its JSON Schema: " +
+        "https://github.com/tellurianinteractive/Tellurian.Trains.Drawing/blob/master/schemas/module.v3.json. " +
+        "The module must exist in the Registry, and the file must not name another module in externalReferences.moduleRegistry.moduleId. " +
+        "Its revision must be higher than the stored drawing's, unless the content is the same; otherwise 409, since someone else may have saved a newer drawing. " +
+        "The module takes the drawing's measures and features. Any end profiles may be used: a module's exits are those of its drawing.";
 
     extension(IServiceCollection services)
     {
@@ -119,6 +143,41 @@ public static class PublicApi
                 .ProducesProblem(StatusCodes.Status409Conflict)
                 .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
                 .RequireCors(UploadCorsPolicy);
+            api.MapGet("modules/owners", GetModuleOwnersAsync)
+                .WithTags("Module")
+                .WithSummary("Whose modules the API key's user may draw in Module Draw.")
+                .WithDescription(ModuleOwnersDescription)
+                .RequireCors(CatalogueCorsPolicy);
+            api.MapGet("modules", GetModulesForDrawingAsync)
+                .WithTags("Module")
+                .WithSummary("The modules of a person or a group that the API key's user may edit, for drawing them in Module Draw.")
+                .WithDescription(ModulesForDrawingDescription)
+                .RequireCors(CatalogueCorsPolicy);
+            api.MapGet("modules/{id:int}/autodraw", GetAutoDrawParametersAsync)
+                .WithTags("Module")
+                .WithSummary("The data a module is auto-drawn from in Module Draw. For users who may edit the module.")
+                .WithDescription(AutoDrawDescription)
+                .Produces<System.Text.Json.JsonElement>(StatusCodes.Status200OK, "application/json") // Module Draw's format.
+                .ProducesProblem(StatusCodes.Status403Forbidden)
+                .ProducesProblem(StatusCodes.Status404NotFound)
+                .RequireCors(CatalogueCorsPolicy);
+            api.MapGet("modules/{id:int}/skp", GetSkpDrawingAsync)
+                .WithTags("Module")
+                .WithSummary("A module's SketchUp drawing, to convert it to a Module Draw drawing. For users who may edit the module.")
+                .Produces(StatusCodes.Status200OK, contentType: "application/octet-stream")
+                .ProducesProblem(StatusCodes.Status403Forbidden)
+                .ProducesProblem(StatusCodes.Status404NotFound);
+            api.MapPost("modules/{id:int}/drawing", PostModuleDrawingAsync)
+                .WithTags("Module")
+                .WithSummary("Saves the drawing of an existing module from Module Draw. For users who may edit the module.")
+                .WithDescription(ModuleDrawingDescription)
+                .Accepts<System.Text.Json.JsonElement>("application/json")
+                .ProducesProblem(StatusCodes.Status400BadRequest)
+                .ProducesProblem(StatusCodes.Status403Forbidden)
+                .ProducesProblem(StatusCodes.Status404NotFound)
+                .ProducesProblem(StatusCodes.Status409Conflict)
+                .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
+                .RequireCors(UploadCorsPolicy);
             // Any other /api path: 401 without an API key, 404 with one (instead of falling through to the app's pages).
             api.Map("{**path}", () => TypedResults.NotFound()).ExcludeFromDescription();
             return api;
@@ -166,6 +225,53 @@ public static class PublicApi
             LocalityDrawingUploadStatus.NotAuthorised => Problem(StatusCodes.Status403Forbidden, "NotAuthorized"),
             LocalityDrawingUploadStatus.TooLarge => Problem(StatusCodes.Status413PayloadTooLarge, result.MessageKey ?? DocumentService.FileTooLargeMessage),
             LocalityDrawingUploadStatus.Conflict => Problem(StatusCodes.Status409Conflict, result.MessageKey ?? "LocalityDrawingIsOlder"),
+            _ => Problem(StatusCodes.Status400BadRequest, result.MessageKey ?? "UploadFailed"),
+        };
+    }
+
+    private static async Task<Ok<IReadOnlyList<ModuleOwnerChoice>>> GetModuleOwnersAsync(string? query, HttpContext context, IPublicApiSource source) =>
+        TypedResults.Ok(await source.ModuleOwnersAsync(context.User, query));
+
+    private static async Task<Ok<IReadOnlyList<ModuleForDrawing>>> GetModulesForDrawingAsync(int? personId, int? groupId, HttpContext context, IPublicApiSource source) =>
+        TypedResults.Ok(await source.ModulesForDrawingAsync(context.User, personId, groupId));
+
+    /// <summary>A module's auto-draw parameters (<see cref="ModuleForDrawingService.AutoDrawParametersAsync"/>), in Module Draw's format.</summary>
+    private static async Task<Results<ContentHttpResult, ProblemHttpResult>> GetAutoDrawParametersAsync(int id, HttpContext context, IPublicApiSource source)
+    {
+        var (status, json) = await source.AutoDrawParametersAsync(context.User, id);
+        return status switch
+        {
+            ModuleApiStatus.Found when json is not null => TypedResults.Text(json, "application/json", Encoding.UTF8),
+            ModuleApiStatus.NotAuthorised => Problem(StatusCodes.Status403Forbidden, "NotAuthorized"),
+            _ => Problem(StatusCodes.Status404NotFound, "NotFound"),
+        };
+    }
+
+    /// <summary>A module's SketchUp drawing (<see cref="ModuleForDrawingService.SkpDrawingAsync"/>).</summary>
+    private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> GetSkpDrawingAsync(int id, HttpContext context, IPublicApiSource source)
+    {
+        var (status, content, fileName) = await source.SkpDrawingAsync(context.User, id);
+        return status switch
+        {
+            ModuleApiStatus.Found when content is not null => TypedResults.File(content, "application/octet-stream", fileName),
+            ModuleApiStatus.NotAuthorised => Problem(StatusCodes.Status403Forbidden, "NotAuthorized"),
+            _ => Problem(StatusCodes.Status404NotFound, "NotFound"),
+        };
+    }
+
+    /// <summary>Saves a module's drawing from Module Draw (<see cref="DocumentService.SaveModuleDrawingAsync"/>) for the API key's user.</summary>
+    private static async Task<Results<Ok<ModuleDrawingSaved>, ProblemHttpResult>> PostModuleDrawingAsync(int id, HttpContext context, IPublicApiSource source)
+    {
+        var content = await ReadBodyAsync(context.Request, DocumentService.MaxModuleDrawingSize);
+        if (content is null) return Problem(StatusCodes.Status413PayloadTooLarge, DocumentService.FileTooLargeMessage);
+        var result = await source.SaveModuleDrawingAsync(context.User, id, content);
+        return result.Status switch
+        {
+            ModuleDrawingUploadStatus.Saved => TypedResults.Ok(new ModuleDrawingSaved(id)),
+            ModuleDrawingUploadStatus.NotFound => Problem(StatusCodes.Status404NotFound, "NotFound"),
+            ModuleDrawingUploadStatus.NotAuthorised => Problem(StatusCodes.Status403Forbidden, "NotAuthorized"),
+            ModuleDrawingUploadStatus.TooLarge => Problem(StatusCodes.Status413PayloadTooLarge, result.MessageKey ?? DocumentService.FileTooLargeMessage),
+            ModuleDrawingUploadStatus.Conflict => Problem(StatusCodes.Status409Conflict, result.MessageKey ?? "ModuleDrawingIsOlder"),
             _ => Problem(StatusCodes.Status400BadRequest, result.MessageKey ?? "UploadFailed"),
         };
     }

@@ -6,8 +6,8 @@
 @* Static SSR form (Migration step 3.6), as the station form: a POST of ModuleFormData, validated in the browser and again on the
    server; the id comes from the address. A new module is added for the owner in the address (person or group) by a user who may
    add modules for that owner; an existing module is edited by a user who may edit it (MayEditModuleAsync, assistants included).
-   The length is calculated from radius, angle and straight when saved. The exits are listed below, each edited on its own form
-   (ExitEdit.razor); Delete is ?deleteExit={id} with a POST confirmation. The documents are uploaded with static forms
+   The length is calculated from radius, angle and straight when saved. Exits are not edited (2026-12-05): a module's exits are
+   those of its Module Draw drawing. The documents are uploaded with static forms
    (DocumentUploadForm). After saving, a redirect to this form, which reads the module back; the result is a one-time message. *@
 
 @using ModulesRegistry.Forms.Modules
@@ -102,40 +102,6 @@
 
 @if (Existing is not null && Form is not null)
 {
-    <h3 class="mt-3">@Localizer["Exits"]</h3>
-    @if (ExitToDelete is not null)
-    {
-        <div class="alert alert-warning mt-2" role="alert">
-            <form method="post" @formname="delete-exit" @onsubmit="DeleteExitAsync" data-enhance>
-                <AntiforgeryToken />
-                <input type="hidden" name="DeleteExitId" value="@ExitToDelete.Id" />
-                <strong>@Localizer["Delete"] @ExitToDelete.Label?</strong>
-                <AppButton Label="Delete" IsSubmit="true" IconName="@FontAwesome.Delete" AlwaysShowLabel="true" />
-                <AppButton Label="Cancel" Href="@SelfHref" AlwaysShowLabel="true" />
-            </form>
-        </div>
-    }
-    <div class="col-12">
-        <AppButton Label="Add" ObjectName="Exit" Href="@ExitHref(0)" />
-    </div>
-    <TableTemplate Items="Existing.ModuleExits.OrderBy(me => me.Label)">
-        <TableHeader>
-            <th>@Localizer["Direction"]</th>
-            <th>@Localizer["Designation"]</th>
-            <th>@Localizer["EndProfile"]</th>
-            <th>@Localizer["Actions"]</th>
-        </TableHeader>
-        <RowTemplate Context="exit">
-            <td>@DirectionText(exit.Direction)</td>
-            <td>@exit.Label</td>
-            <td>@exit.EndProfile?.Designation</td>
-            <td style="white-space: nowrap !important;">
-                <AppButton Label="Edit" Href="@ExitHref(exit.Id)" />
-                <AppButton Label="Delete" Href="@SelfHref.WithQuery("deleteExit", $"{exit.Id}")" />
-            </td>
-        </RowTemplate>
-    </TableTemplate>
-
     <DocumentsUpload DocumentedObject="Existing">
         <Uploads>
             <DocumentUploadForm FileExtension="pdf" DocumentedObject="Existing" Label="Documentation" MaxFileSizeKb="500" ReturnHref="@SelfHref" />
@@ -161,8 +127,6 @@
     [Parameter] public int GroupId { get; set; }
     [Parameter] public int PersonId { get; set; }
     [SupplyParameterFromForm(FormName = "module")] private ModuleFormData? Form { get; set; }
-    [SupplyParameterFromForm(FormName = "delete-exit")] private int DeleteExitId { get; set; }
-    [SupplyParameterFromQuery(Name = "deleteExit")] private int? DeleteExitQueryId { get; set; }
 
     ClaimsPrincipal? Principal;
     ModuleOwnershipRef OwnershipRef = ModuleOwnershipRef.None;
@@ -212,23 +176,18 @@
         }
     }
 
-    ModuleExit? ExitToDelete => DeleteExitQueryId > 0 ? Existing?.ModuleExits.FirstOrDefault(e => e.Id == DeleteExitQueryId) : null;
 
     string OwnerSuffix =>
         PersonId > 0 && GroupId > 0 ? $"PersonOwned/{PersonId}/InGroup/{GroupId}" :
         GroupId > 0 ? $"GroupOwned/{GroupId}" : $"PersonOwned/{PersonId}";
 
-    // The page's own address keeps where back is, also after saving, uploading and editing an exit.
+    // The page's own address keeps where back is, also after saving and uploading.
     string EditHref(int moduleId) => $"Modules/{moduleId}/Edit/{OwnerSuffix}".WithBack(Back.AsLocalHref);
     string SelfHref => EditHref(Id);
-    string ExitHref(int exitId) => $"Modules/{Id}/Exits/{exitId}/Edit".WithBack(SelfHref);
 
     string StationMakeLink =>
         OwnershipRef.IsGroup ? $"Stations/Create/{Id}/GroupOwned/{OwnershipRef.GroupId}" :
         $"Stations/Create/{Id}/PersonOwned/{OwnershipRef.PersonId}";
-
-    static string DirectionText(int direction) =>
-        EnumExtensions.StationEntryDirectionsListboxItems().FirstOrDefault(i => i.Id == direction)?.Description ?? string.Empty;
 
     async Task SaveAsync()
     {
@@ -244,14 +203,5 @@
         if (count > 0) HttpContext.SetFlashMessage("Saved", FlashMessageLevel.Success);
         else HttpContext.SetFlashMessage("NoModification", FlashMessageLevel.Info);
         Navigator.NavigateTo(EditHref((saved ?? module).Id));
-    }
-
-    async Task DeleteExitAsync()
-    {
-        // Only an exit of this module (the service also checks the user's rights for the exit's module).
-        if (Existing is null || !Existing.ModuleExits.Any(e => e.Id == DeleteExitId)) return;
-        var deleted = (await ModuleService.DeleteExitAsync(Principal, DeleteExitId)).Count > 0;
-        HttpContext.SetFlashMessage(deleted ? "DeletedSuccessfully" : "DeleteFailed", deleted);
-        Navigator.NavigateTo(SelfHref);
     }
 }

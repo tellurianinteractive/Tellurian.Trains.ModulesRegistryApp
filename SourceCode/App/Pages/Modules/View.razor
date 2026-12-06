@@ -129,22 +129,6 @@ else
     }
     </div>
 
-    @if (Module.ModuleExits.Count > 0)
-    {
-        <h3>@Localizer["Exits"]</h3>
-        <TableTemplate Items="Module.ModuleExits.OrderBy(me => me.Label)">
-            <TableHeader>
-                <th>@Localizer["Direction"]</th>
-                <th>@Localizer["Designation"]</th>
-                <th>@Localizer["EndProfile"]</th>
-            </TableHeader>
-            <RowTemplate Context="exit">
-                <td>@(exit.Direction.ToEnumLocalized<ModuleExitDirection>())</td>
-                <td>@exit.Label</td>
-                <td>@exit.EndProfile?.Designation</td>
-            </RowTemplate>
-        </TableTemplate>
-    }
 }
 
 @code {
