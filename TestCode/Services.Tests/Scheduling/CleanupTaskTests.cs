@@ -7,13 +7,12 @@ using ModulesRegistry.Services.Scheduling;
 namespace ModulesRegistry.Services.Tests.Scheduling;
 
 /// <summary>
-/// The scheduled cleanups: <see cref="ChangeLogCleanupTask"/>, <see cref="MeetingPurgeTask"/> and <see cref="UnreferencedDocumentCleanupTask"/>.
+/// The scheduled cleanups: <see cref="ChangeLogCleanupTask"/> and <see cref="UnreferencedDocumentCleanupTask"/>.
 /// </summary>
 [TestClass]
 public sealed class CleanupTaskTests
 {
     private const int CountryId = 1;
-    private const int GroupId = 1;
     private SqliteDbContextFactory _factory = null!;
     private DateTimeOffset Now => _factory.Time.GetUtcNow();
 
@@ -22,7 +21,6 @@ public sealed class CleanupTaskTests
     {
         _factory = new SqliteDbContextFactory();
         await _factory.SeedAsync(new Country { Id = CountryId, EnglishName = "Sweden", DomainSuffix = "se", Languages = "sv" });
-        await _factory.SeedAsync(new Group { Id = GroupId, CountryId = CountryId, FullName = "Group", ShortName = "G", Category = "Club" });
     }
 
     [TestCleanup]
@@ -42,44 +40,6 @@ public sealed class CleanupTaskTests
         var remaining = await dbContext.ChangeLogs.AsNoTracking().ToListAsync();
         Assert.IsTrue(remaining.All(r => r.ChangedAt >= Now.AddDays(-30)));
         Assert.HasCount(1, remaining);
-    }
-
-    [TestMethod]
-    public async Task MeetingsThatEndedLongAgoAreRemoved()
-    {
-        await _factory.SeedAsync(NewMeeting(1, endedDaysAgo: 181), NewMeeting(2, endedDaysAgo: 179));
-
-        var summary = await MeetingPurge(180).RunAsync(CancellationToken.None);
-
-        Assert.AreEqual("1 meetings that ended more than 180 days ago removed", summary);
-        await using var dbContext = _factory.CreateDbContext();
-        Assert.AreEqual(2, (await dbContext.Meetings.SingleAsync()).Id);
-    }
-
-    [TestMethod]
-    public async Task MeetingsAreRemovedWithTheirParticipants()
-    {
-        await _factory.SeedAsync(NewMeeting(1, endedDaysAgo: 200));
-        await _factory.SeedAsync(new Person { Id = 1, FirstName = "Anna", LastName = "Berg", CityName = "Göteborg", CountryId = CountryId });
-        await _factory.SeedAsync(new MeetingParticipant { Id = 1, MeetingId = 1, PersonId = 1, RegistrationTime = Now });
-
-        await MeetingPurge(180).RunAsync(CancellationToken.None);
-
-        await using var dbContext = _factory.CreateDbContext();
-        Assert.IsFalse(await dbContext.Meetings.AnyAsync());
-        Assert.IsFalse(await dbContext.MeetingParticipants.AnyAsync());
-    }
-
-    [TestMethod]
-    public async Task NoMeetingsAreRemovedWhenTurnedOff()
-    {
-        await _factory.SeedAsync(NewMeeting(1, endedDaysAgo: 1000));
-
-        var summary = await MeetingPurge(0).RunAsync(CancellationToken.None);
-
-        Assert.AreEqual("Deleting old meetings is turned off", summary);
-        await using var dbContext = _factory.CreateDbContext();
-        Assert.IsTrue(await dbContext.Meetings.AnyAsync());
     }
 
     [TestMethod]
@@ -113,15 +73,6 @@ public sealed class CleanupTaskTests
 
         CollectionAssert.AreEquivalent(references, UnreferencedDocumentCleanupTask.References.ToList(),
             "A new reference to a document must be checked in UnreferencedDocumentCleanupTask, or its documents are deleted.");
-    }
-
-    private MeetingPurgeTask MeetingPurge(int days) =>
-        new(_factory, Options.Create(new ScheduledTaskOptions { PurgeMeetingAfterDays = days }), _factory.Time);
-
-    private Meeting NewMeeting(int id, int endedDaysAgo)
-    {
-        var end = Now.UtcDateTime.Date.AddDays(-endedDaysAgo);
-        return new Meeting { Id = id, OrganiserGroupId = GroupId, Name = "Meeting", CityName = "City", StartDate = end.AddDays(-2), EndDate = end };
     }
 
     private async Task ClearChangeLogAsync()

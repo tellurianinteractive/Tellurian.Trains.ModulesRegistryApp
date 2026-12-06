@@ -62,6 +62,7 @@ public partial class ModulesDbContext : DbContext
     public virtual DbSet<StationTrack> StationTracks { get; set; }
     public virtual DbSet<User> Users { get; set; }
     public virtual DbSet<UserActivity> UserActivities { get; set; }
+    public virtual DbSet<UserLogin> UserLogins { get; set; }
     public virtual DbSet<Vehicle> Vehicles { get; set; }
     public virtual DbSet<VehicleOperator> VehicleOperators { get; set; }
     public virtual DbSet<WiFredThrottle> WiFredThrottles { get; set; }
@@ -133,6 +134,7 @@ public partial class ModulesDbContext : DbContext
         modelBuilder.MapStationTrack();
         modelBuilder.MapUser();
         modelBuilder.MapUserActivity();
+        modelBuilder.MapUserLogin();
         modelBuilder.MapVehicle();
         modelBuilder.MapVehicleInteroperability();
         modelBuilder.MapVehicleOperator();

@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.0.6
+Released 2026-12-06
+- Maintenance update.
 ## Release 2.0.5
 Released 2026-12-05
 - The meetings list shows the venue's name and place from its locality, with a map link when it has a position.
