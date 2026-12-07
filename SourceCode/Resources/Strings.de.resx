@@ -2145,6 +2145,9 @@
   <data name="SelectOrModifyLayoutParticipation" xml:space="preserve">
     <value>Teilnahme an der Anlage auswählen oder ändern</value>
   </data>
+  <data name="RegisterPersonName" xml:space="preserve">
+    <value>Anmeldung für {0}</value>
+  </data>
   <data name="SelectPersonToRegister" xml:space="preserve">
     <value>Wähle die Person aus, die Du registrieren möchtest</value>
   </data>
@@ -2915,9 +2918,6 @@
   </data>
   <data name="Coordinates_Error" xml:space="preserve">
     <value>Gib Breiten- und Längengrad an, zum Beispiel 57.182900, 14.047400.</value>
-  </data>
-  <data name="UsedByGroup" xml:space="preserve">
-    <value>Genutzt von Gruppe</value>
   </data>
   <data name="VisibleOnlyToGroup" xml:space="preserve">
     <value>Nur für Gruppe sichtbar</value>

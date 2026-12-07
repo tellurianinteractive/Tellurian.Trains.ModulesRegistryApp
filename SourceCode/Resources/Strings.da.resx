@@ -2145,6 +2145,9 @@
   <data name="SelectOrModifyLayoutParticipation" xml:space="preserve">
     <value>Vælg eller rediger deltagelse i baner</value>
   </data>
+  <data name="RegisterPersonName" xml:space="preserve">
+    <value>Tilmelding for {0}</value>
+  </data>
   <data name="SelectPersonToRegister" xml:space="preserve">
     <value>Vælg den person, der skal registreres</value>
   </data>
@@ -2915,9 +2918,6 @@
   </data>
   <data name="Coordinates_Error" xml:space="preserve">
     <value>Angiv breddegrad og længdegrad, for eksempel 57.182900, 14.047400.</value>
-  </data>
-  <data name="UsedByGroup" xml:space="preserve">
-    <value>Bruges af gruppe</value>
   </data>
   <data name="VisibleOnlyToGroup" xml:space="preserve">
     <value>Kun synlig for gruppe</value>

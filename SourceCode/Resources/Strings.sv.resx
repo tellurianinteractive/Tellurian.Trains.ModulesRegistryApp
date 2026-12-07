@@ -2145,6 +2145,9 @@
   <data name="SelectOrModifyLayoutParticipation" xml:space="preserve">
     <value>Välj eller ändra deltagande i banor</value>
   </data>
+  <data name="RegisterPersonName" xml:space="preserve">
+    <value>Anmälan för {0}</value>
+  </data>
   <data name="SelectPersonToRegister" xml:space="preserve">
     <value>Välj person att registrera</value>
   </data>
@@ -2915,9 +2918,6 @@
   </data>
   <data name="Coordinates_Error" xml:space="preserve">
     <value>Ange latitud och longitud, till exempel 57.182900, 14.047400.</value>
-  </data>
-  <data name="UsedByGroup" xml:space="preserve">
-    <value>Används av grupp</value>
   </data>
   <data name="VisibleOnlyToGroup" xml:space="preserve">
     <value>Synlig endast för grupp</value>

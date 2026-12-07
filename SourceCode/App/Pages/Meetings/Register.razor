@@ -134,6 +134,10 @@ else
         {
             <EditTemplate Item="Form" FormName="participant" OnValidSubmit="SaveAsync" ShowSaveButton="MayEdit">
                 <Inputs>
+                    @if (PersonToRegister is not null)
+                    {
+                        <h3>@string.Format(Localizer["RegisterPersonName"], PersonToRegister.Name())</h3>
+                    }
                     <h3>@Localizer["Days"]</h3>
                     <AppCheckGroup>
                         @if (Meeting.DaysCount() > 0) { <AppInputCheck @bind-Value="Form!.Day1" Label="@Meeting.Day(1).AsLocalized()" /> }
@@ -212,6 +216,7 @@ else
     ClaimsPrincipal? Principal;
     Meeting? Meeting;
     MeetingParticipant? Participant;
+    Person? PersonToRegister;
     IEnumerable<ListboxItem>? CountryItems;
     IEnumerable<LayoutParticipation> LayoutParticipations = [];
     int CountryId;
@@ -242,6 +247,8 @@ else
         if (personId > 0)
         {
             Participant = await MeetingService.FindParticipantAsync(Principal, MeetingId, personId) ?? Meeting.DefaultParticipant(personId);
+            // A new registration shows whom it is for (not set on the participant: saving adds it with its whole graph).
+            if (Participant.Id == 0) PersonToRegister = await MeetingService.FindPersonToRegisterAsync(Principal, MeetingId, personId);
             LayoutParticipations = Participant.Id > 0 ? Meeting.Layouts.Where(l => l.IsRegistrationPermitted).Select(l => new LayoutParticipation(l, Participant)).ToList() : [];
             // On a POST, Form holds the posted values, also when they are invalid and the form is shown again.
             Form ??= Participant.AsFormData();

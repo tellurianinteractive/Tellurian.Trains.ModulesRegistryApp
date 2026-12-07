@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.2
+Released 2026-12-07
+- Registering a person for a meeting shows the selected person's name.
 ## Release 2.1.1
 Released 2026-12-06
 - Global administrators can transfer a group's module to any person or another group, also in another country.

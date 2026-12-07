@@ -2145,6 +2145,9 @@
   <data name="SelectOrModifyLayoutParticipation" xml:space="preserve">
     <value>Select or modify layout participation</value>
   </data>
+  <data name="RegisterPersonName" xml:space="preserve">
+    <value>Registration for {0}</value>
+  </data>
   <data name="SelectPersonToRegister" xml:space="preserve">
     <value>Select person to register</value>
   </data>
@@ -2915,9 +2918,6 @@
   </data>
   <data name="Coordinates_Error" xml:space="preserve">
     <value>Give latitude and longitude, for example 57.182900, 14.047400.</value>
-  </data>
-  <data name="UsedByGroup" xml:space="preserve">
-    <value>Used by group</value>
   </data>
   <data name="VisibleOnlyToGroup" xml:space="preserve">
     <value>Visible only to group</value>

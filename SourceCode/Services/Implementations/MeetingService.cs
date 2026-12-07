@@ -297,6 +297,18 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
         return null;
     }
 
+    /// <summary>
+    /// The person to register for a meeting, so that a new registration shows whom it is for:
+    /// the user, or anyone for those who manage the meeting's participants.
+    /// </summary>
+    public async Task<Person?> FindPersonToRegisterAsync(ClaimsPrincipal? principal, int meetingId, int personId)
+    {
+        if (!principal.IsAuthenticated() || personId <= 0) return null;
+        await using var dbContext = await Factory.CreateDbContextAsync();
+        if (personId != principal.PersonId() && !await dbContext.MayManageMeetingParticipantsAsync(principal, meetingId)) return null;
+        return await dbContext.People.AsNoTracking().SingleOrDefaultAsync(p => p.Id == personId).ConfigureAwait(false);
+    }
+
     public async Task<(int Count, string Message, MeetingParticipant? Entity)> SaveAsync(ClaimsPrincipal? principal, MeetingParticipant entity)
     {
         if (principal.IsAuthenticated() && !principal.IsReadOnly())
