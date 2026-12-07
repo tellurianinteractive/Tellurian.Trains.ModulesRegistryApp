@@ -19,6 +19,7 @@ public class Meeting
     {
         Layouts = new HashSet<Layout>();
         Participants = new HashSet<MeetingParticipant>();
+        PurchaseableItems = new HashSet<MeetingPurchaseableItem>();
     }
 
     public int Id { get; set; }
@@ -56,6 +57,7 @@ public class Meeting
     public virtual Locality VenueLocality { get; set; }
     public virtual ICollection<Layout> Layouts { get; set; }
     public virtual ICollection<MeetingParticipant> Participants { get; set; }
+    public virtual ICollection<MeetingPurchaseableItem> PurchaseableItems { get; set; }
 }
 
 #nullable enable

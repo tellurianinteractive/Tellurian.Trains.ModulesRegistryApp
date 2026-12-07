@@ -62,6 +62,7 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
              .Include(m => m.VenueLocality) // A venue is seen by everyone (LocalityQueryExtensions).
              .Include(m => m.Participants).ThenInclude(p => p.Person).ThenInclude(p => p.Country)
              .Include(m => m.Participants).ThenInclude(p => p.LayoutParticipations).ThenInclude(lp => lp.Layout).ThenInclude(ms => ms.PrimaryModuleStandard).ThenInclude(pms => pms.Scale)
+             .Include(m => m.PurchaseableItems.OrderBy(i => i.LayoutId).ThenBy(i => i.Category).ThenBy(i => i.Description))
             .ReadOnlySingleOrDefaultAsync(m => m.Id == id);
     }
 
@@ -198,6 +199,8 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
         {
             var existing = await dbContext.Layouts.Include(l => l.LayoutParticipants).Where(l => l.Id == layoutId && l.MeetingId == meetingId).SingleOrDefaultAsync();
             if (existing is null) return (-1).DeleteResult();
+            // Orders are kept as long as their meeting, so a layout with ordered items stays.
+            if (await dbContext.MeetingParticipantPurchasedItems.AnyAsync(p => p.MeetingPurchaseableItem.LayoutId == layoutId)) return (0, Resources.Strings.OrderedItemCannotBeDeleted);
             dbContext.Layouts.Remove(existing);
             var result = await dbContext.SaveChangesAsync();
 
@@ -205,6 +208,57 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
         }
         return principal.NotAuthorized<Layout>();
     }
+
+    #region Purchaseable items
+
+    /// <summary>
+    /// Saves an item the meeting's participants can buy, for the meeting's organisers only. An item stays with its meeting. A local price
+    /// is kept only when the meeting's country has a currency other than the euro (<see cref="CountryExtensions.LocalCurrency"/>), and
+    /// only days within the meeting. An item for a layout's participants must be for a layout of the same meeting.
+    /// </summary>
+    public async Task<(int Count, string Message, MeetingPurchaseableItem? Entity)> SavePurchaseableItemAsync(ClaimsPrincipal? principal, MeetingPurchaseableItem entity)
+    {
+        entity.CorrectInput(); // Corrected, not validated (EntityCorrectionExtensions).
+        await using var dbContext = await Factory.CreateDbContextAsync();
+        if (!await dbContext.IsMeetingOrganiserAsync(principal, entity.MeetingId)) return (0, Resources.Strings.NotAuthorized, entity);
+        var meeting = await dbContext.Meetings.Where(m => m.Id == entity.MeetingId).Select(m => new { m.StartDate, m.EndDate, m.OrganiserGroup.Country.Currency }).SingleAsync();
+        if (CountryExtensions.LocalCurrencyOf(meeting.Currency) is null) entity.ItemPriceLocal = null;
+        entity.KeepDaysWithin((meeting.EndDate.Date - meeting.StartDate.Date).Days + 1);
+        if (entity.LayoutId.HasValue && !await dbContext.Layouts.AnyAsync(l => l.Id == entity.LayoutId && l.MeetingId == entity.MeetingId))
+            return (0, Resources.Strings.NotAuthorized, entity); // Only a layout of the same meeting.
+        if (entity.Id == 0)
+        {
+            dbContext.MeetingPurchaseableItems.Add(entity);
+            return (await dbContext.SaveChangesAsync()).SaveResult(entity);
+        }
+        var existing = await dbContext.MeetingPurchaseableItems.SingleOrDefaultAsync(i => i.Id == entity.Id);
+        if (existing is null) return principal.NothingToUpdate<MeetingPurchaseableItem>();
+        if (existing.MeetingId != entity.MeetingId) return (0, Resources.Strings.NotAuthorized, entity);
+        dbContext.Entry(existing).CurrentValues.SetValues(entity);
+        if (dbContext.Entry(existing).State == EntityState.Unchanged) return (-1).SaveResult(existing);
+        return (await dbContext.SaveChangesAsync()).SaveResult(existing);
+    }
+
+    /// <summary>The meeting's items that participants have ordered, which can't be deleted.</summary>
+    public async Task<IReadOnlySet<int>> OrderedItemIdsAsync(int meetingId)
+    {
+        await using var dbContext = await Factory.CreateDbContextAsync();
+        return (await dbContext.MeetingParticipantPurchasedItems.Where(p => p.MeetingPurchaseableItem.MeetingId == meetingId).Select(p => p.MeetingPurchaseableItemId).Distinct().ToListAsync()).ToHashSet();
+    }
+
+    /// <summary>Deletes an item of the meeting, for the meeting's organisers only, while nobody has ordered it.</summary>
+    public async Task<(int Count, string? Message)> DeletePurchaseableItemAsync(ClaimsPrincipal? principal, int meetingId, int itemId)
+    {
+        await using var dbContext = await Factory.CreateDbContextAsync();
+        if (!await dbContext.IsMeetingOrganiserAsync(principal, meetingId)) return principal.NotAuthorized<MeetingPurchaseableItem>();
+        var existing = await dbContext.MeetingPurchaseableItems.SingleOrDefaultAsync(i => i.Id == itemId && i.MeetingId == meetingId);
+        if (existing is null) return (-1).DeleteResult();
+        if (await dbContext.MeetingParticipantPurchasedItems.AnyAsync(p => p.MeetingPurchaseableItemId == itemId)) return (0, Resources.Strings.OrderedItemCannotBeDeleted);
+        dbContext.MeetingPurchaseableItems.Remove(existing);
+        return (await dbContext.SaveChangesAsync()).DeleteResult();
+    }
+
+    #endregion
 
     /// <summary>A meeting may be deleted by its organisers while nobody is registered for any of its layouts.</summary>
     public async Task<bool> MayDeleteAsync(ClaimsPrincipal? principal, int meetingId)

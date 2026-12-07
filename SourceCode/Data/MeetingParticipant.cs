@@ -11,6 +11,7 @@ public class MeetingParticipant
     public MeetingParticipant()
     {
         LayoutParticipations = new HashSet<LayoutParticipant>();
+        PurchasedItems = new HashSet<MeetingParticipantPurchasedItem>();
     }
     public int Id { get; set; }
     public int PersonId { get; set; }
@@ -32,6 +33,7 @@ public class MeetingParticipant
     public virtual Person Person { get; set; }
     public virtual Meeting Meeting { get; set; }
     public virtual ICollection<LayoutParticipant> LayoutParticipations { get; set; }
+    public virtual ICollection<MeetingParticipantPurchasedItem> PurchasedItems { get; set; }
 }
 
 public static class MeetingParticipantMapping

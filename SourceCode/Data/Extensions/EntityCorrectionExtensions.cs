@@ -208,6 +208,22 @@ public static class EntityCorrectionExtensions
         }
     }
 
+    extension(MeetingPurchaseableItem item)
+    {
+        public void CorrectInput()
+        {
+            item.Description = item.Description.Corrected(TextCase.Sentence, Optional);
+            item.EnglishDescription = item.EnglishDescription.Corrected(TextCase.Sentence, Optional);
+            if (!Enum.IsDefined((MeetingPurchaseableItemCategory)item.Category)) item.Category = (int)MeetingPurchaseableItemCategory.Other;
+            item.ItemPriceEuro = decimal.Round(item.ItemPriceEuro, 2);
+            item.ItemPriceLocal = item.ItemPriceLocal.HasValue ? decimal.Round(item.ItemPriceLocal.Value, 2) : null;
+            if (item.ItemPriceLocal == 0) item.ItemPriceLocal = null; // Zero as "not given".
+            item.NumberAvailable = item.NumberAvailable.OrNullIfZero(); // Zero as no limit.
+            item.MaxPerParticipant = item.MaxPerParticipant.OrNullIfZero();
+            item.LayoutId = item.LayoutId.OrNullIfZero(); // Zero as all participants.
+        }
+    }
+
     extension(Layout layout)
     {
         public void CorrectInput()

@@ -28,6 +28,8 @@ CREATE TRIGGER [DeleteLayout] ON [Layout] INSTEAD OF DELETE
 AS
 BEGIN
     DELETE FROM [LayoutParticipant] WHERE [LayoutId] IN (SELECT Id FROM DELETED)
+    DELETE FROM [MeetingParticipantPurchasedItem] WHERE [MeetingPurchaseableItemId] IN (SELECT Id FROM [MeetingPurchaseableItem] WHERE [LayoutId] IN (SELECT Id FROM DELETED))
+    DELETE FROM [MeetingPurchaseableItem] WHERE [LayoutId] IN (SELECT Id FROM DELETED)
     DELETE FROM [Layout] WHERE Id IN (SELECT Id FROM DELETED)
     
 END

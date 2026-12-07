@@ -1,0 +1,116 @@
+@page "/Meetings/{id:int}/PurchaseableItems/Edit"
+
+@attribute [Authorize(Policy = "User")]
+@* Static SSR: the items a meeting's participants can buy, with Add, Edit and Delete for the meeting's organisers. Delete is a link
+   that adds ?delete={item id}, which shows a confirmation with a POST form; MeetingService deletes only for meeting organisers, and
+   only items nobody has ordered, so ordered items have no Delete. *@
+
+@inject IStringLocalizer<Strings> Localizer
+@inject NavigationManager Navigator
+@inject MeetingService MeetingService
+
+<PageHeading Label="PurchaseableItems" Context="@Meeting" IconClass="@FontAwesome.PurchaseableItem" BackHref="@($"Meetings/{Id}/Edit")" />
+@if (Meeting is not null)
+{
+    @if (ItemToDelete is not null)
+    {
+        <div class="alert alert-warning mt-2" role="alert">
+            <form method="post" @formname="delete-item" @onsubmit="DeleteItemAsync" data-enhance>
+                <AntiforgeryToken />
+                <input type="hidden" name="DeleteItemId" value="@ItemToDelete.Id" />
+                <strong>@Localizer["Delete"] @ItemToDelete.DisplayName(Meeting.OrganiserGroup?.Country)?</strong>
+                <AppButton Label="Delete" IsSubmit="true" IconName="@FontAwesome.Delete" AlwaysShowLabel="true" />
+                <AppButton Label="Cancel" Href="@SelfHref" AlwaysShowLabel="true" />
+            </form>
+        </div>
+    }
+    @if (MayEdit)
+    {
+        <div>
+            <AppButton Label="Add" Href="@ItemHref(0)" />
+        </div>
+    }
+    <TableTemplate Items="Meeting.PurchaseableItems" HideNoRecordsToDisplay="true">
+        <TableHeader>
+            <th>@Localizer["Category"]</th>
+            <th>@Localizer["Description"]</th>
+            <th>@Localizer["ForParticipantsIn"]</th>
+            <th>@Localizer["AvailableDays"]</th>
+            <th class="text-end">@Localizer["Price"] EUR</th>
+            @if (LocalCurrency is not null)
+            {
+                <th class="text-end">@Localizer["Price"] @LocalCurrency</th>
+            }
+            <th class="text-end">@Localizer["NumberAvailable"]</th>
+            <th class="text-end">@Localizer["MaxPerParticipant"]</th>
+            <th>@Localizer["IsMandatory"]</th>
+            <th>@Localizer["LastRefundableDate"]</th>
+            <th>@Localizer["Actions"]</th>
+        </TableHeader>
+        <RowTemplate Context="item">
+            <td>@item.CategoryName</td>
+            <td>
+                @item.Description
+                @if (item.EnglishDescription.HasValue)
+                {
+                    <br /><i>@item.EnglishDescription</i>
+                }
+            </td>
+            <td>@(item.LayoutId.HasValue ? Meeting.Layouts.FirstOrDefault(l => l.Id == item.LayoutId).DescriptionWithName() : Localizer["AllParticipants"])</td>
+            <td>@Meeting.AvailableDaysText(item, Localizer["WholeMeeting"])</td>
+            <td class="text-end">@item.ItemPriceEuro.ToString("N2")</td>
+            @if (LocalCurrency is not null)
+            {
+                <td class="text-end">@item.ItemPriceLocal?.ToString("N2")</td>
+            }
+            <td class="text-end">@(item.NumberAvailable?.ToString() ?? Localizer["Unlimited"])</td>
+            <td class="text-end">@(item.MaxPerParticipant?.ToString() ?? Localizer["Unlimited"])</td>
+            <td>@item.IsMandatory.AsYesOrNo()</td>
+            <td>@(item.LastRefundableDate?.ToString("d") ?? Localizer["NoLimit"])</td>
+            <td>
+                @if (MayEdit)
+                {
+                    <AppButton Label="Edit" Href="@ItemHref(item.Id)" />
+                    @if (!OrderedItemIds.Contains(item.Id))
+                    {
+                        <AppButton Label="Delete" Href="@($"{SelfHref}?delete={item.Id}")" />
+                    }
+                }
+            </td>
+        </RowTemplate>
+    </TableTemplate>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    [Parameter] public int Id { get; set; }
+    [SupplyParameterFromQuery(Name = "delete")] private int? DeleteId { get; set; }
+    [SupplyParameterFromForm(FormName = "delete-item")] private int DeleteItemId { get; set; }
+
+    ClaimsPrincipal? Principal;
+    Meeting? Meeting;
+    bool MayEdit;
+    IReadOnlySet<int> OrderedItemIds = new HashSet<int>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Principal = await AuthenticationStateTask.GetClaimsPrincipalAsync();
+        Meeting = Id > 0 ? await MeetingService.FindByIdAsync(Id) : null;
+        if (Meeting is not null) MayEdit = await MeetingService.IsAdministratorOrMeetingOrganiser(Principal, Meeting.Id);
+        if (MayEdit) OrderedItemIds = await MeetingService.OrderedItemIdsAsync(Meeting!.Id);
+    }
+
+    string? LocalCurrency => Meeting?.OrganiserGroup?.Country.LocalCurrency();
+    MeetingPurchaseableItem? ItemToDelete => MayEdit && DeleteId > 0 && !OrderedItemIds.Contains(DeleteId.Value) ? Meeting?.PurchaseableItems.FirstOrDefault(i => i.Id == DeleteId) : null;
+    string SelfHref => $"Meetings/{Id}/PurchaseableItems/Edit";
+    string ItemHref(int id) => $"Meetings/{Id}/PurchaseableItems/{id}";
+
+    async Task DeleteItemAsync()
+    {
+        if (Meeting is null || !Meeting.PurchaseableItems.Any(i => i.Id == DeleteItemId)) return;
+        var deleted = (await MeetingService.DeletePurchaseableItemAsync(Principal, Meeting.Id, DeleteItemId)).Count > 0;
+        HttpContext.SetFlashMessage(deleted ? "DeletedSuccessfully" : "DeleteFailed", deleted);
+        Navigator.NavigateTo(SelfHref);
+    }
+}

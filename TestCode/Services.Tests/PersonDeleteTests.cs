@@ -166,6 +166,23 @@ public sealed class PersonDeleteTests
     }
 
     [TestMethod]
+    public async Task OrdersForAPastMeetingPreventDelete()
+    {
+        // A participant is deleted only with the meeting, so its orders are kept as long as the meeting.
+        await _factory.SeedAsync(new MeetingParticipant { Id = 1, MeetingId = PastMeeting, PersonId = ThePerson, RegistrationTime = DateTimeOffset.Now });
+        await _factory.SeedAsync(new MeetingPurchaseableItem { Id = 1, MeetingId = PastMeeting, Category = (int)MeetingPurchaseableItemCategory.Meal, ItemPriceEuro = 10 });
+        await _factory.SeedAsync(new MeetingParticipantPurchasedItem { Id = 1, MeetingParticipantId = 1, MeetingPurchaseableItemId = 1, ItemPriceEuro = 10, OrderedTime = DateTimeOffset.Now });
+        var target = NewService();
+
+        var deletion = (await target.GetDeletionAsync(CountryAdministrator, ThePerson))!;
+
+        Assert.IsFalse(deletion.MayDelete);
+        Assert.AreEqual(string.Format(ModulesRegistry.Resources.Strings.PersonHasOrdersForMeeting, "Meeting 1 2025"), deletion.Obstacles.Single());
+        Assert.AreEqual(0, (await target.DeleteAsync(CountryAdministrator, ThePerson)).Count);
+        Assert.IsNotNull(await _factory.FindAsync<MeetingParticipantPurchasedItem>(1));
+    }
+
+    [TestMethod]
     public async Task RegistrationForUpcomingMeetingPreventsDelete()
     {
         await _factory.SeedAsync(new MeetingParticipant { Id = 1, MeetingId = UpcomingMeeting, PersonId = ThePerson, RegistrationTime = DateTimeOffset.Now });

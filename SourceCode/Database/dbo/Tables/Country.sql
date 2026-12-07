@@ -7,6 +7,7 @@
     [PhoneNumber]  SMALLINT NOT NULL,
     [TimeZoneName] NVARCHAR (50) NULL,
     [IsFullySupported] BIT NOT NULL DEFAULT 0, 
+    [Currency]     NCHAR (3)     NULL,
     CONSTRAINT [PK_Country] PRIMARY KEY CLUSTERED ([Id] ASC)
 );
 

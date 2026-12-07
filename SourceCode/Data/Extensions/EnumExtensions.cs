@@ -38,6 +38,11 @@ public static class EnumExtensions
     public static IEnumerable<ListboxItem> MeetingTypeListboxItems() =>
         Enum.GetValues<MeetingType>().Select(value => new ListboxItem((int)value, AppTexts.Find(value.ToString()) ?? value.ToString()));
 
+    public static IEnumerable<ListboxItem> MeetingPurchaseableItemCategoryListboxItems() =>
+        Enum.GetValues<MeetingPurchaseableItemCategory>().Select(value => new ListboxItem((int)value, AppTexts.Find(value.ToString()) ?? value.ToString()));
+    public static string MeetingPurchaseableItemCategory(this int id) =>
+        Enum.IsDefined((MeetingPurchaseableItemCategory)id) ? AppTexts.Find(((MeetingPurchaseableItemCategory)id).ToString()) ?? ((MeetingPurchaseableItemCategory)id).ToString() : string.Empty;
+
     public static IEnumerable<ListboxItem> ThemesListboxItems() =>
         Enum.GetValues<Theme>().Select(value => new ListboxItem((int)value, AppTexts.Find(value.ToString()) ?? value.ToString()));
 

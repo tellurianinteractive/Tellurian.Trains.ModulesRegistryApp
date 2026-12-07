@@ -33,6 +33,8 @@
     /// that an empty year means no start or end year and that the year itself is included.
     /// </summary>
     [Parameter] public YearPeriodEnd? PeriodEnd { get; set; }
+    /// <summary>A resource key for what an empty field means, shown in the field while it is empty (<c>Unlimited</c>).</summary>
+    [Parameter] public string? EmptyLabel { get; set; }
 
     protected override bool TryParseValueFromString(string? value, [MaybeNullWhen(false)] out TValue result, [NotNullWhen(false)] out string? validationErrorMessage)
     {
@@ -91,7 +93,7 @@
         return string.Format($"{{0:{Format}}} {{1}}", value, Unit);
     }
 
-    string? Placeholder => PeriodEnd.HasValue ? Localizer["YearEmptyPlaceholder"].Value : null;
+    string? Placeholder => PeriodEnd.HasValue ? Localizer["YearEmptyPlaceholder"].Value : EmptyLabel is null ? null : Localizer[EmptyLabel].Value;
     string? Tooltip => PeriodEnd switch
     {
         YearPeriodEnd.From => Localizer["YearFromEmptyTooltip"].Value,

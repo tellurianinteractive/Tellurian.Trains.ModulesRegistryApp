@@ -88,6 +88,37 @@ else
             }
 
 
+            @if (Meeting.PurchaseableItems.Count > 0)
+            {
+                <h4>@Localizer["PurchaseableItems"]</h4>
+                <TableTemplate Items="@Meeting.PurchaseableItems">
+                    <TableHeader>
+                        <th>@Localizer["MeetingPurchaseableItem"]</th>
+                        <th>@Localizer["ForParticipantsIn"]</th>
+                        <th>@Localizer["AvailableDays"]</th>
+                        <th class="text-end">@Localizer["Price"] EUR</th>
+                        @if (LocalCurrency is not null)
+                        {
+                            <th class="text-end">@Localizer["Price"] @LocalCurrency</th>
+                        }
+                        <th>@Localizer["IsMandatory"]</th>
+                        <th>@Localizer["LastRefundableDate"]</th>
+                    </TableHeader>
+                    <RowTemplate Context="item">
+                        <td>@item.DisplayName(Meeting.OrganiserGroup.Country)</td>
+                        <td>@(item.LayoutId.HasValue ? Meeting.Layouts.FirstOrDefault(l => l.Id == item.LayoutId).DescriptionWithName() : Localizer["AllParticipants"])</td>
+                        <td>@Meeting.AvailableDaysText(item, Localizer["WholeMeeting"])</td>
+                        <td class="text-end">@item.ItemPriceEuro.ToString("N2")</td>
+                        @if (LocalCurrency is not null)
+                        {
+                            <td class="text-end">@item.ItemPriceLocal?.ToString("N2")</td>
+                        }
+                        <td>@item.IsMandatory.AsYesOrNo()</td>
+                        <td>@(item.LastRefundableDate?.ToString("d") ?? Localizer["NoLimit"])</td>
+                    </RowTemplate>
+                </TableTemplate>
+            }
+
             <MarkdownView Label="Details" Markdown="@Meeting.Details" />
             <MarkdownView Label="Accomodation" Markdown="@Meeting.Accomodation" />
             <MarkdownView Label="Food" Markdown="@Meeting.Food" />
@@ -114,6 +145,8 @@ else
     }
 
 
+
+    string? LocalCurrency => Meeting?.OrganiserGroup?.Country.LocalCurrency();
 
     string LayoutsHref(int id) => $"meetings/{id}/layouts/view";
 

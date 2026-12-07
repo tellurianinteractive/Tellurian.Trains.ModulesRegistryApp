@@ -14,7 +14,7 @@ public sealed class DatabaseSchemaTests
     /// </summary>
     private static readonly string[] TablesWithoutEntity =
     [
-        "Timetable", "TimetabledVehicle", "VehicleProvider", "MeetingPurchaseableItem", "MeetingParticipantPurchasedItem",
+        "Timetable", "TimetabledVehicle", "VehicleProvider",
         "VehicleFeature",
     ];
 

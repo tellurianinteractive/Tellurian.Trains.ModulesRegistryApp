@@ -42,6 +42,7 @@ public static class FontAwesome
     public const string People = "fa fa-user-friends";
     public const string Preview = "fa fa-print";
     public const string Print = "fa fa-print";
+    public const string PurchaseableItem = "fa fa-shopping-cart";
     public const string Question = "fa fa-question-circle";
     public const string Region = "fa fa-shield-alt";
     public const string Register = "fa fa-user-plus";
@@ -113,6 +114,7 @@ public static class FontAwesome
             {nameof(OperationLocations), OperationLocations },
             {nameof(People), People },
             {nameof(Print), Print },
+            {nameof(PurchaseableItem), PurchaseableItem },
             {nameof(Preview), Preview },
             {nameof(Question), Question },
             {nameof(Region), Region },

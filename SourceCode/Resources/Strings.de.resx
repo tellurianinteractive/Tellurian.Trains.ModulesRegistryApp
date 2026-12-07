@@ -123,6 +123,9 @@
   <data name="Accept" xml:space="preserve">
     <value>Akzeptieren</value>
   </data>
+  <data name="Accommodation" xml:space="preserve">
+    <value>Unterkunft</value>
+  </data>
   <data name="Accomodation" xml:space="preserve">
     <value>Unterkunft</value>
   </data>
@@ -164,6 +167,9 @@
   </data>
   <data name="AllDays" xml:space="preserve">
     <value>Alle Tage</value>
+  </data>
+  <data name="AllParticipants" xml:space="preserve">
+    <value>Alle Teilnehmer</value>
   </data>
   <data name="AllWordsMustBeginWithCapitalLetter" xml:space="preserve">
     <value>alle Wörter müssen mit einem Großbuchstaben beginnen</value>
@@ -212,6 +218,12 @@
   </data>
   <data name="Available" xml:space="preserve">
     <value>Verfügbar</value>
+  </data>
+  <data name="AvailableDays" xml:space="preserve">
+    <value>Tage</value>
+  </data>
+  <data name="AvailableDaysHint" xml:space="preserve">
+    <value>Kreuzen Sie die Tage an, an denen das Angebot gekauft werden kann, z. B. ein Mittagessen pro Tag. Ohne angekreuzten Tag wird es einmal für das ganze Treffen gekauft.</value>
   </data>
   <data name="AvailableModules" xml:space="preserve">
     <value>Verfügbare Module</value>
@@ -345,17 +357,62 @@
   <data name="CityName" xml:space="preserve">
     <value>Ort</value>
   </data>
+  <data name="EnglishDescription" xml:space="preserve">
+    <value>Beschreibung auf Englisch</value>
+  </data>
+  <data name="ForParticipantsIn" xml:space="preserve">
+    <value>Für Teilnehmer an</value>
+  </data>
+  <data name="IsMandatory" xml:space="preserve">
+    <value>Verpflichtend</value>
+  </data>
   <data name="LanguageTaggedTextExample" xml:space="preserve">
     <value>[de] Eingang auf der Rückseite [en] Entrance at the back</value>
   </data>
   <data name="LanguageTaggedTextHint" xml:space="preserve">
     <value>Die Beschreibung kann in mehreren Sprachen geschrieben werden: Setzen Sie den Sprachcode in eckigen Klammern vor den Text jeder Sprache, etwa [de] Deutscher Text [en] Englischer Text. Text vor dem ersten Code wird in allen Sprachen angezeigt. Leser sehen ihre eigene Sprache, sonst Englisch, sonst die erste. Codes: en, de, da, sv, nb.</value>
   </data>
+  <data name="LastRefundableDate" xml:space="preserve">
+    <value>Erstattungsfähig bis</value>
+  </data>
+  <data name="LocalPrice" xml:space="preserve">
+    <value>Preis in Landeswährung</value>
+  </data>
+  <data name="MaxPerParticipant" xml:space="preserve">
+    <value>Max. pro Teilnehmer</value>
+  </data>
+  <data name="Meal" xml:space="preserve">
+    <value>Mahlzeit</value>
+  </data>
+  <data name="MeetingPurchaseableItem" xml:space="preserve">
+    <value>Angebot</value>
+  </data>
+  <data name="Merchandise" xml:space="preserve">
+    <value>Fanartikel</value>
+  </data>
   <data name="NearCity" xml:space="preserve">
     <value>bei {0}</value>
   </data>
   <data name="NearCityName" xml:space="preserve">
     <value>In der Nähe von</value>
+  </data>
+  <data name="NoLimit" xml:space="preserve">
+    <value>Unbegrenzt</value>
+  </data>
+  <data name="NumberAvailable" xml:space="preserve">
+    <value>Anzahl verfügbar</value>
+  </data>
+  <data name="OrderedItemCannotBeDeleted" xml:space="preserve">
+    <value>Das Angebot wurde bestellt und kann nicht gelöscht werden.</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Sonstiges</value>
+  </data>
+  <data name="ParticipationFee" xml:space="preserve">
+    <value>Teilnahmegebühr</value>
+  </data>
+  <data name="PersonHasOrdersForMeeting" xml:space="preserve">
+    <value>Hat Bestellungen für {0}, die so lange wie das Treffen bleiben.</value>
   </data>
   <data name="PostalName" xml:space="preserve">
     <value>Ort</value>
@@ -437,6 +494,12 @@
   </data>
   <data name="Containers" xml:space="preserve">
     <value>Container</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Preis</value>
+  </data>
+  <data name="PurchaseableItems" xml:space="preserve">
+    <value>Angebote</value>
   </data>
   <data name="Trainsets" xml:space="preserve">
     <value>Zugsets</value>
@@ -2273,6 +2336,12 @@
   </data>
   <data name="RangeAttribute_Error" xml:space="preserve">
     <value>"{0}" muss zwischen {1} und {2} liegen</value>
+  </data>
+  <data name="Unlimited" xml:space="preserve">
+    <value>Unbegrenzt</value>
+  </data>
+  <data name="WholeMeeting" xml:space="preserve">
+    <value>Ganzes Treffen</value>
   </data>
   <data name="YearEmptyPlaceholder" xml:space="preserve">
     <value>Keine Grenze</value>

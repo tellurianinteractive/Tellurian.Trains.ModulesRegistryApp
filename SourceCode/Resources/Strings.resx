@@ -123,6 +123,9 @@
   <data name="Accept" xml:space="preserve">
     <value>Accept</value>
   </data>
+  <data name="Accommodation" xml:space="preserve">
+    <value>Accommodation</value>
+  </data>
   <data name="Accomodation" xml:space="preserve">
     <value>Accomodation</value>
   </data>
@@ -164,6 +167,9 @@
   </data>
   <data name="AllDays" xml:space="preserve">
     <value>All days</value>
+  </data>
+  <data name="AllParticipants" xml:space="preserve">
+    <value>All participants</value>
   </data>
   <data name="AllWordsMustBeginWithCapitalLetter" xml:space="preserve">
     <value>all words must begin with a capital letter</value>
@@ -212,6 +218,12 @@
   </data>
   <data name="Available" xml:space="preserve">
     <value>Available</value>
+  </data>
+  <data name="AvailableDays" xml:space="preserve">
+    <value>Days</value>
+  </data>
+  <data name="AvailableDaysHint" xml:space="preserve">
+    <value>Check the days the item can be bought, such as a lunch each day. With no day checked, it is bought once for the whole meeting.</value>
   </data>
   <data name="AvailableModules" xml:space="preserve">
     <value>Available modules</value>
@@ -345,17 +357,62 @@
   <data name="CityName" xml:space="preserve">
     <value>City name</value>
   </data>
+  <data name="EnglishDescription" xml:space="preserve">
+    <value>Description in English</value>
+  </data>
+  <data name="ForParticipantsIn" xml:space="preserve">
+    <value>For participants in</value>
+  </data>
+  <data name="IsMandatory" xml:space="preserve">
+    <value>Mandatory</value>
+  </data>
   <data name="LanguageTaggedTextExample" xml:space="preserve">
     <value>[en] Entrance at the back [de] Eingang auf der Rückseite</value>
   </data>
   <data name="LanguageTaggedTextHint" xml:space="preserve">
     <value>The description may be written in several languages: put the language code in brackets before each language's text, such as [en] English text [de] German text. Text before the first code is shown in every language. Readers see their own language, or else English, or else the first one. Codes: en, de, da, sv, nb.</value>
   </data>
+  <data name="LastRefundableDate" xml:space="preserve">
+    <value>Refundable until</value>
+  </data>
+  <data name="LocalPrice" xml:space="preserve">
+    <value>Local price</value>
+  </data>
+  <data name="MaxPerParticipant" xml:space="preserve">
+    <value>Max per participant</value>
+  </data>
+  <data name="Meal" xml:space="preserve">
+    <value>Meal</value>
+  </data>
+  <data name="MeetingPurchaseableItem" xml:space="preserve">
+    <value>Item for sale</value>
+  </data>
+  <data name="Merchandise" xml:space="preserve">
+    <value>Merchandise</value>
+  </data>
   <data name="NearCity" xml:space="preserve">
     <value>near {0}</value>
   </data>
   <data name="NearCityName" xml:space="preserve">
     <value>Nearby city</value>
+  </data>
+  <data name="NoLimit" xml:space="preserve">
+    <value>No limit</value>
+  </data>
+  <data name="NumberAvailable" xml:space="preserve">
+    <value>Number available</value>
+  </data>
+  <data name="OrderedItemCannotBeDeleted" xml:space="preserve">
+    <value>The item has been ordered and can't be deleted.</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="ParticipationFee" xml:space="preserve">
+    <value>Participation fee</value>
+  </data>
+  <data name="PersonHasOrdersForMeeting" xml:space="preserve">
+    <value>Has orders for {0}, which are kept as long as the meeting.</value>
   </data>
   <data name="PostalName" xml:space="preserve">
     <value>Postal town</value>
@@ -437,6 +494,12 @@
   </data>
   <data name="Containers" xml:space="preserve">
     <value>Containers</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="PurchaseableItems" xml:space="preserve">
+    <value>Items for sale</value>
   </data>
   <data name="Trainsets" xml:space="preserve">
     <value>Trainsets</value>
@@ -2273,6 +2336,12 @@
   </data>
   <data name="RangeAttribute_Error" xml:space="preserve">
     <value>"{0}" must be between {1} and {2}</value>
+  </data>
+  <data name="Unlimited" xml:space="preserve">
+    <value>Unlimited</value>
+  </data>
+  <data name="WholeMeeting" xml:space="preserve">
+    <value>Whole meeting</value>
   </data>
   <data name="YearEmptyPlaceholder" xml:space="preserve">
     <value>No limit</value>

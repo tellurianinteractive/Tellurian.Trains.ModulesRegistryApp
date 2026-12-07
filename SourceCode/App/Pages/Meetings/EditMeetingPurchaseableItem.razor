@@ -1,0 +1,114 @@
+@page "/Meetings/{meetingid:int}/PurchaseableItems/{id:int}"
+
+@attribute [Authorize(Policy = "User")]
+@* Static SSR form: an item a meeting's participants can buy, posted as MeetingPurchaseableItemFormData. Saved only by the meeting's
+   organisers (MeetingService); others see the form without Save. The local price is shown only when the meeting's country has a
+   currency other than the euro. An item may be only for the participants of one of the meeting's layouts. The days are the meeting's days; with none checked, the item is for the whole meeting. An empty number available is no limit. After saving, a redirect to the list of items; the result is a one-time message. *@
+
+@using ModulesRegistry.Forms.Meetings
+
+@inject IStringLocalizer<Strings> Localizer
+@inject NavigationManager Navigator
+@inject MeetingService MeetingService
+
+<PageHeading Context="Existing" ObjectName="MeetingPurchaseableItem" IconClass="@FontAwesome.PurchaseableItem" PageAction="Id.ToAddOrEditPageAction()" BackHref="@BackHref" />
+
+@if (FailureMessage is not null)
+{
+    <ActionMessage Label="@FailureMessage" AlertType="stop" />
+}
+
+<EditTemplate Item="Form" FormName="purchaseable-item" OnValidSubmit="SaveAsync" ShowSaveButton="MayEdit">
+    <Inputs>
+        <AppFormRow>
+            <AppInputSelect Width="2" @bind-Value="Form!.Category" Label="Category" Items="CategoryItems" ShowPleaseSelect="true" />
+            <AppInputSelectNullable Width="2" @bind-Value="Form!.LayoutId" Label="ForParticipantsIn" Items="LayoutItems" ShowNoneOption="true" NoneLabel="AllParticipants" />
+            <AppInputText Width="4" @bind-Value="Form!.Description" Label="Description" />
+            <AppInputText Width="4" @bind-Value="Form!.EnglishDescription" Label="EnglishDescription" />
+        </AppFormRow>
+        <AppFormRow>
+            <AppInputNumber TValue="decimal" Width="2" @bind-Value="Form!.ItemPriceEuro" Label="Price" Step="0.01" Unit="EUR" />
+            @if (LocalCurrency is not null)
+            {
+                <AppInputNumber TValue="decimal?" Width="2" @bind-Value="Form!.ItemPriceLocal" Label="LocalPrice" Step="0.01" Unit="@LocalCurrency" />
+            }
+            <AppInputNumber TValue="int?" Width="2" @bind-Value="Form!.NumberAvailable" Label="NumberAvailable" EmptyLabel="Unlimited" />
+            <AppInputNumber TValue="int?" Width="2" @bind-Value="Form!.MaxPerParticipant" Label="MaxPerParticipant" EmptyLabel="Unlimited" />
+            <AppInputDateNullable Width="2" @bind-Value="Form!.LastRefundableDate" Label="LastRefundableDate" />
+        </AppFormRow>
+        <AppCheckGroup>
+            <AppInputCheck Label="IsMandatory" @bind-Value="Form!.IsMandatory" />
+        </AppCheckGroup>
+        @if (Meeting is not null)
+        {
+            <h4>@Localizer["AvailableDays"]</h4>
+            <ActionMessage AlertType="info" Label="AvailableDaysHint" />
+            <AppCheckGroup>
+                @if (Meeting.DaysCount() > 0) { <AppInputCheck @bind-Value="Form!.Day1" Label="@Meeting.Day(1).AsLocalized()" /> }
+                @if (Meeting.DaysCount() > 1) { <AppInputCheck @bind-Value="Form!.Day2" Label="@Meeting.Day(2).AsLocalized()" /> }
+                @if (Meeting.DaysCount() > 2) { <AppInputCheck @bind-Value="Form!.Day3" Label="@Meeting.Day(3).AsLocalized()" /> }
+                @if (Meeting.DaysCount() > 3) { <AppInputCheck @bind-Value="Form!.Day4" Label="@Meeting.Day(4).AsLocalized()" /> }
+                @if (Meeting.DaysCount() > 4) { <AppInputCheck @bind-Value="Form!.Day5" Label="@Meeting.Day(5).AsLocalized()" /> }
+                @if (Meeting.DaysCount() > 5) { <AppInputCheck @bind-Value="Form!.Day6" Label="@Meeting.Day(6).AsLocalized()" /> }
+            </AppCheckGroup>
+        }
+    </Inputs>
+</EditTemplate>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    [Parameter] public int Id { get; set; }
+    [Parameter] public int MeetingId { get; set; }
+    [SupplyParameterFromForm(FormName = "purchaseable-item")] private MeetingPurchaseableItemFormData? Form { get; set; }
+
+    static readonly IEnumerable<ListboxItem> CategoryItems = EnumExtensions.MeetingPurchaseableItemCategoryListboxItems().ToList();
+    ClaimsPrincipal? Principal;
+    Meeting? Meeting;
+    MeetingPurchaseableItem? Existing;
+    bool MayEdit;
+    string? FailureMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Principal = await AuthenticationStateTask.GetClaimsPrincipalAsync();
+        Meeting = MeetingId > 0 ? await MeetingService.FindByIdAsync(MeetingId) : null;
+        if (Meeting is null)
+        {
+            Form = null; // Shows "no records"; also when a form was posted.
+            return;
+        }
+        if (Id > 0)
+        {
+            Existing = Meeting.PurchaseableItems.SingleOrDefault(i => i.Id == Id);
+            if (Existing is null)
+            {
+                Form = null;
+                return;
+            }
+        }
+        MayEdit = await MeetingService.IsAdministratorOrMeetingOrganiser(Principal, Meeting.Id);
+        // On a POST, Form holds the posted values, also when they are invalid and the form is shown again.
+        Form ??= (Existing ?? new MeetingPurchaseableItem { MeetingId = MeetingId }).AsFormData();
+    }
+
+    string? LocalCurrency => Meeting?.OrganiserGroup?.Country.LocalCurrency();
+    IEnumerable<ListboxItem> LayoutItems => Meeting?.Layouts.Select(l => new ListboxItem(l.Id, l.DescriptionWithName())).ToList() ?? [];
+    string BackHref => $"Meetings/{MeetingId}/PurchaseableItems/Edit";
+
+    async Task SaveAsync()
+    {
+        if (Form is null || Meeting is null || !MayEdit) return;
+        // Edit: only the form's fields change on the loaded item (Migration chapter C.4, the data-loss rule).
+        var item = Form.AsEntity(Existing, meetingId: Meeting.Id);
+        var (count, message, _) = await MeetingService.SavePurchaseableItemAsync(Principal, item);
+        if (count == 0)
+        {
+            FailureMessage = message;
+            return;
+        }
+        if (count > 0) HttpContext.SetFlashMessage("Saved", FlashMessageLevel.Success);
+        else HttpContext.SetFlashMessage("NoModification", FlashMessageLevel.Info);
+        Navigator.NavigateTo(BackHref);
+    }
+}

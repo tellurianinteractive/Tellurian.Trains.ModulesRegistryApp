@@ -123,6 +123,9 @@
   <data name="Accept" xml:space="preserve">
     <value>Akseptere</value>
   </data>
+  <data name="Accommodation" xml:space="preserve">
+    <value>Overnatting</value>
+  </data>
   <data name="Accomodation" xml:space="preserve">
     <value>Overnatting</value>
   </data>
@@ -164,6 +167,9 @@
   </data>
   <data name="AllDays" xml:space="preserve">
     <value>Alle dager</value>
+  </data>
+  <data name="AllParticipants" xml:space="preserve">
+    <value>Alle deltakere</value>
   </data>
   <data name="AllWordsMustBeginWithCapitalLetter" xml:space="preserve">
     <value>alle ord må begynne med stor bokstav</value>
@@ -212,6 +218,12 @@
   </data>
   <data name="Available" xml:space="preserve">
     <value>Tilgjengelig</value>
+  </data>
+  <data name="AvailableDays" xml:space="preserve">
+    <value>Dager</value>
+  </data>
+  <data name="AvailableDaysHint" xml:space="preserve">
+    <value>Kryss av dagene varen kan kjøpes, for eksempel en lunsj hver dag. Uten noen dag avkrysset kjøpes den én gang for hele treffet.</value>
   </data>
   <data name="AvailableModules" xml:space="preserve">
     <value>Tilgjengelige moduler</value>
@@ -345,17 +357,62 @@
   <data name="CityName" xml:space="preserve">
     <value>Stednavn</value>
   </data>
+  <data name="EnglishDescription" xml:space="preserve">
+    <value>Beskrivelse på engelsk</value>
+  </data>
+  <data name="ForParticipantsIn" xml:space="preserve">
+    <value>For deltakere i</value>
+  </data>
+  <data name="IsMandatory" xml:space="preserve">
+    <value>Obligatorisk</value>
+  </data>
   <data name="LanguageTaggedTextExample" xml:space="preserve">
     <value>[nb] Inngang på baksiden [en] Entrance at the back</value>
   </data>
   <data name="LanguageTaggedTextHint" xml:space="preserve">
     <value>Beskrivelsen kan skrives på flere språk: sett språkkoden i hakeparenteser foran hvert språks tekst, for eksempel [nb] Norsk tekst [en] Engelsk tekst. Tekst før den første koden vises på alle språk. Lesere ser sitt eget språk, ellers engelsk, ellers det første. Koder: en, de, da, sv, nb.</value>
   </data>
+  <data name="LastRefundableDate" xml:space="preserve">
+    <value>Kan refunderes til og med</value>
+  </data>
+  <data name="LocalPrice" xml:space="preserve">
+    <value>Lokal pris</value>
+  </data>
+  <data name="MaxPerParticipant" xml:space="preserve">
+    <value>Maks. per deltaker</value>
+  </data>
+  <data name="Meal" xml:space="preserve">
+    <value>Måltid</value>
+  </data>
+  <data name="MeetingPurchaseableItem" xml:space="preserve">
+    <value>Vare til salgs</value>
+  </data>
+  <data name="Merchandise" xml:space="preserve">
+    <value>Profilartikler</value>
+  </data>
   <data name="NearCity" xml:space="preserve">
     <value>nær {0}</value>
   </data>
   <data name="NearCityName" xml:space="preserve">
     <value>Nærliggende sted</value>
+  </data>
+  <data name="NoLimit" xml:space="preserve">
+    <value>Ingen grense</value>
+  </data>
+  <data name="NumberAvailable" xml:space="preserve">
+    <value>Antall tilgjengelig</value>
+  </data>
+  <data name="OrderedItemCannotBeDeleted" xml:space="preserve">
+    <value>Varen er bestilt og kan ikke slettes.</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Annet</value>
+  </data>
+  <data name="ParticipationFee" xml:space="preserve">
+    <value>Deltakeravgift</value>
+  </data>
+  <data name="PersonHasOrdersForMeeting" xml:space="preserve">
+    <value>Har bestillinger til {0}, som beholdes like lenge som treffet.</value>
   </data>
   <data name="PostalName" xml:space="preserve">
     <value>Poststed</value>
@@ -437,6 +494,12 @@
   </data>
   <data name="Containers" xml:space="preserve">
     <value>Containere</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Pris</value>
+  </data>
+  <data name="PurchaseableItems" xml:space="preserve">
+    <value>Varer til salgs</value>
   </data>
   <data name="Trainsets" xml:space="preserve">
     <value>Togsett</value>
@@ -2273,6 +2336,12 @@
   </data>
   <data name="RangeAttribute_Error" xml:space="preserve">
     <value>"{0}" må være mellom {1} og {2}</value>
+  </data>
+  <data name="Unlimited" xml:space="preserve">
+    <value>Ubegrenset</value>
+  </data>
+  <data name="WholeMeeting" xml:space="preserve">
+    <value>Hele treffet</value>
   </data>
   <data name="YearEmptyPlaceholder" xml:space="preserve">
     <value>Ingen grense</value>

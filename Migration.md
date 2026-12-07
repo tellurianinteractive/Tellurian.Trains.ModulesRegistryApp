@@ -249,7 +249,7 @@ Groundwork for 4.1 and 3.4 (2026-11-14, not released on its own): the `Region` f
 
 | 5.9 | DATETIMEOFFSET analysis (read-only, can be done any time) | Conclusion documented in D.4 | D.4 |
 
-**Kept, not used by the app yet (decided 2026-11-23):** the columns `Vehicle.ModelImage`, `.VehicleType`, `.EnginePowerUnit`, `StationCustomerCargo.OperatorId`, `.EmptyReturn`, `.MatchReturn`, `Group.ApiKey`, `Country.TimeZoneName`, `CargoDirection.IsInternational`, `VehicleOperator.ApprovedByPersonId` and `.ApprovedDateTime` (shadow properties), and the tables `Timetable`, `TimetabledVehicle`, `VehicleProvider`, `MeetingPurchaseableItem` and `MeetingParticipantPurchasedItem` (no entity, listed in `DatabaseSchemaTests`). Not decided: `Vehicle.SellingPrice`.
+**Kept, not used by the app yet (decided 2026-11-23):** the columns `Vehicle.ModelImage`, `.VehicleType`, `.EnginePowerUnit`, `StationCustomerCargo.OperatorId`, `.EmptyReturn`, `.MatchReturn`, `Group.ApiKey`, `Country.TimeZoneName`, `CargoDirection.IsInternational`, `VehicleOperator.ApprovedByPersonId` and `.ApprovedDateTime` (shadow properties), and the tables `Timetable`, `TimetabledVehicle` and `VehicleProvider` (no entity, listed in `DatabaseSchemaTests`). `MeetingPurchaseableItem` and `MeetingParticipantPurchasedItem` got their entities on 2026-12-07, redesigned while empty: the items a meeting's organisers offer its participants, and the participants' orders. Not decided: `Vehicle.SellingPrice`.
 
 
 ### Stage 6: PostgreSQL (optional, decided later)

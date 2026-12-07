@@ -40,6 +40,8 @@ public partial class ModulesDbContext : DbContext
     public virtual DbSet<Meeting> Meetings { get; set; }
     public virtual DbSet<MeetingAdministrator> MeetingAdministrators { get; set; }
     public virtual DbSet<MeetingParticipant> MeetingParticipants { get; set; }
+    public virtual DbSet<MeetingParticipantPurchasedItem> MeetingParticipantPurchasedItems { get; set; }
+    public virtual DbSet<MeetingPurchaseableItem> MeetingPurchaseableItems { get; set; }
     public virtual DbSet<Module> Modules { get; set; }
     public virtual DbSet<ModuleEndProfile> ModuleEndProfiles { get; set; }
     public virtual DbSet<ModuleExit> ModuleExits { get; set; }
@@ -113,6 +115,8 @@ public partial class ModulesDbContext : DbContext
         modelBuilder.MapMeeting();
         modelBuilder.MapMeetingAdministrator();
         modelBuilder.MapMeetingParticipant();
+        modelBuilder.MapMeetingParticipantPurchasedItem();
+        modelBuilder.MapMeetingPurchaseableItem();
         modelBuilder.MapModule();
         modelBuilder.MapModuleEndProfile();
         modelBuilder.MapModuleExit();

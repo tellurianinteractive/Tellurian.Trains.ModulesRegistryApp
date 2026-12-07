@@ -30,6 +30,8 @@ internal sealed class PersonDeletionPlan
     public List<GroupMember> GroupMembers { get; private set; } = [];
     public List<MeetingParticipant> MeetingParticipants { get; private set; } = [];
     public List<LayoutParticipant> LayoutParticipants { get; private set; } = [];
+    /// <summary>The person's orders for meetings, which keep the person from being deleted.</summary>
+    public List<MeetingParticipantPurchasedItem> PurchasedItems { get; private set; } = [];
     public List<Layout> LayoutsAsContact { get; private set; } = [];
     public List<Vehicle> Vehicles { get; private set; } = [];
     public List<WiFredThrottle> WiFredThrottles { get; private set; } = [];
@@ -53,6 +55,7 @@ internal sealed class PersonDeletionPlan
             GroupMembers = await dbContext.GroupMembers.Include(gm => gm.Group).Where(gm => gm.PersonId == personId).ToListAsync(cancellationToken),
             MeetingParticipants = await dbContext.MeetingParticipants.Include(mp => mp.Meeting).Where(mp => mp.PersonId == personId).ToListAsync(cancellationToken),
             LayoutParticipants = await dbContext.LayoutParticipants.Where(lp => lp.PersonId == personId || lp.MeetingParticipant.PersonId == personId).ToListAsync(cancellationToken),
+            PurchasedItems = await dbContext.MeetingParticipantPurchasedItems.Where(p => p.MeetingParticipant.PersonId == personId).ToListAsync(cancellationToken),
             LayoutsAsContact = await dbContext.Layouts.Include(l => l.Meeting).Where(l => l.ContactPersonId == personId).ToListAsync(cancellationToken),
             Vehicles = await dbContext.Vehicles.Where(v => v.OwningPersonId == personId).ToListAsync(cancellationToken),
             WiFredThrottles = await dbContext.WiFredThrottles.Where(w => w.OwningPersonId == personId).ToListAsync(cancellationToken),
@@ -209,6 +212,11 @@ internal sealed class PersonDeletionPlan
         foreach (var participant in MeetingParticipants.Where(mp => mp.CancellationTime is null && mp.Meeting.EndDate >= today))
         {
             Obstacles.Add(string.Format(Strings.PersonIsRegisteredForUpcomingMeeting, MeetingName(participant.Meeting)));
+        }
+        // Orders are kept as long as their meeting: a participant is deleted only with the meeting.
+        foreach (var meeting in MeetingParticipants.Where(mp => PurchasedItems.Any(p => p.MeetingParticipantId == mp.Id)).Select(mp => mp.Meeting).Distinct())
+        {
+            Obstacles.Add(string.Format(Strings.PersonHasOrdersForMeeting, MeetingName(meeting)));
         }
     }
 
