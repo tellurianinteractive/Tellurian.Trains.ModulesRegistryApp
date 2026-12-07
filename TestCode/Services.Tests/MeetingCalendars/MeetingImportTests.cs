@@ -9,8 +9,8 @@ namespace ModulesRegistry.Services.Tests.MeetingCalendars;
 
 /// <summary>
 /// Importing an external calendar's meetings (<see cref="MeetingImportService"/>): each meeting once, linked to one already in the
-/// Registry when it is the same meeting, added as planned with the FREMO group of its country otherwise, and cancelled when the
-/// calendar cancels it. The cases are from the first comparison with FREMO's calendar, 2026-12-07.
+/// Registry when it is the same meeting, added approved or planned as in the calendar with the FREMO group of its country otherwise,
+/// and cancelled or approved when the calendar does so. The cases are from the first comparison with FREMO's calendar, 2026-12-07.
 /// </summary>
 [TestClass]
 public sealed class MeetingImportTests
@@ -119,6 +119,32 @@ public sealed class MeetingImportTests
     }
 
     [TestMethod]
+    public async Task AnApprovedMeetingIsAddedAsApproved()
+    {
+        await Importer.ImportAsync([External("1597", "AT", "H0ellenfahrt", "Haag", null, new(2027, 3, 19), new(2027, 3, 23)) with { IsApproved = true }], Today);
+        Assert.AreEqual((int)MeetingStatus.Approved, (await ImportedAsync("1597")).Status);
+    }
+
+    [TestMethod]
+    public async Task APlannedMeetingIsApprovedWhenTheCalendarApprovesItLater()
+    {
+        var external = External("1597", "AT", "H0ellenfahrt", "Haag", null, new(2027, 3, 19), new(2027, 3, 23));
+        await Importer.ImportAsync([external], Today);
+        var result = await Importer.ImportAsync([external with { IsApproved = true }], Today);
+        Assert.AreEqual(1, result.Approved);
+        Assert.AreEqual((int)MeetingStatus.Approved, (await ImportedAsync("1597")).Status);
+    }
+
+    [TestMethod]
+    public async Task AnApprovedMeetingIsNotMadePlannedAgain()
+    {
+        var external = External("1597", "AT", "H0ellenfahrt", "Haag", null, new(2027, 3, 19), new(2027, 3, 23));
+        await Importer.ImportAsync([external with { IsApproved = true }], Today);
+        await Importer.ImportAsync([external], Today);
+        Assert.AreEqual((int)MeetingStatus.Approved, (await ImportedAsync("1597")).Status);
+    }
+
+    [TestMethod]
     public async Task ACountryWithoutFremoGroupGetsOne()
     {
         var result = await Importer.ImportAsync([
@@ -190,7 +216,7 @@ public sealed class MeetingImportTests
             External("1556", "DE", "9. FREMO-USA-Wintertreffen Süd", "Waldenburg", null, new(2027, 1, 2), new(2027, 1, 6))];
         await Importer.ImportAsync(meetings, Today);
         var again = await Importer.ImportAsync(meetings, Today);
-        Assert.AreEqual("0 added, 0 linked, 0 cancelled, 0 without country", again.ToString());
+        Assert.AreEqual("0 added, 0 linked, 0 cancelled, 0 approved, 0 without country", again.ToString());
         Assert.AreEqual(5, await MeetingCountAsync());
     }
 

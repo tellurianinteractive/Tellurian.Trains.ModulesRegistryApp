@@ -18,6 +18,7 @@ public sealed class MeetingFormTests
         StartDate = new DateTime(2027, 3, 1), EndDate = new DateTime(2027, 3, 4), LatestArrivalTimeWithModules = new TimeOnly(10, 0),
         EarliestDepartureTimeWithModules = new TimeOnly(14, 0), Status = (int)MeetingStatus.Planned, MeetingType = (int)MeetingType.ModuleMeeting,
         Details = "# Details", Accomodation = "Hotel", Food = "Lunch", ExternalLink = "https://example.com", AccessKey = Guid.NewGuid(),
+        NearCityName = "Kil", Scales = "H0, N",
     };
 
     private static MeetingFormData ValidForm()
@@ -36,6 +37,19 @@ public sealed class MeetingFormTests
         var actual = Existing().AsFormData().AsEntity(Existing());
         foreach (var property in typeof(Meeting).GetProperties().Where(p => p.CanWrite && p.Name != nameof(Meeting.AccessKey) && (p.PropertyType.IsValueType || p.PropertyType == typeof(string))))
             Assert.AreEqual(property.GetValue(expected), property.GetValue(actual), property.Name);
+    }
+
+    [TestMethod]
+    public void TheScalesChangeOnlyForThoseWhoMayEditThem()
+    {
+        var form = ValidForm();
+        form.Scales = "N, 0";
+        Assert.AreEqual("H0, N", form.AsEntity(Existing()).Scales);
+        form.MayEditScales = true;
+        form.Scales = " N,0 , N ,";
+        Assert.AreEqual("N, 0", form.AsEntity(Existing()).Scales, "Trimmed, each once.");
+        form.Scales = "";
+        Assert.IsNull(form.AsEntity(Existing()).Scales);
     }
 
     [TestMethod]
@@ -61,13 +75,23 @@ public sealed class MeetingFormTests
     public void ValidFormHasNoErrors() => Assert.IsEmpty(InvalidMembers(ValidForm()));
 
     [TestMethod]
-    public void AModuleMeetingNeedsArrivalAndDepartureTimes()
+    public void AModuleMeetingWithLayoutsNeedsArrivalAndDepartureTimes()
     {
         var form = ValidForm();
+        form.HasLayouts = true;
         form.LatestArrivalTimeWithModules = null;
         form.EarliestDepartureTimeWithModules = null;
         CollectionAssert.AreEquivalent(new[] { nameof(MeetingFormData.LatestArrivalTimeWithModules), nameof(MeetingFormData.EarliestDepartureTimeWithModules) }, InvalidMembers(form));
         form.MeetingType = (int)MeetingType.ClubEvent;
+        Assert.IsEmpty(InvalidMembers(form));
+    }
+
+    [TestMethod]
+    public void AModuleMeetingWithoutLayoutsNeedsNoTimes()
+    {
+        var form = ValidForm();
+        form.LatestArrivalTimeWithModules = null;
+        form.EarliestDepartureTimeWithModules = null;
         Assert.IsEmpty(InvalidMembers(form));
     }
 

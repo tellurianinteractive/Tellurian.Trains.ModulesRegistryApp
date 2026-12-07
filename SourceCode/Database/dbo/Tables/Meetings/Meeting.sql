@@ -20,6 +20,7 @@
     [VenueLocalityId]      INT NULL,
     [ExternalUid]          VARCHAR(100) NULL,
     [Scales]               NVARCHAR(50) NULL,
+    [NearCityName]         NVARCHAR(50) NULL,
     CONSTRAINT [PK_Meeting] PRIMARY KEY CLUSTERED ([Id] ASC),
     CONSTRAINT [FK_Meeting_Group] FOREIGN KEY ([OrganiserGroupId]) REFERENCES [dbo].[Group] ([Id]),
     CONSTRAINT [FK_Meeting_GroupDomain] FOREIGN KEY ([GroupDomainId]) REFERENCES [dbo].[GroupDomain] ([Id]),

@@ -155,7 +155,7 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
         return principal.SaveNotAuthorised<Meeting>();
 
         // A registered venue must be a locality marked as venue in the organiser's country (a venue already stored is kept as it is).
-        // Its name and city become the meeting's venue and city, so the texts follow the venue.
+        // Its name, city and nearby city become the meeting's, so the texts follow the venue.
         static async Task<bool> ApplyVenueAsync(ModulesDbContext dbContext, Meeting entity)
         {
             if (entity.VenueLocalityId is not int venueId) return true;
@@ -168,6 +168,7 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
             if (venue is null) return false;
             entity.CityName = venue.PostalName.Truncated(50);
             entity.VenueName = venue.Name.Truncated(50);
+            entity.NearCityName = venue.NearCityName?.Truncated(Meeting.NearCityNameMaxLength);
             entity.Name = entity.Name.AsCorrectedMeetingName(entity.StartDate, entity.EndDate, venue.PostalName, venue.Name, venue.NearCityName).Name;
             return true;
         }

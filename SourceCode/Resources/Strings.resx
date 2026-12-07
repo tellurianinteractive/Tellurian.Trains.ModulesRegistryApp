@@ -3183,4 +3183,16 @@
   <data name="TrackCountOrEmptyAttribute_Error" xml:space="preserve">
     <value>"{0}" must be from 1 to 20, or empty</value>
   </data>
+  <data name="AllCountries" xml:space="preserve">
+    <value>All countries</value>
+  </data>
+  <data name="Scandinavia" xml:space="preserve">
+    <value>Scandinavia</value>
+  </data>
+  <data name="Scales" xml:space="preserve">
+    <value>Scales</value>
+  </data>
+  <data name="EasternEurope" xml:space="preserve">
+    <value>Eastern Europe</value>
+  </data>
 </root>

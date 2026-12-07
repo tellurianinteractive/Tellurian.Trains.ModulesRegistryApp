@@ -43,7 +43,7 @@ public sealed class FremoMeetingCalendarTests
         UID:FREMONET-MEETING-0000001999
         SUMMARY:Not listed
         LOCATION:Somewhere
-        STATUS:CONFIRMED
+        STATUS:TENTATIVE
         DTSTART;VALUE=DATE:20270301
         DTEND;VALUE=DATE:20270302
         END:VEVENT
@@ -136,6 +136,7 @@ public sealed class FremoMeetingCalendarTests
         Assert.AreEqual(new DateOnly(2026, 12, 29), andijk.EndDate);
         Assert.Contains("meeting%5D=1645", andijk.Link!);
         Assert.AreEqual("Industrie modules zijn welkom.", andijk.Details, "No markup from another site.");
+        Assert.IsTrue(andijk.IsApproved, "Confirmed in the calendar.");
 
         var bundesbahnzeit = meetings.Single(m => m.Uid.EndsWith("1652"));
         Assert.AreEqual("DK", bundesbahnzeit.CountryCode, "Found by the title.");
@@ -144,6 +145,7 @@ public sealed class FremoMeetingCalendarTests
 
         Assert.IsTrue(meetings.Single(m => m.Uid.EndsWith("1587")).IsCancelled);
         Assert.IsNull(meetings.Single(m => m.Uid.EndsWith("1999")).CountryCode, "Not on any page.");
+        Assert.IsFalse(meetings.Single(m => m.Uid.EndsWith("1999")).IsApproved, "Tentative in the calendar.");
     }
 
     [TestMethod]

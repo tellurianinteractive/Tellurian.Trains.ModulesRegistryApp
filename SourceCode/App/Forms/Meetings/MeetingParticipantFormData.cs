@@ -7,7 +7,7 @@ namespace ModulesRegistry.Forms.Meetings;
 
 /// <summary>
 /// A meeting participant's days and times (Migration step 3.6). The meeting and the person come from the page's address. At least one
-/// day must be checked (server only); the days between the first and last checked day are filled in when saved, as the interactive
+/// day must be checked (server only), and the times when the meeting has layouts (<see cref="HasLayouts"/>, server only); the days between the first and last checked day are filled in when saved, as the interactive
 /// form did when a box was checked. The days have no display names: their labels are the meeting's days.
 /// </summary>
 [ValidatableType]
@@ -20,18 +20,26 @@ public class MeetingParticipantFormData : IValidatableObject
     public bool Day5 { get; set; }
     public bool Day6 { get; set; }
 
+    /// <summary>Whether the meeting has layouts, set by the page before validation, never posted.</summary>
+    public bool HasLayouts { get; set; }
+
     [Display(Name = "LatestArrivalTime")]
-    [Required]
     public TimeOnly? LatestArrivalTime { get; set; }
 
     [Display(Name = "EarliestDepartureTime")]
-    [Required]
     public TimeOnly? EarliestDepartureTime { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (!(Day1 || Day2 || Day3 || Day4 || Day5 || Day6))
             yield return new ValidationResult(Strings.SelectAtLeastOneDay, [nameof(Day1)]);
+        if (HasLayouts)
+        {
+            if (LatestArrivalTime is null)
+                yield return new ValidationResult(string.Format(Strings.RequiredAttribute_Error, Strings.LatestArrivalTime), [nameof(LatestArrivalTime)]);
+            if (EarliestDepartureTime is null)
+                yield return new ValidationResult(string.Format(Strings.RequiredAttribute_Error, Strings.EarliestDepartureTime), [nameof(EarliestDepartureTime)]);
+        }
     }
 }
 

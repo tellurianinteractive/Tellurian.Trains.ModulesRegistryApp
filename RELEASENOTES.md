@@ -1,6 +1,12 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.4
+Released 2026-12-07
+- FREMO's meetings get the status Approved when FREMO has approved them, otherwise Planned.
+- The meetings list can be filtered on one or more countries, or on Scandinavia or Eastern Europe.
+- Arrival and departure times are only required for meetings with layouts.
+- Meetings can have a nearby city, and country administrators can edit a meeting's scales.
 ## Release 2.1.3
 Released 2026-12-07
 - End profiles can be marked as the default for their scale, width and number of tracks.

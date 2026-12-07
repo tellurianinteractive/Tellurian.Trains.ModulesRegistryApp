@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Validation;
 using ModulesRegistry.Data;
+using ModulesRegistry.Data.Extensions;
 using ModulesRegistry.Forms.Validation;
 using ModulesRegistry.Resources;
 using System.ComponentModel.DataAnnotations;
@@ -8,8 +9,8 @@ namespace ModulesRegistry.Forms.Meetings;
 
 /// <summary>
 /// The fields of the meeting form (Migration step 3.6). The meeting's id comes from the page's address. The display names and the
-/// messages are resource keys; the attributes are also checked in the browser. Only the server checks that a module meeting has the
-/// arrival and departure times, and that a changed start date is not more than a week ago (<see cref="StoredStartDate"/>). An end
+/// messages are resource keys; the attributes are also checked in the browser. Only the server checks that a module meeting with
+/// layouts (<see cref="HasLayouts"/>) has the arrival and departure times, and that a changed start date is not more than a week ago (<see cref="StoredStartDate"/>). An end
 /// date before the start date is corrected when saved.
 /// </summary>
 [ValidatableType]
@@ -22,6 +23,12 @@ public class MeetingFormData : IValidatableObject
 
     /// <summary>The stored start date, set by the page before validation, never posted; null for a new meeting.</summary>
     public DateTime? StoredStartDate { get; set; }
+
+    /// <summary>Whether the meeting has layouts, set by the page before validation, never posted; false for a new meeting.</summary>
+    public bool HasLayouts { get; set; }
+
+    /// <summary>Whether the user may change the scales (country and global administrators), set by the page, never posted.</summary>
+    public bool MayEditScales { get; set; }
 
     /// <summary>Today, set by the page before validation (the app's time provider).</summary>
     public DateTime Today { get; set; } = DateTime.Today;
@@ -51,6 +58,17 @@ public class MeetingFormData : IValidatableObject
     [StringLength(50)]
     [OrdinaryText]
     public string CityName { get; set; } = string.Empty;
+
+    [Display(Name = "NearCityName")]
+    [StringLength(Meeting.NearCityNameMaxLength)]
+    [OrdinaryText]
+    public string? NearCityName { get; set; }
+
+    /// <summary>The scales as text ("H0, N"), changed only when <see cref="MayEditScales"/>; with layouts, theirs are shown instead.</summary>
+    [Display(Name = "Scales")]
+    [StringLength(Meeting.ScalesMaxLength)]
+    [OrdinaryText]
+    public string? Scales { get; set; }
 
     [Display(Name = "Venue")]
     [StringLength(50)]
@@ -97,7 +115,7 @@ public class MeetingFormData : IValidatableObject
             yield return new ValidationResult(string.Format(Strings.RequiredAttribute_Error, Strings.City), [nameof(CityName)]);
         if (StartDate.Date != StoredStartDate?.Date && StartDate.Date < Today.AddDays(-DaysBackForStartDate))
             yield return new ValidationResult(Strings.StartDateTooEarly_Error, [nameof(StartDate)]);
-        if (MeetingType == (int)Data.MeetingType.ModuleMeeting)
+        if (MeetingType == (int)Data.MeetingType.ModuleMeeting && HasLayouts)
         {
             if (LatestArrivalTimeWithModules is null)
                 yield return new ValidationResult(string.Format(Strings.MustBeSelected_Error, Strings.LatestArrivalTimeWithModules), [nameof(LatestArrivalTimeWithModules)]);
@@ -121,6 +139,8 @@ public static class MeetingFormExtensions
             IsOrganiserInternal = entity.IsOrganiserInternal,
             CityName = entity.CityName ?? string.Empty,
             VenueName = entity.VenueName,
+            NearCityName = entity.NearCityName,
+            Scales = entity.Scales,
             VenueLocalityId = entity.VenueLocalityId,
             GroupDomainId = entity.GroupDomainId,
             StartDate = entity.StartDate,
@@ -150,6 +170,12 @@ public static class MeetingFormExtensions
             entity.IsOrganiserInternal = form.IsOrganiserInternal;
             entity.CityName = form.CityName;
             entity.VenueName = form.VenueName;
+            entity.NearCityName = form.NearCityName;
+            if (form.MayEditScales)
+            {
+                entity.Scales = null;
+                entity.AddScales((form.Scales ?? string.Empty).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+            }
             entity.VenueLocalityId = form.VenueLocalityId is null or 0 ? null : form.VenueLocalityId;
             entity.GroupDomainId = form.GroupDomainId is null or 0 ? null : form.GroupDomainId;
             entity.StartDate = form.StartDate;

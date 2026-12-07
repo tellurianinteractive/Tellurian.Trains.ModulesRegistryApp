@@ -27,7 +27,7 @@ public static partial class ExternalMeetingMatching
             meeting.StartDate.Date <= external.EndDate.ToDateTime(TimeOnly.MinValue) &&
             meeting.EndDate.Date >= external.StartDate.ToDateTime(TimeOnly.MinValue) &&
             SignificantWords(external.Name, external.CityName, external.VenueName)
-                .Overlaps(SignificantWords(meeting.Name, meeting.CityName, meeting.VenueName,
+                .Overlaps(SignificantWords(meeting.Name, meeting.CityName, meeting.VenueName, meeting.NearCityName,
                     meeting.VenueLocality?.Name, meeting.VenueLocality?.PostalName, meeting.VenueLocality?.NearCityName));
     }
 

@@ -1,0 +1,48 @@
+.countries-filter {
+    position: relative;
+    display: inline-block;
+    margin-left: 4px;
+    vertical-align: middle;
+}
+
+.countries-filter > summary {
+    list-style: none;
+    cursor: pointer;
+    min-width: 12rem;
+}
+
+.countries-filter > summary::-webkit-details-marker {
+    display: none;
+}
+
+.countries-filter-menu {
+    position: absolute;
+    z-index: 1000;
+    min-width: 100%;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 0.5rem 0.75rem;
+    background-color: white;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    white-space: nowrap;
+}
+
+.countries-filter-link {
+    display: block;
+    padding: 0.125rem 0;
+    text-decoration: none;
+}
+
+.countries-filter-link.active {
+    font-weight: bold;
+}
+
+.countries-filter-menu hr {
+    margin: 0.5rem 0;
+}
+
+.countries-filter-menu img {
+    height: 1em;
+}

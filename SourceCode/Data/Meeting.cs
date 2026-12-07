@@ -14,6 +14,7 @@ public class Meeting
     public const int NameMaxLength = 50;
     public const int ExternalUidMaxLength = 100;
     public const int ScalesMaxLength = 50;
+    public const int NearCityNameMaxLength = 50;
 
     public Meeting()
     {
@@ -48,10 +49,12 @@ public class Meeting
     public string ExternalUid { get; set; }
     /// <summary>
     /// The scales as text ("H0, N"), taken out of the name when saved (<see cref="Extensions.MeetingNameCorrection"/>) or from an
-    /// external calendar; not shown in the form. A meeting with layouts shows its layouts' scales instead
-    /// (<see cref="MeetingScalesExtensions"/>).
+    /// external calendar; in the form only for country and global administrators. A meeting with layouts shows its layouts' scales
+    /// instead (<see cref="MeetingScalesExtensions"/>).
     /// </summary>
     public string Scales { get; set; }
+    /// <summary>The city the meeting's <see cref="CityName"/> is near, when it is a small place; taken from the registered venue when one is chosen.</summary>
+    public string NearCityName { get; set; }
     public virtual Group OrganiserGroup { get; set; }
     public virtual GroupDomain GroupDomain { get; set; }
     public virtual Locality VenueLocality { get; set; }
@@ -211,6 +214,7 @@ public static class MeetingMapping
             entity.Property(e => e.Name).HasMaxLength(Meeting.NameMaxLength).IsRequired();
             entity.Property(e => e.ExternalUid).HasMaxLength(Meeting.ExternalUidMaxLength).IsUnicode(false);
             entity.Property(e => e.Scales).HasMaxLength(Meeting.ScalesMaxLength);
+            entity.Property(e => e.NearCityName).HasMaxLength(Meeting.NearCityNameMaxLength);
             entity.HasIndex(e => e.ExternalUid, "IX_Meeting_ExternalUid").IsUnique().HasFilter("[ExternalUid] IS NOT NULL");
             entity.Property(e => e.StartDate).HasColumnType("datetime");
             entity.Property(e => e.EndDate).HasColumnType("datetime");
@@ -252,10 +256,11 @@ public static class MeetingVenueExtensions
         public string DisplayedVenueName => meeting.VenueLocality?.Name ?? meeting.VenueName;
 
         /// <summary>
-        /// The city: the registered venue's postal name with the city it is near, in the current language (<c>Fagerås near Kil</c>), when
+        /// The city with the city it is near, in the current language (<c>Fagerås near Kil</c>): the registered venue's postal name when
         /// a venue is chosen, else as written for the meeting.
         /// </summary>
-        public string DisplayedCityName => meeting.VenueLocality?.Place ?? meeting.CityName;
+        public string DisplayedCityName => meeting.VenueLocality?.Place ??
+            (string.IsNullOrWhiteSpace(meeting.NearCityName) ? meeting.CityName : $"{meeting.CityName} {string.Format(Resources.Strings.NearCity, meeting.NearCityName)}");
 
         /// <summary>The registered venue's position, when it has one.</summary>
         public GeoCoordinates? VenueCoordinates => GeoCoordinates.From(meeting.VenueLocality?.Latitude, meeting.VenueLocality?.Longitude);

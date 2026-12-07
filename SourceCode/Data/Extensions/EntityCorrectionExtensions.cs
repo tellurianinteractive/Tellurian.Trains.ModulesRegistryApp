@@ -193,10 +193,11 @@ public static class EntityCorrectionExtensions
         {
             meeting.CityName = meeting.CityName.Corrected(TextCase.Place);
             meeting.VenueName = meeting.VenueName.Corrected(TextCase.AsTyped, Optional);
+            meeting.NearCityName = meeting.NearCityName.Corrected(TextCase.Place, Optional);
             if (meeting.EndDate < meeting.StartDate) meeting.EndDate = meeting.StartDate; // Corrected, not refused.
             // The city, venue, dates and scales are the meeting's own fields, so they aren't repeated in the name (MeetingNameCorrection);
             // the scales move to their field.
-            var name = meeting.Name.Corrected(TextCase.AsTyped).AsCorrectedMeetingName(meeting.StartDate, meeting.EndDate, meeting.CityName, meeting.VenueName);
+            var name = meeting.Name.Corrected(TextCase.AsTyped).AsCorrectedMeetingName(meeting.StartDate, meeting.EndDate, meeting.CityName, meeting.VenueName, meeting.NearCityName);
             meeting.Name = name.Name;
             meeting.AddScales(name.Scales);
             meeting.ExternalLink = meeting.ExternalLink.Corrected(TextCase.AsTyped, TextCleanup.Trimmed | TextCleanup.NullIfEmpty);

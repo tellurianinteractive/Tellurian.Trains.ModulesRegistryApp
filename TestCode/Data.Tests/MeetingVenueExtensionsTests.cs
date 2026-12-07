@@ -32,6 +32,15 @@ public sealed class MeetingVenueExtensionsTests
     }
 
     [TestMethod]
+    public void WithTheNearbyCityWithoutARegisteredVenue()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+        var meeting = new Meeting { CityName = "Schilksee", NearCityName = "Kiel" };
+
+        Assert.AreEqual("Schilksee bei Kiel", meeting.DisplayedCityName);
+    }
+
+    [TestMethod]
     public void NoPositionWhenTheVenueHasNone() =>
         Assert.IsNull(new Meeting { VenueLocality = new Locality { Name = "Hallen", PostalName = "Karlstad" } }.VenueCoordinates);
 }

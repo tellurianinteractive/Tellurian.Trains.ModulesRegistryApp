@@ -1,7 +1,8 @@
 ﻿@page "/Meetings/Index"
 @page "/Meetings/{countryid:int}/Index"
 
-@* Static SSR (Migration step 3.3): a read-only list with links. *@
+@* Static SSR (Migration step 3.3): a read-only list with links. The countries to show are in the query string (?country=DK&country=SE,
+   CountriesFilter), chosen among the countries of the meetings in the list; none is all. *@
 
 @inject IStringLocalizer<Strings> Localizer
 @inject ITimeProvider TimeProvider
@@ -12,10 +13,13 @@
 
 <PageHeading ObjectName="Meetings" IconClass="@FontAwesome.Meeting" PageAction="PageAction.List" />
 
-@if (Principal.IsGlobalOrCountryAdministrator(DefaultCountryId))
-{
-    <AppButton Label="Add" Href="Meetings/0/edit"></AppButton>
-}
+<div class="noprint" style="margin-bottom: 8px">
+    @if (Principal.IsGlobalOrCountryAdministrator(DefaultCountryId))
+    {
+        <AppButton Label="Add" Href="Meetings/0/edit"></AppButton>
+    }
+    <CountriesFilter Id="meetings-countries" Action="@FilterAction" Countries="MeetingCountries" Selected="SelectedCountries" />
+</div>
 
 <TableTemplate Items="Meetings" RowStyle="RowStyle" RowDividerHeading="RowDividerHeading">
     <TableHeader>
@@ -55,9 +59,14 @@
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
     [Parameter] public int CountryId { get; set; }
+    [SupplyParameterFromQuery(Name = "country")] public string[]? CountryCodes { get; set; }
 
     ClaimsPrincipal? Principal;
     IEnumerable<(bool MayEdit, Meeting meeting)>? Meetings;
+    IReadOnlyList<Country> MeetingCountries = [];
+    IReadOnlySet<string> SelectedCountries = new HashSet<string>();
+
+    string FilterAction => CountryId > 0 ? $"Meetings/{CountryId}/Index" : "Meetings/Index";
 
     private int DefaultCountryId => CountryId > 0 ? CountryId : Principal.CountryId();
 
@@ -75,7 +84,11 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        Meetings = await MeetingService.GetAllAsync(Principal, CountryId, 31);
+        var meetings = (await MeetingService.GetAllAsync(Principal, CountryId, 31)).ToList();
+        MeetingCountries = [.. meetings.Select(m => m.Value.OrganiserGroup.Country).DistinctBy(c => c.Id).OrderBy(c => c.EnglishName.AsLocalized())];
+        SelectedCountries = CountrySet.Codes(CountryCodes);
+        Meetings = SelectedCountries.Count == 0 ? meetings :
+            [.. meetings.Where(m => SelectedCountries.Contains(m.Value.OrganiserGroup.Country.IsoCode.Trim().ToUpperInvariant()))];
     }
 
     string MeetingTypeIcon(Meeting meeting) => meeting.MeetingType switch

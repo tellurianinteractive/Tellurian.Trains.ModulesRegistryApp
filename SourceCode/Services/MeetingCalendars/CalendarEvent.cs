@@ -5,6 +5,9 @@ namespace ModulesRegistry.Services.MeetingCalendars;
 public sealed record CalendarEvent(string Uid, string Summary, string? Description, string? Location, string? Status, DateOnly StartDate, DateOnly EndDate)
 {
     public const string CancelledStatus = "CANCELLED";
+    public const string ConfirmedStatus = "CONFIRMED";
 
     public bool IsCancelled => Status.EqualsCaseInsensitive(CancelledStatus);
+    /// <summary>Confirmed, as opposed to tentative (<c>TENTATIVE</c>) or cancelled; FREMO's calendar marks an approved meeting so.</summary>
+    public bool IsConfirmed => Status.EqualsCaseInsensitive(ConfirmedStatus);
 }

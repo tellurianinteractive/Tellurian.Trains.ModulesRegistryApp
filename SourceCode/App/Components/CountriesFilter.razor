@@ -1,0 +1,56 @@
+@inject IStringLocalizer<Strings> Localizer
+
+@* A drop-down to filter a list on one or more countries, for static SSR pages: a GET form to Action with a check box per country
+   (query parameter Name, repeated), and links for all countries and for each CountrySet that has a country in the list. It is a
+   details element, so it opens and closes without JavaScript. The page reads the codes with CountrySet.Codes. *@
+@if (Countries.Count > 1)
+{
+    <details id="@Id" class="countries-filter noprint">
+        <summary class="form-select form-select-sm" aria-label="@Localizer["Countries"]">@SummaryText</summary>
+        <div class="countries-filter-menu">
+            <a class="countries-filter-link@(Selected.Count == 0 ? " active" : "")" href="@Action">@Localizer["AllCountries"]</a>
+            @foreach (var set in Sets)
+            {
+                <a class="countries-filter-link@(set.IsSameAs(Selected) ? " active" : "")" href="@Href(set.IsoCodes)">@Localizer[set.Name]</a>
+            }
+            <hr />
+            <form method="get" action="@Action" data-enhance>
+                @foreach (var country in Countries)
+                {
+                    var isoCode = CodeOf(country);
+                    var fieldId = $"{Id}-{isoCode}";
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="@fieldId" name="@Name" value="@isoCode" checked="@Selected.Contains(isoCode)" />
+                        <label class="form-check-label" for="@fieldId"><img src="@country.FlagSrc()" alt="" /> @NameOf(country)</label>
+                    </div>
+                }
+                <button type="submit" class="btn btn-sm btn-primary mt-2">@Localizer["Filter"]</button>
+            </form>
+        </div>
+    </details>
+}
+
+@code {
+    /// <summary>The element's id, unique on the page.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+    /// <summary>The page's address without query string; the selected codes are added as the query parameter <see cref="Name"/>.</summary>
+    [Parameter, EditorRequired] public string Action { get; set; } = string.Empty;
+    [Parameter] public string Name { get; set; } = "country";
+    /// <summary>The countries to choose from, such as those of the items in the list.</summary>
+    [Parameter] public IReadOnlyList<Country> Countries { get; set; } = [];
+    /// <summary>The selected countries' ISO codes (<see cref="CountrySet.Codes"/>); none is all countries.</summary>
+    [Parameter] public IReadOnlySet<string> Selected { get; set; } = new HashSet<string>();
+
+    private IEnumerable<CountrySet> Sets => CountrySet.All.Where(set => Countries.Any(c => set.IsoCodes.Contains(CodeOf(c))));
+
+    private string SummaryText =>
+        Selected.Count == 0 ? Localizer["AllCountries"] :
+        Sets.FirstOrDefault(set => set.IsSameAs(Selected)) is { } set ? Localizer[set.Name] :
+        Selected.Count <= 2 ? string.Join(", ", Selected.Select(code => Countries.FirstOrDefault(c => CodeOf(c) == code) is { } country ? NameOf(country) : code)) :
+        $"{Localizer["Countries"]}: {Selected.Count}";
+
+    private string Href(IEnumerable<string> codes) => $"{Action}?{string.Join('&', codes.Select(code => $"{Uri.EscapeDataString(Name)}={Uri.EscapeDataString(code)}"))}";
+
+    private static string CodeOf(Country country) => country.IsoCode.Trim().ToUpperInvariant();
+    private static string NameOf(Country country) => country.EnglishName.AsLocalized();
+}

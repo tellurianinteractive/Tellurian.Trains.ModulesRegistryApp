@@ -38,12 +38,22 @@ public sealed class MeetingParticipantFormTests
     }
 
     [TestMethod]
-    public void TheTimesAreRequired()
+    public void TheTimesAreRequiredWhenTheMeetingHasLayouts()
+    {
+        var form = Existing().AsFormData();
+        form.HasLayouts = true;
+        form.LatestArrivalTime = null;
+        form.EarliestDepartureTime = null;
+        CollectionAssert.AreEquivalent(new[] { nameof(MeetingParticipantFormData.LatestArrivalTime), nameof(MeetingParticipantFormData.EarliestDepartureTime) }, InvalidMembers(form));
+    }
+
+    [TestMethod]
+    public void TheTimesAreNotRequiredWhenTheMeetingHasNoLayouts()
     {
         var form = Existing().AsFormData();
         form.LatestArrivalTime = null;
         form.EarliestDepartureTime = null;
-        CollectionAssert.AreEquivalent(new[] { nameof(MeetingParticipantFormData.LatestArrivalTime), nameof(MeetingParticipantFormData.EarliestDepartureTime) }, InvalidMembers(form));
+        Assert.IsEmpty(InvalidMembers(form));
     }
 
     [TestMethod]

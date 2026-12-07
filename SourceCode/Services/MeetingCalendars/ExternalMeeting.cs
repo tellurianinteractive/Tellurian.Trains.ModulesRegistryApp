@@ -19,6 +19,8 @@ public sealed record ExternalMeeting
     /// <summary>The scales as the calendar gives them, such as "H0" and "0 (USA)"; stored in <see cref="Meeting.Scales"/>.</summary>
     public IReadOnlyList<string> Scales { get; init; } = [];
     public bool IsCancelled { get; init; }
+    /// <summary>Approved by the calendar's organisation; a meeting not yet approved is planned.</summary>
+    public bool IsApproved { get; init; }
     /// <summary>The address of the meeting's page in the external calendar.</summary>
     public string? Link { get; init; }
     /// <summary>The description as plain text.</summary>

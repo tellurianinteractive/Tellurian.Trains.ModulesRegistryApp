@@ -32,6 +32,10 @@
             <AppInputSelect Width="2" @bind-Value="Form!.Status" Label="Status" Items="EnumExtensions.MeetingStatusListboxItems()" />
             <AppInputText Width="3" Label="Name" @bind-Value="Form!.Name" />
             <AppInputSelect Width="3" @bind-Value="Form!.OrganiserGroupId" Label="Organiser" Items="OrganiserItems" ShowPleaseSelect="MaySelectOrganiserGroup" />
+            @if (Form!.MayEditScales)
+            {
+                <AppInputText Width="2" Label="Scales" @bind-Value="Form!.Scales" />
+            }
         </AppFormRow>
         <AppCheckGroup>
             <AppInputCheck Label="IsOrganisingGroupInternal" @bind-Value="Form!.IsOrganiserInternal" />
@@ -39,10 +43,11 @@
 
         <AppFormRow>
             <AppInputSelectNullable Width="3" Label="VenueLocality" Items="@VenueItems" @bind-Value="Form!.VenueLocalityId" ShowNoneOption="true" NoneLabel="None" />
-            @* With a registered venue, City and Venue are taken from it when saved, so they are hidden (hidden-by.js). *@
+            @* With a registered venue, City, NearCityName and Venue are taken from it when saved, so they are hidden (hidden-by.js). *@
             <AppInputText Width="2" Label="City" @bind-Value="Form!.CityName" HiddenBy="Form.VenueLocalityId" IsHidden="@HasVenueLocality" />
-            <AppInputText Width="3" Label="Venue" @bind-Value="Form!.VenueName" HiddenBy="Form.VenueLocalityId" IsHidden="@HasVenueLocality" />
-            <AppInputSelectNullable Width="4" Label="InPartnershipWith" Items="@GroupDomainItems" @bind-Value="Form!.GroupDomainId" ShowNoneOption="true" />
+            <AppInputText Width="2" Label="NearCityName" @bind-Value="Form!.NearCityName" HiddenBy="Form.VenueLocalityId" IsHidden="@HasVenueLocality" />
+            <AppInputText Width="2" Label="Venue" @bind-Value="Form!.VenueName" HiddenBy="Form.VenueLocalityId" IsHidden="@HasVenueLocality" />
+            <AppInputSelectNullable Width="3" Label="InPartnershipWith" Items="@GroupDomainItems" @bind-Value="Form!.GroupDomainId" ShowNoneOption="true" />
         </AppFormRow>
         <AppFormRow>
             <AppInputDate Width="2" @bind-Value="Form!.StartDate" Label="StartDate" IsDisabled="@DatesAreLocked" ShowTime="@ShowTime" />
@@ -116,6 +121,8 @@
         // On a POST, Form holds the posted values, also when they are invalid and the form is shown again.
         Form ??= (Existing ?? new Meeting { OrganiserGroupId = OrganiserGroupId }).AsFormData();
         Form.StoredStartDate = Existing?.StartDate;
+        Form.HasLayouts = Existing?.Layouts.Count > 0;
+        Form.MayEditScales = Principal.IsGlobalOrCountryAdministrator(Existing?.CountryId() ?? Principal.CountryId());
         Form.Today = TimeProvider.Now.Date;
         if (DatesAreLocked)
         {
