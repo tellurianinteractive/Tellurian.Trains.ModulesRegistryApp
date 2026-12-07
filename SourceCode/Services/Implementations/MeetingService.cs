@@ -167,10 +167,12 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
             if (venue is null) return false;
             entity.CityName = venue.PostalName.Truncated(50);
             entity.VenueName = venue.Name.Truncated(50);
+            entity.Name = entity.Name.AsCorrectedMeetingName(entity.StartDate, entity.EndDate, venue.PostalName, venue.Name, venue.NearCityName).Name;
             return true;
         }
 
-        // Only the meeting's own fields; layouts are saved by LayoutService (since Migration step 3.6), and the access key stays.
+        // Only the meeting's own fields; layouts are saved by LayoutService (since Migration step 3.6), and the access key and the
+        // external calendar's id (MeetingImportService) stay.
         static async Task<(int Count, string Message, Meeting? Entity)> AddOrUpdate(ModulesDbContext dbContext, Meeting entity)
         {
             var existing = await dbContext.Meetings.SingleOrDefaultAsync(m => m.Id == entity.Id).ConfigureAwait(false);
@@ -182,6 +184,7 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
                 return (await dbContext.SaveChangesAsync().ConfigureAwait(false)).SaveResult(entity);
             }
             entity.AccessKey = existing.AccessKey;
+            entity.ExternalUid = existing.ExternalUid;
             dbContext.Entry(existing).CurrentValues.SetValues(entity);
             if (dbContext.Entry(existing).State == EntityState.Unchanged) return (-1).SaveResult(existing);
             return (await dbContext.SaveChangesAsync().ConfigureAwait(false)).SaveResult(existing);

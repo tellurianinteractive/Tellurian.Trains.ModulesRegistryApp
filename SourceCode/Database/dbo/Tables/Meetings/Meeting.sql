@@ -18,6 +18,8 @@
     [LatestArrivalTimeWithModules] TIME(0) NULL, 
     [EarliestDepartureTimeWithModules] TIME(0) NULL, 
     [VenueLocalityId]      INT NULL,
+    [ExternalUid]          VARCHAR(100) NULL,
+    [Scales]               NVARCHAR(50) NULL,
     CONSTRAINT [PK_Meeting] PRIMARY KEY CLUSTERED ([Id] ASC),
     CONSTRAINT [FK_Meeting_Group] FOREIGN KEY ([OrganiserGroupId]) REFERENCES [dbo].[Group] ([Id]),
     CONSTRAINT [FK_Meeting_GroupDomain] FOREIGN KEY ([GroupDomainId]) REFERENCES [dbo].[GroupDomain] ([Id]),
@@ -26,6 +28,9 @@
 );
 GO
 CREATE INDEX [IX_Meeting_VenueLocalityId] ON [Meeting] ([VenueLocalityId]);
+GO
+CREATE UNIQUE NONCLUSTERED INDEX [IX_Meeting_ExternalUid]
+    ON [dbo].[Meeting]([ExternalUid] ASC) WHERE ([ExternalUid] IS NOT NULL);
 GO
 CREATE TRIGGER [DeleteMeeting] ON [Meeting] INSTEAD OF DELETE
 AS

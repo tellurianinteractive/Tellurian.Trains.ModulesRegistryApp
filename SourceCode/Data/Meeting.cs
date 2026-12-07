@@ -11,6 +11,10 @@ namespace ModulesRegistry.Data;
 
 public class Meeting
 {
+    public const int NameMaxLength = 50;
+    public const int ExternalUidMaxLength = 100;
+    public const int ScalesMaxLength = 50;
+
     public Meeting()
     {
         Layouts = new HashSet<Layout>();
@@ -36,6 +40,17 @@ public class Meeting
     public string ExternalLink { get; set; }
     public Guid? AccessKey { get; set; } = Guid.NewGuid();
     public int? VenueLocalityId { get; set; }
+    /// <summary>
+    /// The meeting's id in the external calendar it was imported from or linked to (an iCalendar UID such as
+    /// <c>FREMONET-MEETING-0000001645</c>), so it is never added twice; null for a meeting only in the Registry.
+    /// </summary>
+    public string ExternalUid { get; set; }
+    /// <summary>
+    /// The scales as text ("H0, N"), taken out of the name when saved (<see cref="Extensions.MeetingNameCorrection"/>) or from an
+    /// external calendar; not shown in the form. A meeting with layouts shows its layouts' scales instead
+    /// (<see cref="MeetingScalesExtensions"/>).
+    /// </summary>
+    public string Scales { get; set; }
     public virtual Group OrganiserGroup { get; set; }
     public virtual GroupDomain GroupDomain { get; set; }
     public virtual Locality VenueLocality { get; set; }
@@ -149,9 +164,6 @@ public static class MeetingExtensions
             meeting.IsOpenForRegistration(at));
 
 
-    public static string Scales(this Meeting meeting) =>
-        string.Join(", ", meeting.Layouts.Select(l => l.PrimaryModuleStandard.Scale.ShortName).Distinct());
-
     public static MarkupString StartOrEventDate(this Meeting meeting) =>
         new(meeting.StartDate.ToString("d"));
 
@@ -194,7 +206,10 @@ public static class MeetingMapping
                 .HasForeignKey(d => d.MeetingId);
             entity.Property(e => e.CityName).HasMaxLength(50).IsRequired();
             entity.Property(e => e.VenueName).HasMaxLength(50);
-            entity.Property(e => e.Name).HasMaxLength(50).IsRequired();
+            entity.Property(e => e.Name).HasMaxLength(Meeting.NameMaxLength).IsRequired();
+            entity.Property(e => e.ExternalUid).HasMaxLength(Meeting.ExternalUidMaxLength).IsUnicode(false);
+            entity.Property(e => e.Scales).HasMaxLength(Meeting.ScalesMaxLength);
+            entity.HasIndex(e => e.ExternalUid, "IX_Meeting_ExternalUid").IsUnique().HasFilter("[ExternalUid] IS NOT NULL");
             entity.Property(e => e.StartDate).HasColumnType("datetime");
             entity.Property(e => e.EndDate).HasColumnType("datetime");
             entity.Property(e => e.IsOrganiserInternal).HasDatabaseDefault("0");
@@ -210,6 +225,21 @@ public static class MeetingMapping
                 .OnDelete(DeleteBehavior.NoAction);
             entity.HasIndex(e => e.VenueLocalityId, "IX_Meeting_VenueLocalityId");
         });
+}
+
+public static class MeetingScalesExtensions
+{
+    extension(Meeting meeting)
+    {
+        /// <summary>The scales of the meeting's layouts, each once; without layouts, its <see cref="Meeting.Scales"/> text.</summary>
+        public IReadOnlyList<string> ScaleNames =>
+            meeting.Layouts?.Count > 0 ?
+                [.. meeting.Layouts.Select(l => l.PrimaryModuleStandard?.Scale?.ShortName).OfType<string>().Distinct()] :
+                [.. (meeting.Scales ?? string.Empty).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
+
+        /// <summary>The scales shown: those of the layouts when the meeting has any, else its <see cref="Meeting.Scales"/> text.</summary>
+        public string DisplayedScales => string.Join(", ", meeting.ScaleNames);
+    }
 }
 
 public static class MeetingVenueExtensions

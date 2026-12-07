@@ -1,6 +1,11 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.3
+Released 2026-12-07
+- End profiles can be marked as the default for their scale, width and number of tracks.
+- FREMO's meetings are added to the meetings every night; meetings FREMO cancels are cancelled.
+- A meeting's name no longer repeats its city, venue, dates or scales: they are removed when the meeting is saved.
 ## Release 2.1.2
 Released 2026-12-07
 - Registering a person for a meeting shows the selected person's name.

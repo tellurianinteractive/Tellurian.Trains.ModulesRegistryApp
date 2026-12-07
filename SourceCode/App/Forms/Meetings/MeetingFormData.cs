@@ -35,7 +35,7 @@ public class MeetingFormData : IValidatableObject
 
     [Display(Name = "Name")]
     [Required]
-    [StringLength(50)]
+    [StringLength(Meeting.NameMaxLength)]
     [OrdinaryText]
     public string Name { get; set; } = string.Empty;
 

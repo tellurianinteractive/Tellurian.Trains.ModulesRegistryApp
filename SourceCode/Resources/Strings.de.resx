@@ -3096,4 +3096,22 @@
   <data name="Replace" xml:space="preserve">
     <value>Ersetzen</value>
   </data>
+  <data name="NumberOfTracks" xml:space="preserve">
+    <value>Anzahl Gleise</value>
+  </data>
+  <data name="IsDefaultEndProfile" xml:space="preserve">
+    <value>Voreingestelltes Endprofil</value>
+  </data>
+  <data name="IsDefaultEndProfileHint" xml:space="preserve">
+    <value>Apps wie Module Draw wählen das voreingestellte Endprofil, wenn mehrere Endprofile mit demselben Maßstab, derselben Breite und Anzahl Gleise an ein Modulende passen. Nur eines davon kann voreingestellt sein.</value>
+  </data>
+  <data name="DefaultEndProfileNeedsWidthAndTracks" xml:space="preserve">
+    <value>Ein voreingestelltes Endprofil braucht eine Breite und eine Anzahl Gleise.</value>
+  </data>
+  <data name="DefaultEndProfileExists" xml:space="preserve">
+    <value>{0} ist schon das voreingestellte Endprofil für diesen Maßstab, diese Breite und Anzahl Gleise.</value>
+  </data>
+  <data name="TrackCountOrEmptyAttribute_Error" xml:space="preserve">
+    <value>"{0}" muss von 1 bis 20 sein oder leer</value>
+  </data>
 </root>

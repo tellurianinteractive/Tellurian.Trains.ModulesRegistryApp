@@ -73,6 +73,13 @@ public static class EndProfileDrawings
         static int? Millimetres(double value) => value >= 1 ? (int)Math.Round(value) : null;
     }
 
+    /// <summary>The number of tracks that cross the end plate in the drawing; none for a file that can't be read or a drawing without tracks.</summary>
+    public static int? NumberOfTracks(byte[] content)
+    {
+        var result = new EndProfileImporter().Import(Text(content));
+        return result.IsSuccess && result.Item.Tracks.Count > 0 ? result.Item.Tracks.Count : null;
+    }
+
     /// <summary>The drawing's revision, which Module Draw steps up when it is saved; none for a file that can't be read.</summary>
     public static int? Revision(byte[] content)
     {

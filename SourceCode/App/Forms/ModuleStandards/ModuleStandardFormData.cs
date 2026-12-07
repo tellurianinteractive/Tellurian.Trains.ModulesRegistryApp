@@ -69,6 +69,15 @@ public class ModuleEndProfileFormData
     // Empty is "no standard"; with a standard, the scale is the standard's when saved.
     [Display(Name = "ModuleStandard")]
     public int? ModuleStandardId { get; set; }
+
+    // Empty until given, or taken from the drawing when it is uploaded.
+    [Display(Name = "NumberOfTracks")]
+    [TrackCountOrEmpty]
+    public int? NumberOfTracks { get; set; }
+
+    // Only one default per scale, width and number of tracks; the service checks it when saving (ModuleEndProfileDefaults).
+    [Display(Name = "IsDefaultEndProfile")]
+    public bool IsDefault { get; set; }
 }
 
 public static class ModuleStandardFormExtensions
@@ -114,7 +123,7 @@ public static class ModuleStandardFormExtensions
     extension(ModuleEndProfile entity)
     {
         /// <summary>Entity → form data (GET: populate the form).</summary>
-        public ModuleEndProfileFormData AsFormData() => new() { ScaleId = entity.ScaleId, Designation = entity.Designation ?? string.Empty, WidthMillimeter = entity.WidthMillimeter, ModuleStandardId = entity.ModuleStandardId };
+        public ModuleEndProfileFormData AsFormData() => new() { ScaleId = entity.ScaleId, Designation = entity.Designation ?? string.Empty, WidthMillimeter = entity.WidthMillimeter, ModuleStandardId = entity.ModuleStandardId, NumberOfTracks = entity.NumberOfTracks, IsDefault = entity.IsDefault };
     }
 
     extension(ModuleEndProfileFormData form)
@@ -127,6 +136,8 @@ public static class ModuleStandardFormExtensions
             entity.Designation = form.Designation;
             entity.WidthMillimeter = form.WidthMillimeter;
             entity.ModuleStandardId = form.ModuleStandardId;
+            entity.NumberOfTracks = form.NumberOfTracks;
+            entity.IsDefault = form.IsDefault;
             return entity;
         }
     }

@@ -66,6 +66,15 @@
         <TemplateColumn Title="@Localizer["Width"]" Align="Align.End" Context="item">
             @(item.WidthMillimeter is int width ? $"{width} mm" : null)
         </TemplateColumn>
+        @* The default end profile of its scale, width and number of tracks is marked after the number of tracks. *@
+        <TemplateColumn Title="@Localizer["Tracks"]" Align="Align.End" Context="item">
+            @item.NumberOfTracks
+            @if (item.IsDefault)
+            {
+                <span class="@FontAwesome.Ok ms-1" title="@Localizer["IsDefaultEndProfile"]" aria-hidden="true"></span>
+                <span class="visually-hidden">@Localizer["IsDefaultEndProfile"]</span>
+            }
+        </TemplateColumn>
         <TemplateColumn Title="@Localizer["Actions"]" Context="item">
             <HeaderTemplate Context="column">
                 <div class="col-title"><div class="col-title-text">@column.Title</div></div>

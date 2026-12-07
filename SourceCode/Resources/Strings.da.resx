@@ -3096,4 +3096,22 @@
   <data name="Replace" xml:space="preserve">
     <value>Erstat</value>
   </data>
+  <data name="NumberOfTracks" xml:space="preserve">
+    <value>Antal spor</value>
+  </data>
+  <data name="IsDefaultEndProfile" xml:space="preserve">
+    <value>Forvalgt endeprofil</value>
+  </data>
+  <data name="IsDefaultEndProfileHint" xml:space="preserve">
+    <value>Apps som Module Draw vælger den forvalgte endeprofil, når flere endeprofiler med samme skala, bredde og antal spor passer til en modulende. Kun én af dem kan være forvalgt.</value>
+  </data>
+  <data name="DefaultEndProfileNeedsWidthAndTracks" xml:space="preserve">
+    <value>En forvalgt endeprofil skal have en bredde og et antal spor.</value>
+  </data>
+  <data name="DefaultEndProfileExists" xml:space="preserve">
+    <value>{0} er allerede den forvalgte endeprofil for denne skala, bredde og antal spor.</value>
+  </data>
+  <data name="TrackCountOrEmptyAttribute_Error" xml:space="preserve">
+    <value>"{0}" skal være fra 1 til 20 eller tomt</value>
+  </data>
 </root>

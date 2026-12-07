@@ -103,6 +103,7 @@ public static class EntityCorrectionExtensions
         {
             profile.Designation = profile.Designation.Corrected(TextCase.AsTyped);
             profile.WidthMillimeter = profile.WidthMillimeter.OrNullIfZero();
+            profile.NumberOfTracks = profile.NumberOfTracks.OrNullIfZero();
             profile.ModuleStandardId = profile.ModuleStandardId.OrNullIfZero();
         }
     }
@@ -191,13 +192,17 @@ public static class EntityCorrectionExtensions
         public void CorrectInput()
         {
             meeting.CityName = meeting.CityName.Corrected(TextCase.Place);
-            meeting.Name = meeting.Name.Corrected(TextCase.AsTyped);
             meeting.VenueName = meeting.VenueName.Corrected(TextCase.AsTyped, Optional);
+            if (meeting.EndDate < meeting.StartDate) meeting.EndDate = meeting.StartDate; // Corrected, not refused.
+            // The city, venue, dates and scales are the meeting's own fields, so they aren't repeated in the name (MeetingNameCorrection);
+            // the scales move to their field.
+            var name = meeting.Name.Corrected(TextCase.AsTyped).AsCorrectedMeetingName(meeting.StartDate, meeting.EndDate, meeting.CityName, meeting.VenueName);
+            meeting.Name = name.Name;
+            meeting.AddScales(name.Scales);
             meeting.ExternalLink = meeting.ExternalLink.Corrected(TextCase.AsTyped, TextCleanup.Trimmed | TextCleanup.NullIfEmpty);
             meeting.Details = meeting.Details.OrNullIfEmpty;
             meeting.Accomodation = meeting.Accomodation.OrNullIfEmpty;
             meeting.Food = meeting.Food.OrNullIfEmpty;
-            if (meeting.EndDate < meeting.StartDate) meeting.EndDate = meeting.StartDate; // Corrected, not refused.
             if (!Enum.IsDefined((MeetingType)meeting.MeetingType)) meeting.MeetingType = default;
             if (!Enum.IsDefined((MeetingStatus)meeting.Status)) meeting.Status = (int)MeetingStatus.Preliminary;
         }

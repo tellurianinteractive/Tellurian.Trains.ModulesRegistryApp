@@ -189,6 +189,7 @@ Saved data is not logged here but stored in the database table `ChangeLog` (step
 | Task | When (UTC) | Does |
 |---|---|---|
 | `ChangeLogCleanup` | Daily 02:00 | Deletes `ChangeLog` rows older than `ChangeLog:MaxAgeDays` |
+| `MeetingCalendarImport` | Daily 03:00 | Brings the meetings of external calendars (`IMeetingCalendar`, today FREMO's `meetings.ical`) into `Meeting` (`MeetingImportService`): a meeting already there gets the calendar's id (`ExternalUid`), others are added as planned with the FREMO group of their country (created when missing), and meetings the calendar cancels are cancelled. The summary per calendar: read, added, linked, cancelled, without country, groups created |
 | `UnreferencedDocumentCleanup` | 1st of the month 03:30 | Deletes documents that nothing refers to and that weren't changed in the last day |
 | `UserActivitySave` | Every 30 minutes and when the app stops | Adds the successful authentications counted in memory (`UserActivityRecorder`) to `UserActivity`: per user, month (UTC) and kind (1 sign-in, 2 API, 3 MCP). Saves the logins to `UserLogin` (user, time, type 1 interactive, 2 API, 3 MCP): every sign-in, and the first API and MCP call of each user in each hour (UTC); the hours are remembered in memory, so after a restart the first call in that hour is a login again. The rows of both are kept until the user is deleted |
 

@@ -207,6 +207,8 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             var (width, height) = EndProfileDrawings.Measures(content);
             if (width.HasValue) measuredProfile.WidthMillimeter = width;
             if (height.HasValue) dbContext.Entry(measuredProfile).Property("HeightMillimeter").CurrentValue = height;
+            // The number of tracks too, but only when none is given (2026-12-07).
+            measuredProfile.NumberOfTracks ??= EndProfileDrawings.NumberOfTracks(content);
         }
 
         var (_, currentDocumentId, _) = DocumentedObject(target, fileExtension);

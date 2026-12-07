@@ -30,13 +30,15 @@ public sealed class ModuleStandardFormTests
     [TestMethod]
     public void EndProfileRoundTripKeepsItsDocument()
     {
-        var existing = new ModuleEndProfile { Id = 1, ScaleId = 3, Designation = "FREMO 1", WidthMillimeter = 500, PdfDocumentId = 9, DrawingId = 8, ModuleStandardId = 2 };
+        var existing = new ModuleEndProfile { Id = 1, ScaleId = 3, Designation = "FREMO 1", WidthMillimeter = 500, PdfDocumentId = 9, DrawingId = 8, ModuleStandardId = 2, NumberOfTracks = 1, IsDefault = true };
         var saved = existing.AsFormData().AsEntity(existing);
         Assert.AreEqual(9, saved.PdfDocumentId);
         Assert.AreEqual(8, saved.DrawingId);
         Assert.AreEqual("FREMO 1", saved.Designation);
         Assert.AreEqual(500, saved.WidthMillimeter);
         Assert.AreEqual(2, saved.ModuleStandardId);
+        Assert.AreEqual(1, saved.NumberOfTracks);
+        Assert.IsTrue(saved.IsDefault);
     }
 
     [TestMethod]
@@ -58,6 +60,14 @@ public sealed class ModuleStandardFormTests
     {
         CollectionAssert.AreEqual(new[] { "ShortName" }, InvalidMembers(Existing().AsFormData().With(f => f.ShortName = new string('M', 13))));
         CollectionAssert.AreEqual(new[] { "Designation" }, InvalidMembers(new ModuleEndProfileFormData { ScaleId = 3, Designation = new string('F', 21) }));
+    }
+
+    [TestMethod]
+    public void TheNumberOfTracksIsFrom1To20OrEmpty()
+    {
+        Assert.IsEmpty(InvalidMembers(new ModuleEndProfileFormData { ScaleId = 3, Designation = "B96", NumberOfTracks = 20 }));
+        Assert.IsEmpty(InvalidMembers(new ModuleEndProfileFormData { ScaleId = 3, Designation = "B96", NumberOfTracks = null }));
+        CollectionAssert.AreEqual(new[] { "NumberOfTracks" }, InvalidMembers(new ModuleEndProfileFormData { ScaleId = 3, Designation = "B96", NumberOfTracks = 21 }));
     }
 
     private static string[] InvalidMembers(object form)

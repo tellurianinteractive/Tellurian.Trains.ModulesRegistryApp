@@ -3096,4 +3096,22 @@
   <data name="Replace" xml:space="preserve">
     <value>Replace</value>
   </data>
+  <data name="NumberOfTracks" xml:space="preserve">
+    <value>Number of tracks</value>
+  </data>
+  <data name="IsDefaultEndProfile" xml:space="preserve">
+    <value>Default end profile</value>
+  </data>
+  <data name="IsDefaultEndProfileHint" xml:space="preserve">
+    <value>Apps such as Module Draw choose the default end profile when several end profiles of the same scale, width and number of tracks fit a module end. Only one of them can be the default.</value>
+  </data>
+  <data name="DefaultEndProfileNeedsWidthAndTracks" xml:space="preserve">
+    <value>A default end profile needs a width and a number of tracks.</value>
+  </data>
+  <data name="DefaultEndProfileExists" xml:space="preserve">
+    <value>{0} is already the default end profile for this scale, width and number of tracks.</value>
+  </data>
+  <data name="TrackCountOrEmptyAttribute_Error" xml:space="preserve">
+    <value>"{0}" must be from 1 to 20, or empty</value>
+  </data>
 </root>

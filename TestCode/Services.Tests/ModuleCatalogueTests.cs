@@ -62,7 +62,7 @@ public sealed class ModuleCatalogueTests
             new Locality { Id = DanishVenue, CountryId = Denmark, Name = "Hallen", PostalName = "Odense", IsMeetingVenue = true });
         await _factory.SeedAsync(
             new ModuleEndProfile { Id = B96, ScaleId = H0, Designation = "B96", ModuleStandardId = Fremo, DrawingId = 1 },
-            new ModuleEndProfile { Id = Mmm480, ScaleId = H0, Designation = "MMM480", ModuleStandardId = Mmm },
+            new ModuleEndProfile { Id = Mmm480, ScaleId = H0, Designation = "MMM480", ModuleStandardId = Mmm, IsDefault = true },
             new ModuleEndProfile { Id = Undefined, ScaleId = H0, Designation = "X1" },
             new ModuleEndProfile { Id = F1, ScaleId = N, Designation = "F1", ModuleStandardId = FremoN });
     }
@@ -236,6 +236,15 @@ public sealed class ModuleCatalogueTests
         Assert.AreEqual(new CatalogueReference(CatalogueIds.Standard(Mmm), "MMM-2R"), mmm480.Standards.Single());
         Assert.AreEqual(Mmm480, ExternalReferences.ModuleRegistryId(mmm480.ExternalReferences, ExternalReferences.EndProfileId));
         Assert.IsNull(mmm480.Outline);
+    }
+
+    [TestMethod]
+    public async Task AnEndProfileIsTheDefaultAsInTheRegistry()
+    {
+        var catalogue = await ReadAsync();
+
+        Assert.IsTrue(catalogue.FindEndProfile(CatalogueIds.EndProfile(Mmm480))!.IsDefault);
+        Assert.IsFalse(catalogue.FindEndProfile(CatalogueIds.EndProfile(B96))!.IsDefault);
     }
 
     [TestMethod]

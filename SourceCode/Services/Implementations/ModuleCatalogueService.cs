@@ -161,6 +161,7 @@ public sealed class ModuleCatalogueService(IDbContextFactory<ModulesDbContext> f
         profile.Id = CatalogueIds.EndProfile(endProfile.Id);
         profile.Designation = endProfile.Designation;
         profile.Scale = endProfile.Scale.ShortName;
+        profile.IsDefault = endProfile.IsDefault;
         profile.Standards = endProfile.ModuleStandardId is int standardId && standardsById.GetValueOrDefault(standardId) is { } standard
             ? [new(CatalogueIds.Standard(standard.Id), standard.ShortName)]
             : [];

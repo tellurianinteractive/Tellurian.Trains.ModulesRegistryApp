@@ -8,6 +8,7 @@ using Tellurian.Trains.Models.Drawings.Json;
 using ExportOptions = Tellurian.Trains.Models.Layouts.ExportOptions;
 using DrawnEndProfile = Tellurian.Trains.Models.Drawings.EndProfile;
 using ExternalReferences = Tellurian.Trains.Models.Layouts.ExternalReferences;
+using EndProfileTrack = Tellurian.Trains.Models.Drawings.EndProfileTrack;
 using GeometryPoint = Tellurian.Trains.Models.Drawings.Geometry.Point;
 using PlateShape = Tellurian.Trains.Models.Drawings.PlateShape;
 
@@ -46,7 +47,7 @@ public sealed class EndProfileDrawingUploadTests
     private static ClaimsPrincipal ReadOnlyManager => Principal(AppClaimTypes.MayManageEndProfiles, AppClaimTypes.ReadOnly);
 
     /// <summary>An end profile file with a rectangular plate, 500 × 200 mm, at <paramref name="revision"/>.</summary>
-    private static byte[] EndProfileFile(int revision = 1, int? registryEndProfileId = null, double width = 500)
+    private static byte[] EndProfileFile(int revision = 1, int? registryEndProfileId = null, double width = 500, int tracks = 0)
     {
         var plate = new PlateShape([new GeometryPoint(-width / 2, 0), new GeometryPoint(width / 2, 0)], -200);
         var profile = new DrawnEndProfile
@@ -58,6 +59,7 @@ public sealed class EndProfileDrawingUploadTests
             Outline = plate.Outline(),
             GroundLine = plate.GroundLine(),
             Revision = revision,
+            Tracks = [.. Enumerable.Range(0, tracks).Select(i => new EndProfileTrack { Offset = i * 50, Gauges = [16.5] })],
         };
         if (registryEndProfileId is int id) profile.ExternalReferences = ExternalReferences.WithModuleRegistryId(null, ExternalReferences.EndProfileId, id);
         return Encoding.UTF8.GetBytes(new EndProfileExporter().Write(profile, ExportOptions.Default));
@@ -99,6 +101,34 @@ public sealed class EndProfileDrawingUploadTests
         var stored = await _factory.FindAsync<ModuleEndProfile>(EndProfileId);
         Assert.IsNotNull(stored?.DrawingId);
         Assert.AreEqual(500, stored.WidthMillimeter);
+    }
+
+    [TestMethod]
+    public async Task AnEndProfileWithoutNumberOfTracksGetsTheDrawings()
+    {
+        await Documents.SaveEndProfileDrawingAsync(Manager, EndProfileId, EndProfileFile(tracks: 2));
+
+        Assert.AreEqual(2, (await _factory.FindAsync<ModuleEndProfile>(EndProfileId))!.NumberOfTracks);
+    }
+
+    [TestMethod]
+    public async Task AGivenNumberOfTracksIsKeptWhenADrawingIsSaved()
+    {
+        var profile = (await _factory.FindAsync<ModuleEndProfile>(EndProfileId))!;
+        profile.NumberOfTracks = 1;
+        await EndProfiles.SaveAsync(Manager, profile);
+
+        await Documents.SaveEndProfileDrawingAsync(Manager, EndProfileId, EndProfileFile(tracks: 2));
+
+        Assert.AreEqual(1, (await _factory.FindAsync<ModuleEndProfile>(EndProfileId))!.NumberOfTracks);
+    }
+
+    [TestMethod]
+    public async Task ADrawingWithoutTracksGivesNoNumberOfTracks()
+    {
+        await Documents.SaveEndProfileDrawingAsync(Manager, EndProfileId, EndProfileFile());
+
+        Assert.IsNull((await _factory.FindAsync<ModuleEndProfile>(EndProfileId))!.NumberOfTracks);
     }
 
     [TestMethod]

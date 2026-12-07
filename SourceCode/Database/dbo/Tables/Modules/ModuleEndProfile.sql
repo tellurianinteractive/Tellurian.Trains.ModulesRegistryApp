@@ -8,6 +8,8 @@
     [WidthMillimeter] INT         NULL,
     [DrawingId]     INT           NULL,
     [ModuleStandardId] INT        NULL,
+    [NumberOfTracks] INT          NULL,
+    [IsDefault]     BIT           CONSTRAINT [DF_ModuleEndProfile_IsDefault] DEFAULT ((0)) NOT NULL,
     CONSTRAINT [PK_ModuleEndProfile] PRIMARY KEY CLUSTERED ([Id] ASC),
     CONSTRAINT [FK_ModuleEndProfile_Document] FOREIGN KEY ([PdfDocumentId]) REFERENCES [dbo].[Document] ([Id]),
     CONSTRAINT [FK_ModuleEndProfile_Drawing] FOREIGN KEY ([DrawingId]) REFERENCES [dbo].[Document] ([Id]),

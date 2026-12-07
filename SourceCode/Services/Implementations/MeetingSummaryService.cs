@@ -41,7 +41,7 @@ public sealed class MeetingSummaryService(IDbContextFactory<ModulesDbContext> fa
         var found = meetings
             .Where(m => query.IsEmpty || Contains(m.Name, query) || Contains(m.CityName, query) || Contains(m.VenueName, query) || Contains(m.VenueLocality?.Name, query))
             .Where(m => country.IsEmpty || IsInCountry(m, country))
-            .Where(m => scale.IsEmpty || m.Layouts.Any(l => scale.Trim().Equals(l.PrimaryModuleStandard?.Scale?.ShortName, StringComparison.OrdinalIgnoreCase)))
+            .Where(m => scale.IsEmpty || m.ScaleNames.Any(s => scale.Trim().Equals(s, StringComparison.OrdinalIgnoreCase)))
             .OrderBy(m => m.StartDate).ThenBy(m => m.Name, StringComparer.Create(culture, true))
             .Select(m => Summary(m, culture))
             .ToList();
@@ -142,7 +142,7 @@ public sealed class MeetingSummaryService(IDbContextFactory<ModulesDbContext> fa
             meeting.CityName.OrNullIfEmpty ?? venue?.PostalName,
             meeting.VenueName.OrNullIfEmpty ?? venue?.Name,
             venue?.Id,
-            [.. meeting.Layouts.Select(l => l.PrimaryModuleStandard?.Scale?.ShortName).OfType<string>().Distinct()]);
+            meeting.ScaleNames);
     }
 
     private static LayoutSummary Layout(Layout layout, int participants) => new(

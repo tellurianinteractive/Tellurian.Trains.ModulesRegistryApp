@@ -32,7 +32,7 @@
         <td><img src="@item.meeting.OrganiserGroup.Country.FlagSrc()" /></td>
         <td><span class="@MeetingTypeIcon(item.meeting)" title="@(item.meeting.MeetingType.ToEnumLocalized<MeetingType>())"></span></td>
         <td><a href="@MeetingHref(item.meeting, "view")">@item.meeting.Name</a></td>
-        <td>@item.meeting.Scales()</td>
+        <td title="@LayoutsTooltip(item.meeting)">@item.meeting.DisplayedScales</td>
         <td align="center">@item.meeting.DisplayedStatus(TimeProvider.LocalTime)</td>
         <td>
             @item.meeting.DisplayedVenueName
@@ -88,6 +88,17 @@
 
     string RowStyle((bool mayEdit, Meeting meeting) item) =>
         item.meeting.EndDate < TimeProvider.LocalTime ? "background-color: lightgray": "";
+
+    // One tooltip for all layouts: one line per layout with its standard, period and themes.
+    string LayoutsTooltip(Meeting meeting) => string.Join('\n', meeting.Layouts.OrderBy(l => l.ShortName).Select(LayoutTooltipLine));
+
+    string LayoutTooltipLine(Layout layout)
+    {
+        var period = ((int?)layout.FirstYear, (int?)layout.LastYear).ToPeriodText();
+        var mainTheme = layout.ThemeId.ToEnumLocalized<Theme>();
+        string[] parts = [layout.PrimaryModuleStandard.ShortName, period.HasValue ? $"{Localizer["Period"]} {period}" : string.Empty, mainTheme, layout.Theme];
+        return $"{layout.DescriptionWithName().Trim()}: {string.Join(", ", parts.Where(p => p.HasValue))}";
+    }
 
     int currentMeetingYear = 0;
 

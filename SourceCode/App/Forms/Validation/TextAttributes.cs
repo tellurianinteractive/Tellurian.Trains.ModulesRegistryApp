@@ -75,6 +75,10 @@ public sealed class WebAddressAttribute : ValidationAttribute, IClientValidation
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class EndPlateMillimetresOrEmptyAttribute() : WholeNumberOrEmptyAttribute(1, 2000);
 
+/// <summary>The number of tracks that cross an end plate, or empty: from 1 to 20.</summary>
+[AttributeUsage(AttributeTargets.Property)]
+public sealed class TrackCountOrEmptyAttribute() : WholeNumberOrEmptyAttribute(1, 20);
+
 /// <summary>A year of a period (<see cref="YearPeriod"/>), or empty: from <paramref name="minimum"/> to <see cref="YearPeriod.MaxYear"/>.</summary>
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class YearOrEmptyAttribute(int minimum = YearPeriod.MinYear) : WholeNumberOrEmptyAttribute(minimum, YearPeriod.MaxYear);

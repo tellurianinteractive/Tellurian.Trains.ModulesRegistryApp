@@ -1,4 +1,5 @@
 ﻿using ModulesRegistry.Resources;
+using System.Globalization;
 
 namespace ModulesRegistry.Services.Implementations;
 
@@ -67,7 +68,7 @@ public class ModuleEndProfileService(IDbContextFactory<ModulesDbContext> factory
         return (true, (await FindDrawingAsync(principal, endProfileId.Value).ConfigureAwait(false))?.Content);
     }
 
-    /// <summary>Adds or updates an end profile, for those who manage end profiles (<see cref="ClaimsPrincipalExtensions.MayManageEndProfiles"/>). The documents are kept as they are. With a module standard, the end profile gets the standard's scale.</summary>
+    /// <summary>Adds or updates an end profile, for those who manage end profiles (<see cref="ClaimsPrincipalExtensions.MayManageEndProfiles"/>). The documents are kept as they are. With a module standard, the end profile gets the standard's scale. A default end profile is refused without a width and a number of tracks, or when another end profile of the same scale, width and number of tracks is the default (<see cref="ModuleEndProfileDefaults"/>).</summary>
     public async Task<(int Count, string Message, ModuleEndProfile? Entity)> SaveAsync(ClaimsPrincipal? principal, ModuleEndProfile entity)
     {
         if (principal.MayManageEndProfiles())
@@ -80,6 +81,16 @@ public class ModuleEndProfileService(IDbContextFactory<ModulesDbContext> factory
                 // The scale follows the standard (corrected, not validated); a standard deleted meanwhile is dropped.
                 if (standardScaleId is int scaleId) entity.ScaleId = scaleId;
                 else entity.ModuleStandardId = null;
+            }
+            // Only one default per scale, width and number of tracks (ModuleEndProfileDefaults, 2026-12-07).
+            if (entity.IsDefaultWithoutWidthOrTracks) return Strings.DefaultEndProfileNeedsWidthAndTracks.SaveResult<ModuleEndProfile>();
+            if (entity.IsDefault)
+            {
+                var defaults = await dbContext.ModuleEndProfiles.AsNoTracking()
+                    .Where(p => p.IsDefault && p.ScaleId == entity.ScaleId && p.Id != entity.Id)
+                    .ToListAsync().ConfigureAwait(false);
+                if (entity.ConflictingDefault(defaults) is { } other)
+                    return string.Format(CultureInfo.CurrentCulture, Strings.DefaultEndProfileExists, other.Designation).SaveResult<ModuleEndProfile>();
             }
             var existing = await dbContext.ModuleEndProfiles.FindAsync(entity.Id).ConfigureAwait(false);
             if (existing is null)

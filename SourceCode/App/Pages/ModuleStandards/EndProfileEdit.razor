@@ -30,6 +30,15 @@
                         IsDisabled="@IsScaleLocked" LockedBy="Form.ModuleStandardId" LockedValues="StandardScaleIds" />
         <AppInputText Width="4" Label="Designation" @bind-Value="Form!.Designation" />
         <AppInputNumber TValue="int?" Width="2" Label="Width" @bind-Value="Form!.WidthMillimeter" Unit="mm" />
+        @* The number of tracks comes from the drawing when it is uploaded and none is given. The default is checked by the service
+           (ModuleEndProfileDefaults): one per scale, width and number of tracks. *@
+        <AppFormRow>
+            <AppInputNumber TValue="int?" Width="2" Label="NumberOfTracks" @bind-Value="Form!.NumberOfTracks" />
+        </AppFormRow>
+        <AppCheckGroup>
+            <AppInputCheck Label="IsDefaultEndProfile" @bind-Value="Form!.IsDefault" />
+        </AppCheckGroup>
+        <p class="form-text">@Localizer["IsDefaultEndProfileHint"]</p>
     </Inputs>
 </EditTemplate>
 
