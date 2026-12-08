@@ -1,6 +1,10 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.6
+Released 2026-12-08
+- In your settings you can give your food restrictions, which are remembered for meetings.
+- Saving your group settings no longer fails.
 ## Release 2.1.5
 Released 2026-12-08
 - The meeting view shows the details, accommodation and food texts and the number of participants for all meetings.
