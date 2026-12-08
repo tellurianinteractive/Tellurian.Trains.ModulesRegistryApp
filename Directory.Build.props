@@ -2,7 +2,7 @@
 	<PropertyGroup>
 		<TargetFramework>net11.0</TargetFramework>
 		<Platform>AnyCPU</Platform>
-		<Version>2.1.6</Version>
+		<Version>2.1.7</Version>
 		<UserSecretsId>ModulesRegistryDevelopmentSecrets</UserSecretsId>
 		<NeutralLanguage>en-150</NeutralLanguage>
 	</PropertyGroup>

@@ -1,6 +1,10 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.7
+Released 2026-12-08
+- Number fields with decimals accept any value; a module's width could not be saved.
+- A module's measures are stored rounded, also when they come from its drawing.
 ## Release 2.1.6
 Released 2026-12-08
 - In your settings you can give your food restrictions, which are remembered for meetings.

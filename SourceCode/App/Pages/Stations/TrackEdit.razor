@@ -24,8 +24,8 @@
             <AppInputText Width="2" Label="TrackNumber" @bind-Value="Form!.Designation" />
             <AppInputNumber TValue="int" Width="2" Label="DisplayOrder" @bind-Value="Form!.DisplayOrder" />
             <AppInputSelect Width="2" Label="Direction" @bind-Value="Form!.DirectionId" Items="EnumExtensions.StationTrackDirectionListboxItems()" />
-            <AppInputNumber TValue="double" Width="2" Label="MaxTrainLength" @bind-Value="Form!.MaxTrainLength" Unit="m" Step="0.1" />
-            <AppInputNumber TValue="double?" Width="2" Label="PlatformLength" @bind-Value="Form!.PlatformLength" Unit="m" Step="0.1" />
+            <AppInputNumber TValue="double" Width="2" Label="MaxTrainLength" @bind-Value="Form!.MaxTrainLength" Unit="m" />
+            <AppInputNumber TValue="double?" Width="2" Label="PlatformLength" @bind-Value="Form!.PlatformLength" Unit="m" />
             <AppInputNumber TValue="int?" Width="2" Label="SpeedLimit" @bind-Value="Form!.SpeedLimit" Unit="km/h" Step="5" />
         </AppFormRow>
 

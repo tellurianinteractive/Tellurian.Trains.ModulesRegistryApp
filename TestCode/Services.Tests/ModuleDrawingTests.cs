@@ -157,6 +157,25 @@ public sealed class ModuleDrawingTests
     }
 
     [TestMethod]
+    public void TheMeasuresOfADrawingAreRounded()
+    {
+        var module = new Module();
+        var shared = new ModuleRegistryData
+        {
+            Name = "Drawn name",
+            Measures = new ModuleMeasures { Radius = 2999.9999999999995, Angle = 44.999999999999993, Straight = 120.00000000000001, Length = 2356.1944901923448, Width = 500.00000000000068 },
+        };
+
+        module.TakeFromDrawing(shared);
+
+        Assert.AreEqual(3000, module.Radius);
+        Assert.AreEqual(45, module.Angle);
+        Assert.AreEqual(120, module.Straight);
+        Assert.AreEqual(2356.2, module.Length);
+        Assert.AreEqual(500, module.Width);
+    }
+
+    [TestMethod]
     public void ADrawingWithoutEndProfilesLeavesTheRailSystems()
     {
         var module = new Module { Is2R = true, Is3R = true };

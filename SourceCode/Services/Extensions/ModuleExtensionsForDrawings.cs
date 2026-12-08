@@ -34,6 +34,7 @@ public static class ModuleExtensionsForDrawings
                 if (measures.Length is double length) module.Length = length;
                 if (measures.Width is double width) module.Width = width;
                 if (measures.NumberOfSections > 0) module.NumberOfSections = (short)measures.NumberOfSections;
+                module.CorrectMeasures();
             }
             if (string.IsNullOrWhiteSpace(module.ConfigurationLabel)) module.ConfigurationLabel = shared.ConfigurationLabel;
             if (string.IsNullOrWhiteSpace(module.PackageLabel)) module.PackageLabel = shared.PackageLabel;

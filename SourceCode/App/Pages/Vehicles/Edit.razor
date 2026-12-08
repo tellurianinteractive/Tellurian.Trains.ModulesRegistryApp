@@ -42,8 +42,8 @@
             <AppInputText Width="2" Label="Manufacturer" @bind-Value="Form!.PrototypeManufacturerName" Suggestions="Suggestions?.PrototypeManufacturers" />
             <AppInputNumber TValue="int?" Width="1" Label="ManufacturedYear" @bind-Value="Form!.PrototypeManufactureYear" />
             <AppInputSelectNullable Width="2" Label="Traction" Items="TractionFeatureItems" @bind-Value="Form!.TractionFeatureId" ShowNoneOption="true" />
-            <AppInputNumber TValue="decimal?" Width="1" Label="Length" Unit="m" @bind-Value="Form!.PrototypeLength" Step="0.01" />
-            <AppInputNumber TValue="decimal?" Width="1" Label="Weight" Unit="t" @bind-Value="Form!.PrototypeWeight" Step="0.01" />
+            <AppInputNumber TValue="decimal?" Width="1" Label="Length" Unit="m" @bind-Value="Form!.PrototypeLength" />
+            <AppInputNumber TValue="decimal?" Width="1" Label="Weight" Unit="t" @bind-Value="Form!.PrototypeWeight" />
             <AppInputNumber TValue="int?" Width="1" Label="EnginePower" Unit="kW" @bind-Value="Form!.EnginePower" />
         </AppFormRow>
         <AppInputText Width="12" Label="Prototype-ImageLink" @bind-Value="Form!.PrototypeImageHref" />

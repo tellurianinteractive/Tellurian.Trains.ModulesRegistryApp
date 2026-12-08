@@ -27,10 +27,10 @@
             <AppInputText Width="4" @bind-Value="Form!.EnglishDescription" Label="EnglishDescription" />
         </AppFormRow>
         <AppFormRow>
-            <AppInputNumber TValue="decimal" Width="2" @bind-Value="Form!.ItemPriceEuro" Label="Price" Step="0.01" Unit="EUR" />
+            <AppInputNumber TValue="decimal" Width="2" @bind-Value="Form!.ItemPriceEuro" Label="Price" Unit="EUR" />
             @if (LocalCurrency is not null)
             {
-                <AppInputNumber TValue="decimal?" Width="2" @bind-Value="Form!.ItemPriceLocal" Label="LocalPrice" Step="0.01" Unit="@LocalCurrency" />
+                <AppInputNumber TValue="decimal?" Width="2" @bind-Value="Form!.ItemPriceLocal" Label="LocalPrice" Unit="@LocalCurrency" />
             }
             <AppInputNumber TValue="int?" Width="2" @bind-Value="Form!.NumberAvailable" Label="NumberAvailable" EmptyLabel="Unlimited" />
             <AppInputNumber TValue="int?" Width="2" @bind-Value="Form!.MaxPerParticipant" Label="MaxPerParticipant" EmptyLabel="Unlimited" />

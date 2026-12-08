@@ -100,6 +100,18 @@ public sealed class EntityCorrectionExtensionsTests
     }
 
     [TestMethod]
+    public void ModuleMeasuresAreRoundedAndMissingOnesStayMissing()
+    {
+        var module = new Module { FullName = "Hällsjö", Radius = 2999.9999999999995, Angle = 7.4999999999999991, Straight = null, Length = 392.69908169872417, Width = 500.00000000000068 };
+        module.CorrectInput();
+        Assert.AreEqual(3000, module.Radius);
+        Assert.AreEqual(7.5, module.Angle);
+        Assert.IsNull(module.Straight);
+        Assert.AreEqual(392.7, module.Length);
+        Assert.AreEqual(500, module.Width);
+    }
+
+    [TestMethod]
     public void Vehicle()
     {
         var vehicle = new Vehicle { ThisEmbodiementFromYear = 1980, ThisEmbodiementUptoYear = 1970, PrototypeManufactureYear = 0, EnginePower = 0, PrototypeLength = 0m, PrototypeWeight = 12.5m };

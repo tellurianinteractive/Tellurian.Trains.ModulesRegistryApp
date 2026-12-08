@@ -25,6 +25,7 @@
 
 @code {
     [Parameter] public string? Format { get; set; }
+    /// <summary>The step of a whole number field; a decimal field takes any number (<see cref="NumberStep"/>).</summary>
     [Parameter] public string? Step { get; set; }
     [Parameter] public string? Unit { get; set; }
     [Parameter] public EventCallback OnChangedValue { get; set; }
@@ -102,7 +103,9 @@
     };
 
     string BootstrapWrapperCss => FormColumn.Css(Width);
-    string NumberStep => Step is null ? "1" : CurrentValue is double ? ".1" : Step;
+    // A decimal number is any number: the browser counts steps from the field's first value, so a stored 500.00000000000068 with
+    // step 1 refused 500. The server validates the range. Whole numbers keep their step.
+    string NumberStep => IsDouble || IsDecimal ? "any" : Step ?? "1";
     string LabelMarkup => string.IsNullOrWhiteSpace(Label) ? string.Empty : string.IsNullOrWhiteSpace(Unit) ? LabelText(Localizer) : $"{LabelText(Localizer)}&nbsp;{Unit}";
 
     private bool IsInt => typeof(TValue) == typeof(int) || typeof(TValue) == typeof(int?);

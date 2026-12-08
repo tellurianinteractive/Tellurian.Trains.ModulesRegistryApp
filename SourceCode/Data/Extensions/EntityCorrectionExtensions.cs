@@ -141,6 +141,7 @@ public static class EntityCorrectionExtensions
             module.FremoNumber = module.FremoNumber.OrNullIfZero();
             module.NumberOfSections = module.NumberOfSections.OrNullIfZero();
             module.SpeedLimit = module.SpeedLimit.OrNullIfZero();
+            module.CorrectMeasures();
             // A secondary theme is another theme than the primary one, or none.
             module.SecondaryThemeId = module.SecondaryThemeId is int secondary && secondary.IsTheme && secondary != module.PrimaryThemeId ? secondary : null;
             // The lists offer only valid values; anything else is the default.
@@ -150,6 +151,21 @@ public static class EntityCorrectionExtensions
             if (!Enum.IsDefined((LandscapeSeason)module.LandscapeSeason)) module.LandscapeSeason = default;
             if (!Enum.IsDefined((SignalFeature)module.SignalFeature)) module.SignalFeature = default;
             if (!Enum.IsDefined((OverheadLineFeature)module.OverheadLineFeature)) module.OverheadLineFeature = default;
+        }
+
+        /// <summary>
+        /// The measures rounded to a tenth of a millimetre and a hundredth of a degree. A drawing's measures are computed and carry
+        /// floating point noise (500.00000000000068), which a number field in the browser then refuses to step from.
+        /// </summary>
+        public void CorrectMeasures()
+        {
+            module.Radius = Rounded(module.Radius, 1);
+            module.Angle = Rounded(module.Angle, 2);
+            module.Straight = Rounded(module.Straight, 1);
+            module.Length = Math.Round(module.Length, 1);
+            module.Width = Rounded(module.Width, 1);
+
+            static double? Rounded(double? value, int decimals) => value is double number ? Math.Round(number, decimals) : null;
         }
     }
 
