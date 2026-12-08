@@ -47,11 +47,15 @@ else
     @Item("Duration", Meeting.DurationText())
     @Item("Organiser", Meeting.Organiser())
     @Item("Status", Meeting.Status.MeetingStatus())
+    @if (ParticipantsCount > 0)
+    {
+        @Item("Participants", ParticipantsCount.ToString())
+    }
     @if (!Meeting.IsCancelled())
     {
         @if (Meeting.ExternalLink.HasValue)
         {
-          <AppButton Label="Details" Href="@Meeting.ExternalLink" AlwaysShowLabel=true />
+            <AppButton Label="MoreInfo" Href="@Meeting.ExternalLink" AlwaysShowLabel=true />
         }
         else
         {
@@ -118,11 +122,10 @@ else
                     </RowTemplate>
                 </TableTemplate>
             }
-
-            <MarkdownView Label="Details" Markdown="@Meeting.Details" />
-            <MarkdownView Label="Accomodation" Markdown="@Meeting.Accomodation" />
-            <MarkdownView Label="Food" Markdown="@Meeting.Food" />
         }
+        <MarkdownView Label="Details" Markdown="@Meeting.Details" />
+        <MarkdownView Label="Accomodation" Markdown="@Meeting.Accomodation" />
+        <MarkdownView Label="Food" Markdown="@Meeting.Food" />
     }
 
 }
@@ -145,6 +148,8 @@ else
     }
 
 
+
+    int ParticipantsCount => Meeting?.Participants.Count(p => p.IsParticipating()) ?? 0;
 
     string? LocalCurrency => Meeting?.OrganiserGroup?.Country.LocalCurrency();
 

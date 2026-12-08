@@ -1512,6 +1512,9 @@
   <data name="More" xml:space="preserve">
     <value>Mere...</value>
   </data>
+  <data name="MoreInfo" xml:space="preserve">
+    <value>Mer informasjon</value>
+  </data>
   <data name="Morning" xml:space="preserve">
     <value>Morgen</value>
   </data>
