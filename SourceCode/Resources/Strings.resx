@@ -3210,4 +3210,73 @@
   <data name="NotMemberOfAnyGroup" xml:space="preserve">
     <value>You are not a member of any group.</value>
   </data>
+  <data name="GlutenFree" xml:space="preserve">
+    <value>Gluten-free</value>
+  </data>
+  <data name="LactoseFree" xml:space="preserve">
+    <value>Lactose-free</value>
+  </data>
+  <data name="MilkProteinFree" xml:space="preserve">
+    <value>Milk protein free</value>
+  </data>
+  <data name="EggFree" xml:space="preserve">
+    <value>Egg-free</value>
+  </data>
+  <data name="TreeNutFree" xml:space="preserve">
+    <value>Nut-free (tree nuts)</value>
+  </data>
+  <data name="PeanutFree" xml:space="preserve">
+    <value>Peanut-free</value>
+  </data>
+  <data name="FishFree" xml:space="preserve">
+    <value>Fish-free</value>
+  </data>
+  <data name="ShellfishFree" xml:space="preserve">
+    <value>Shellfish-free (crustaceans)</value>
+  </data>
+  <data name="MolluscFree" xml:space="preserve">
+    <value>Mollusc-free</value>
+  </data>
+  <data name="SoyFree" xml:space="preserve">
+    <value>Soy-free</value>
+  </data>
+  <data name="SesameFree" xml:space="preserve">
+    <value>Sesame-free</value>
+  </data>
+  <data name="CeleryFree" xml:space="preserve">
+    <value>Celery-free</value>
+  </data>
+  <data name="MustardFree" xml:space="preserve">
+    <value>Mustard-free</value>
+  </data>
+  <data name="LupinFree" xml:space="preserve">
+    <value>Lupin-free</value>
+  </data>
+  <data name="SulphiteFree" xml:space="preserve">
+    <value>Sulphite-free</value>
+  </data>
+  <data name="Vegetarian" xml:space="preserve">
+    <value>Vegetarian</value>
+  </data>
+  <data name="Vegan" xml:space="preserve">
+    <value>Vegan</value>
+  </data>
+  <data name="Pescetarian" xml:space="preserve">
+    <value>Pescetarian</value>
+  </data>
+  <data name="NoPork" xml:space="preserve">
+    <value>No pork</value>
+  </data>
+  <data name="Halal" xml:space="preserve">
+    <value>Halal</value>
+  </data>
+  <data name="Kosher" xml:space="preserve">
+    <value>Kosher</value>
+  </data>
+  <data name="Diabetic" xml:space="preserve">
+    <value>Diabetic</value>
+  </data>
+  <data name="FoodRestrictions" xml:space="preserve">
+    <value>Food restrictions</value>
+  </data>
 </root>

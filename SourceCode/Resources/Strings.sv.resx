@@ -3210,4 +3210,73 @@
   <data name="NotMemberOfAnyGroup" xml:space="preserve">
     <value>Du är inte medlem i någon grupp.</value>
   </data>
+  <data name="GlutenFree" xml:space="preserve">
+    <value>Glutenfri</value>
+  </data>
+  <data name="LactoseFree" xml:space="preserve">
+    <value>Laktosfri</value>
+  </data>
+  <data name="MilkProteinFree" xml:space="preserve">
+    <value>Mjölkproteinfri</value>
+  </data>
+  <data name="EggFree" xml:space="preserve">
+    <value>Äggfri</value>
+  </data>
+  <data name="TreeNutFree" xml:space="preserve">
+    <value>Nötfri (trädnötter)</value>
+  </data>
+  <data name="PeanutFree" xml:space="preserve">
+    <value>Jordnötsfri</value>
+  </data>
+  <data name="FishFree" xml:space="preserve">
+    <value>Fiskfri</value>
+  </data>
+  <data name="ShellfishFree" xml:space="preserve">
+    <value>Skaldjursfri (kräftdjur)</value>
+  </data>
+  <data name="MolluscFree" xml:space="preserve">
+    <value>Blötdjursfri</value>
+  </data>
+  <data name="SoyFree" xml:space="preserve">
+    <value>Sojafri</value>
+  </data>
+  <data name="SesameFree" xml:space="preserve">
+    <value>Sesamfri</value>
+  </data>
+  <data name="CeleryFree" xml:space="preserve">
+    <value>Sellerifri</value>
+  </data>
+  <data name="MustardFree" xml:space="preserve">
+    <value>Senapsfri</value>
+  </data>
+  <data name="LupinFree" xml:space="preserve">
+    <value>Lupinfri</value>
+  </data>
+  <data name="SulphiteFree" xml:space="preserve">
+    <value>Sulfitfri</value>
+  </data>
+  <data name="Vegetarian" xml:space="preserve">
+    <value>Vegetarisk</value>
+  </data>
+  <data name="Vegan" xml:space="preserve">
+    <value>Vegansk</value>
+  </data>
+  <data name="Pescetarian" xml:space="preserve">
+    <value>Pescetarian</value>
+  </data>
+  <data name="NoPork" xml:space="preserve">
+    <value>Fläskfri</value>
+  </data>
+  <data name="Halal" xml:space="preserve">
+    <value>Halal</value>
+  </data>
+  <data name="Kosher" xml:space="preserve">
+    <value>Kosher</value>
+  </data>
+  <data name="Diabetic" xml:space="preserve">
+    <value>Diabetiker</value>
+  </data>
+  <data name="FoodRestrictions" xml:space="preserve">
+    <value>Specialkost</value>
+  </data>
 </root>

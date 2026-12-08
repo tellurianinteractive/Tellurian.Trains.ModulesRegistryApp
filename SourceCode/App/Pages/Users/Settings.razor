@@ -1,7 +1,8 @@
 ﻿@page "/Users/Settings"
 
 @* Static SSR (Migration step 3.6). Signed in: the user's own settings, a POST of UserSettingsFormData saved by PersonService (the
-   person themselves may save; names, country and rights are kept). Not signed in: the password reset, where "I have read" is a link
+   person themselves may save; names, country and rights are kept), with the food restrictions as checkboxes that post one value
+   each. Not signed in: the password reset, where "I have read" is a link
    to ?read=true and Send a POST form. Each POST is followed by a redirect with a one-time message. Below, the user's groups: their
    roles, and their own choices about their modules in one POST form for all groups (GroupService.SaveOwnMembershipAsync); Leave is a
    link that adds ?leave={id}, which shows a confirmation with a POST form, not for a group administrator. *@
@@ -50,6 +51,16 @@
                     <AppDisplay Width="2" Label="FremoMemberNumber" Value="@Person.FremoNumber()" BackColor="#e9ecef" />
                     <AppDisplay Width="5" Label="ApiKey" Value="@Person.User?.ApiKey()" BackColor="#e9ecef" HasCopyButton />
                 </AppFormRow>
+                <div class="col-12"><span class="form-control-label">@Localizer["FoodRestrictions"]</span></div>
+                <AppCheckGroup>
+                    @foreach (var restriction in FoodRestrictionChoices)
+                    {
+                        <span class="form-check">
+                            <input type="checkbox" class="form-check-input" id="food-@restriction" name="FoodRestrictions" value="@((int)restriction)" checked="@((Form!.FoodRestrictions & (int)restriction) != 0)" />
+                            <label class="form-check-label" for="food-@restriction">@Localizer[restriction.ToString()]</label>
+                        </span>
+                    }
+                </AppCheckGroup>
                 <AppFormRow>
                     <McpConnectButtons ApiKey="@Person.User?.ApiKey()" />
                 </AppFormRow>
@@ -163,6 +174,8 @@ else
     // The tilted titles don't take space in the layout, so the header gets the height of the longest one in the current language.
     string TiltedStyle => FormattableString.Invariant($"height: {TiltedLabels.Max(l => Localizer[l].Value.Length) * 0.27 + 1.5:0.0}em");
 
+    static readonly FoodRestrictions[] FoodRestrictionChoices = [.. Enum.GetValues<FoodRestrictions>().Where(r => r != default)];
+
     GroupMember? MembershipToLeave => LeaveId > 0 ? Memberships.FirstOrDefault(m => m.Id == LeaveId && GroupService.MayLeave(m)) : null;
 
     bool IsFremoOwnerSignatureLocked => Person?.FremoOwnerSignature.HasValue == true;
@@ -183,6 +196,9 @@ else
         Form ??= Person.AsUserSettingsFormData();
         // A disabled field isn't posted: the stored prefix.
         if (IsFremoOwnerSignatureLocked) Form.FremoOwnerSignature = Person.FremoOwnerSignature;
+        // The checked food restrictions are posted as repeated FoodRestrictions values, read here.
+        if (HttpContext is { Request.HasFormContentType: true } && HttpContext.Request.Form["_handler"] == "user-settings")
+            Form.SetFoodRestrictions(HttpContext.Request.Form["FoodRestrictions"]);
         Memberships = [.. await GroupService.GetOwnMembershipsAsync(Principal)];
     }
 

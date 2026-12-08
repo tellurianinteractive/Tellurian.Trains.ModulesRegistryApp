@@ -30,6 +30,8 @@ public partial class Person
     public int? FremoMemberNumber { get; set; }
     /// <summary>What the person is called, shown in quotation marks between first and middle name: Karl "Kalle" Svensson.</summary>
     public string NickName { get; set; }
+    /// <summary>The person's <see cref="Data.FoodRestrictions"/> as flags, remembered between meetings.</summary>
+    public int FoodRestrictions { get; set; }
 
     public virtual Country Country { get; set; }
     public virtual User User { get; set; }
@@ -65,6 +67,8 @@ public static partial class PersonExtensions
                 entity.Property(e => e.MiddleName).HasMaxLength(50);
 
                 entity.Property(e => e.NickName).HasMaxLength(50);
+
+                entity.Property(e => e.FoodRestrictions).HasDatabaseDefault("0");
 
                 entity.HasOne(d => d.Country)
                     .WithMany(p => p.People)
