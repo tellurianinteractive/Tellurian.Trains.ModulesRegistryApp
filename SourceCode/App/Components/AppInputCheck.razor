@@ -9,7 +9,11 @@
         <span class="noprint">
             <span class="form-check">
                 <input disabled="@IsDisabled" type="checkbox" class="form-check-input @CssClass" id="@Label" name="@NameAttributeValue" value="true" @bind="@CurrentValue"/>
-                @if (!string.IsNullOrWhiteSpace(Label))
+                @if (LabelContent is not null)
+                {
+                    <label class="form-check-label" for="@Label">@LabelContent</label>
+                }
+                else if (!string.IsNullOrWhiteSpace(Label))
                 {
                     <label class="form-check-label" for="@Label">@LabelText(Localizer)</label>
                 }
@@ -25,6 +29,8 @@
 }
 @code {
     [Parameter] public bool ShowLabelWhenPrinting { get; set; }
+    /// <summary>Markup shown as the label instead of <see cref="AppInputBase{TValue}.Label"/>, which still gives the checkbox's id.</summary>
+    [Parameter] public RenderFragment? LabelContent { get; set; }
 
     protected override bool TryParseValueFromString(string? value, [MaybeNullWhen(false)] out bool result, [NotNullWhen(false)] out string? validationErrorMessage)
     {

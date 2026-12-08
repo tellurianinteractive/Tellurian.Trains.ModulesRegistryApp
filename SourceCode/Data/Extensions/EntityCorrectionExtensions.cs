@@ -232,12 +232,20 @@ public static class EntityCorrectionExtensions
             item.Description = item.Description.Corrected(TextCase.Sentence, Optional);
             item.EnglishDescription = item.EnglishDescription.Corrected(TextCase.Sentence, Optional);
             if (!Enum.IsDefined((MeetingPurchaseableItemCategory)item.Category)) item.Category = (int)MeetingPurchaseableItemCategory.Other;
+            // The subtype, the beds and the night before belong to some categories and subtypes only.
+            if (!((MeetingPurchaseableItemCategory)item.Category).IsSubtype(item.Subtype)) item.Subtype = null;
+            if (!item.IsAccommodation || item.Subtype != (int)AccommodationType.SharedRoom) item.Beds = null;
+            if (!item.IsAccommodation) item.AvailableNightBefore = false;
             item.ItemPriceEuro = decimal.Round(item.ItemPriceEuro, 2);
             item.ItemPriceLocal = item.ItemPriceLocal.HasValue ? decimal.Round(item.ItemPriceLocal.Value, 2) : null;
             if (item.ItemPriceLocal == 0) item.ItemPriceLocal = null; // Zero as "not given".
             item.NumberAvailable = item.NumberAvailable.OrNullIfZero(); // Zero as no limit.
             item.MaxPerParticipant = item.MaxPerParticipant.OrNullIfZero();
             item.LayoutId = item.LayoutId.OrNullIfZero(); // Zero as all participants.
+            item.RequiredItemId = item.RequiredItemId.OrNullIfZero(); // Zero as no other item required.
+            // Applied automatically only with a required item; an item with a required item follows it instead of being mandatory.
+            if (item.RequiredItemId is null) item.IsAppliedAutomatically = false;
+            else item.IsMandatory = false;
         }
     }
 

@@ -3,7 +3,7 @@
 @attribute [Authorize(Policy = "User")]
 @* Static SSR: the items a meeting's participants can buy, with Add, Edit and Delete for the meeting's organisers. Delete is a link
    that adds ?delete={item id}, which shows a confirmation with a POST form; MeetingService deletes only for meeting organisers, and
-   only items nobody has ordered, so ordered items have no Delete. *@
+   only items nobody has ordered and no other item requires, so those have no Delete. *@
 
 @inject IStringLocalizer<Strings> Localizer
 @inject NavigationManager Navigator
@@ -48,12 +48,16 @@
             <th>@Localizer["Actions"]</th>
         </TableHeader>
         <RowTemplate Context="item">
-            <td>@item.CategoryName</td>
+            <td>@item.CategoryName@(item.Beds is int beds ? $" ({beds} {Localizer["Beds"].Value.ToLowerInvariant()})" : "")</td>
             <td>
                 @item.Description
                 @if (item.EnglishDescription.HasValue)
                 {
                     <br /><i>@item.EnglishDescription</i>
+                }
+                @if (Meeting.PurchaseableItems.FirstOrDefault(i => i.Id == item.RequiredItemId) is { } required)
+                {
+                    <br /><small>@Localizer["RequiredItem"]: @required.DisplayName(Meeting.OrganiserGroup?.Country)@(item.IsAppliedAutomatically ? $" ({Localizer["IsAppliedAutomatically"]})" : "")</small>
                 }
             </td>
             <td>@(item.LayoutId.HasValue ? Meeting.Layouts.FirstOrDefault(l => l.Id == item.LayoutId).DescriptionWithName() : Localizer["AllParticipants"])</td>
@@ -71,7 +75,7 @@
                 @if (MayEdit)
                 {
                     <AppButton Label="Edit" Href="@ItemHref(item.Id)" />
-                    @if (!OrderedItemIds.Contains(item.Id))
+                    @if (!OrderedItemIds.Contains(item.Id) && !IsRequired(item.Id))
                     {
                         <AppButton Label="Delete" Href="@($"{SelfHref}?delete={item.Id}")" />
                     }
@@ -102,7 +106,8 @@
     }
 
     string? LocalCurrency => Meeting?.OrganiserGroup?.Country.LocalCurrency();
-    MeetingPurchaseableItem? ItemToDelete => MayEdit && DeleteId > 0 && !OrderedItemIds.Contains(DeleteId.Value) ? Meeting?.PurchaseableItems.FirstOrDefault(i => i.Id == DeleteId) : null;
+    bool IsRequired(int itemId) => Meeting?.PurchaseableItems.Any(i => i.RequiredItemId == itemId) == true;
+    MeetingPurchaseableItem? ItemToDelete => MayEdit && DeleteId > 0 && !OrderedItemIds.Contains(DeleteId.Value) && !IsRequired(DeleteId.Value) ? Meeting?.PurchaseableItems.FirstOrDefault(i => i.Id == DeleteId) : null;
     string SelfHref => $"Meetings/{Id}/PurchaseableItems/Edit";
     string ItemHref(int id) => $"Meetings/{Id}/PurchaseableItems/{id}";
 

@@ -390,6 +390,9 @@
   <data name="Merchandise" xml:space="preserve">
     <value>Profilartikler</value>
   </data>
+  <data name="Membership" xml:space="preserve">
+    <value>Medlemskap</value>
+  </data>
   <data name="NearCity" xml:space="preserve">
     <value>nær {0}</value>
   </data>
@@ -3278,5 +3281,71 @@
   </data>
   <data name="FoodRestrictions" xml:space="preserve">
     <value>Spesialkost</value>
+  </data>
+  <data name="RequiredItem" xml:space="preserve">
+    <value>Krever</value>
+  </data>
+  <data name="IsAppliedAutomatically" xml:space="preserve">
+    <value>Legges til automatisk</value>
+  </data>
+  <data name="RequiredItemNotValid" xml:space="preserve">
+    <value>Den påkrevde varen må være en annen av treffets varer, for alle deltakere eller samme bane, som ikke selv krever en vare.</value>
+  </data>
+  <data name="RequiredByOtherItems" xml:space="preserve">
+    <value>Andre varer krever denne varen. Den kan derfor ikke kreve en annen vare, gjelde for en annen bane enn de eller slettes.</value>
+  </data>
+  <data name="NegativePriceOnlyWhenAppliedAutomatically" xml:space="preserve">
+    <value>Bare en vare som legges til automatisk med varen den krever, kan ha en negativ pris, en rabatt.</value>
+  </data>
+  <data name="AccommodationType" xml:space="preserve">
+    <value>Overnattingstype</value>
+  </data>
+  <data name="MealType" xml:space="preserve">
+    <value>Måltid</value>
+  </data>
+  <data name="Beds" xml:space="preserve">
+    <value>Senger</value>
+  </data>
+  <data name="AvailableNights" xml:space="preserve">
+    <value>Tilgjengelige netter</value>
+  </data>
+  <data name="AvailableNightsHint" xml:space="preserve">
+    <value>Merk av nettene overnattingen kan bestilles: nettene mellom treffets dager, og natten før første eller etter siste dag hvis også de kan bookes. Uten avmerkede netter kjøpes den én gang for hele treffet.</value>
+  </data>
+  <data name="NightBefore" xml:space="preserve">
+    <value>Natten før</value>
+  </data>
+  <data name="SubtypeMustBeSelected" xml:space="preserve">
+    <value>Velg type overnatting eller måltid.</value>
+  </data>
+  <data name="BedsMustBeGiven" xml:space="preserve">
+    <value>Et flersengsrom må ha {0} til {1} senger.</value>
+  </data>
+  <data name="SingleRoom" xml:space="preserve">
+    <value>Enkeltrom</value>
+  </data>
+  <data name="DoubleRoom" xml:space="preserve">
+    <value>Dobbeltrom</value>
+  </data>
+  <data name="SharedRoom" xml:space="preserve">
+    <value>Flersengsrom</value>
+  </data>
+  <data name="Floor" xml:space="preserve">
+    <value>Gulv</value>
+  </data>
+  <data name="Caravan" xml:space="preserve">
+    <value>Campingvogn</value>
+  </data>
+  <data name="Camper" xml:space="preserve">
+    <value>Bobil</value>
+  </data>
+  <data name="Breakfast" xml:space="preserve">
+    <value>Frokost</value>
+  </data>
+  <data name="Lunch" xml:space="preserve">
+    <value>Lunsj</value>
+  </data>
+  <data name="Dinner" xml:space="preserve">
+    <value>Middag</value>
   </data>
 </root>

@@ -183,6 +183,24 @@ public sealed class PersonDeleteTests
     }
 
     [TestMethod]
+    public async Task ARoommateLeavesTheRoomAnotherParticipantBooked()
+    {
+        await _factory.SeedAsync(
+            new MeetingParticipant { Id = 1, MeetingId = PastMeeting, PersonId = ThePerson, RegistrationTime = DateTimeOffset.Now },
+            new MeetingParticipant { Id = 2, MeetingId = PastMeeting, PersonId = OtherPerson, RegistrationTime = DateTimeOffset.Now });
+        await _factory.SeedAsync(new MeetingPurchaseableItem { Id = 1, MeetingId = PastMeeting, Category = (int)MeetingPurchaseableItemCategory.Accommodation, Subtype = (int)AccommodationType.DoubleRoom, ItemPriceEuro = 80 });
+        await _factory.SeedAsync(new MeetingParticipantPurchasedItem { Id = 1, MeetingParticipantId = 2, MeetingPurchaseableItemId = 1, ItemPriceEuro = 80, OrderedTime = DateTimeOffset.Now });
+        await _factory.SeedAsync(new MeetingParticipantRoommate { Id = 1, MeetingParticipantId = 2, MeetingPurchaseableItemId = 1, RoommateParticipantId = 1 });
+        var target = NewService();
+
+        var (count, message) = await target.DeleteAsync(CountryAdministrator, ThePerson);
+
+        Assert.IsGreaterThan(0, count, message);
+        Assert.IsNull(await _factory.FindAsync<MeetingParticipantRoommate>(1));
+        Assert.IsNotNull(await _factory.FindAsync<MeetingParticipantPurchasedItem>(1), "The booker's order stays.");
+    }
+
+    [TestMethod]
     public async Task RegistrationForUpcomingMeetingPreventsDelete()
     {
         await _factory.SeedAsync(new MeetingParticipant { Id = 1, MeetingId = UpcomingMeeting, PersonId = ThePerson, RegistrationTime = DateTimeOffset.Now });

@@ -390,6 +390,9 @@
   <data name="Merchandise" xml:space="preserve">
     <value>Merchandise</value>
   </data>
+  <data name="Membership" xml:space="preserve">
+    <value>Membership</value>
+  </data>
   <data name="NearCity" xml:space="preserve">
     <value>near {0}</value>
   </data>
@@ -3278,5 +3281,71 @@
   </data>
   <data name="FoodRestrictions" xml:space="preserve">
     <value>Food restrictions</value>
+  </data>
+  <data name="RequiredItem" xml:space="preserve">
+    <value>Requires</value>
+  </data>
+  <data name="IsAppliedAutomatically" xml:space="preserve">
+    <value>Applied automatically</value>
+  </data>
+  <data name="RequiredItemNotValid" xml:space="preserve">
+    <value>The required item must be another of the meeting's items, for all participants or the same layout, that doesn't itself require an item.</value>
+  </data>
+  <data name="RequiredByOtherItems" xml:space="preserve">
+    <value>Other items require this item, so it can't require another item, be for another layout than they are, or be deleted.</value>
+  </data>
+  <data name="NegativePriceOnlyWhenAppliedAutomatically" xml:space="preserve">
+    <value>Only an item applied automatically with the item it requires may have a negative price, a discount.</value>
+  </data>
+  <data name="AccommodationType" xml:space="preserve">
+    <value>Accommodation type</value>
+  </data>
+  <data name="MealType" xml:space="preserve">
+    <value>Meal</value>
+  </data>
+  <data name="Beds" xml:space="preserve">
+    <value>Beds</value>
+  </data>
+  <data name="AvailableNights" xml:space="preserve">
+    <value>Available nights</value>
+  </data>
+  <data name="AvailableNightsHint" xml:space="preserve">
+    <value>Check the nights the accommodation can be ordered: the nights between the meeting's days, and the night before the first day or after the last day if they can also be booked. With no night checked, it is bought once for the whole meeting.</value>
+  </data>
+  <data name="NightBefore" xml:space="preserve">
+    <value>Night before</value>
+  </data>
+  <data name="SubtypeMustBeSelected" xml:space="preserve">
+    <value>Select the type of accommodation or meal.</value>
+  </data>
+  <data name="BedsMustBeGiven" xml:space="preserve">
+    <value>A shared room must have {0} to {1} beds.</value>
+  </data>
+  <data name="SingleRoom" xml:space="preserve">
+    <value>Single room</value>
+  </data>
+  <data name="DoubleRoom" xml:space="preserve">
+    <value>Double room</value>
+  </data>
+  <data name="SharedRoom" xml:space="preserve">
+    <value>Shared room</value>
+  </data>
+  <data name="Floor" xml:space="preserve">
+    <value>Floor</value>
+  </data>
+  <data name="Caravan" xml:space="preserve">
+    <value>Caravan</value>
+  </data>
+  <data name="Camper" xml:space="preserve">
+    <value>Camper</value>
+  </data>
+  <data name="Breakfast" xml:space="preserve">
+    <value>Breakfast</value>
+  </data>
+  <data name="Lunch" xml:space="preserve">
+    <value>Lunch</value>
+  </data>
+  <data name="Dinner" xml:space="preserve">
+    <value>Dinner</value>
   </data>
 </root>

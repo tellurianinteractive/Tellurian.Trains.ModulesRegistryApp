@@ -183,6 +183,7 @@
   </ItemGroup>
   <ItemGroup>
     <Build Include="dbo\Tables\Meetings\MeetingParticipantPurchasedItem.sql" />
+    <Build Include="dbo\Tables\Meetings\MeetingParticipantRoommate.sql" />
     <Build Include="dbo\Tables\Meetings\MeetingPurchaseableItem.sql" />
   </ItemGroup>
   <ItemGroup>

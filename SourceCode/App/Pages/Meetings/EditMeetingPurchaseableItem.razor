@@ -3,9 +3,13 @@
 @attribute [Authorize(Policy = "User")]
 @* Static SSR form: an item a meeting's participants can buy, posted as MeetingPurchaseableItemFormData. Saved only by the meeting's
    organisers (MeetingService); others see the form without Save. The local price is shown only when the meeting's country has a
-   currency other than the euro. An item may be only for the participants of one of the meeting's layouts. The days are the meeting's days; with none checked, the item is for the whole meeting. An empty number available is no limit. After saving, a redirect to the list of items; the result is a one-time message. *@
+   currency other than the euro. An item may be only for the participants of one of the meeting's layouts. The days are the meeting's days; with none checked, the item is for the whole meeting. An empty number available is no limit. An item may require another of the meeting's items that doesn't itself require one, and be
+   applied automatically with it, as a discount with a negative price (MeetingService checks this). Accommodation and meals have a
+   subtype, a shared room its beds, shown only for their category (shown-by.js); an accommodation item's days are nights, also the
+   night before the first day and the night after the last day when checked. After saving, a redirect to the list of items; the result is a one-time message. *@
 
 @using ModulesRegistry.Forms.Meetings
+@using System.Globalization
 
 @inject IStringLocalizer<Strings> Localizer
 @inject NavigationManager Navigator
@@ -26,6 +30,18 @@
             <AppInputText Width="4" @bind-Value="Form!.Description" Label="Description" />
             <AppInputText Width="4" @bind-Value="Form!.EnglishDescription" Label="EnglishDescription" />
         </AppFormRow>
+        @* The subtypes and the beds are shown only for their category (shown-by.js); the category's own subtype is saved. *@
+        <AppFormRow>
+            <div class="@FormColumn.Css(2)" data-shown-by="Form.Category" data-shown-values="@AccommodationValue" hidden="@(!IsAccommodation)">
+                <AppInputSelectNullable Width="12" @bind-Value="Form!.AccommodationType" Label="AccommodationType" Items="AccommodationTypeItems" ShowNoneOption="true" NoneLabel="Select" />
+            </div>
+            <div class="@FormColumn.Css(1)" data-shown-by="Form.Category" data-shown-values="@AccommodationValue" hidden="@(!IsAccommodation)">
+                <AppInputNumber TValue="int?" Width="12" @bind-Value="Form!.Beds" Label="Beds" />
+            </div>
+            <div class="@FormColumn.Css(2)" data-shown-by="Form.Category" data-shown-values="@MealValue" hidden="@(Form!.Category != (int)MeetingPurchaseableItemCategory.Meal)">
+                <AppInputSelectNullable Width="12" @bind-Value="Form!.MealType" Label="MealType" Items="MealTypeItems" ShowNoneOption="true" NoneLabel="Select" />
+            </div>
+        </AppFormRow>
         <AppFormRow>
             <AppInputNumber TValue="decimal" Width="2" @bind-Value="Form!.ItemPriceEuro" Label="Price" Unit="EUR" />
             @if (LocalCurrency is not null)
@@ -36,20 +52,32 @@
             <AppInputNumber TValue="int?" Width="2" @bind-Value="Form!.MaxPerParticipant" Label="MaxPerParticipant" EmptyLabel="Unlimited" />
             <AppInputDateNullable Width="2" @bind-Value="Form!.LastRefundableDate" Label="LastRefundableDate" />
         </AppFormRow>
+        <AppFormRow>
+            <AppInputSelectNullable Width="4" @bind-Value="Form!.RequiredItemId" Label="RequiredItem" Items="RequiredItemChoices" ShowNoneOption="true" NoneLabel="None" />
+        </AppFormRow>
         <AppCheckGroup>
             <AppInputCheck Label="IsMandatory" @bind-Value="Form!.IsMandatory" />
+            <AppInputCheck Label="IsAppliedAutomatically" @bind-Value="Form!.IsAppliedAutomatically" />
         </AppCheckGroup>
         @if (Meeting is not null)
         {
-            <h4>@Localizer["AvailableDays"]</h4>
-            <ActionMessage AlertType="info" Label="AvailableDaysHint" />
+            @* An accommodation item's days are nights: day N is the night after day N (MeetingPurchaseableItem.AvailableNightBefore). *@
+            <h4>
+                <span data-shown-by="Form.Category" data-shown-values="@OtherValues" hidden="@IsAccommodation">@Localizer["AvailableDays"]</span>
+                <span data-shown-by="Form.Category" data-shown-values="@AccommodationValue" hidden="@(!IsAccommodation)">@Localizer["AvailableNights"]</span>
+            </h4>
+            <div data-shown-by="Form.Category" data-shown-values="@OtherValues" hidden="@IsAccommodation"><ActionMessage AlertType="info" Label="AvailableDaysHint" /></div>
+            <div data-shown-by="Form.Category" data-shown-values="@AccommodationValue" hidden="@(!IsAccommodation)"><ActionMessage AlertType="info" Label="AvailableNightsHint" /></div>
             <AppCheckGroup>
-                @if (Meeting.DaysCount() > 0) { <AppInputCheck @bind-Value="Form!.Day1" Label="@Meeting.Day(1).AsLocalized()" /> }
-                @if (Meeting.DaysCount() > 1) { <AppInputCheck @bind-Value="Form!.Day2" Label="@Meeting.Day(2).AsLocalized()" /> }
-                @if (Meeting.DaysCount() > 2) { <AppInputCheck @bind-Value="Form!.Day3" Label="@Meeting.Day(3).AsLocalized()" /> }
-                @if (Meeting.DaysCount() > 3) { <AppInputCheck @bind-Value="Form!.Day4" Label="@Meeting.Day(4).AsLocalized()" /> }
-                @if (Meeting.DaysCount() > 4) { <AppInputCheck @bind-Value="Form!.Day5" Label="@Meeting.Day(5).AsLocalized()" /> }
-                @if (Meeting.DaysCount() > 5) { <AppInputCheck @bind-Value="Form!.Day6" Label="@Meeting.Day(6).AsLocalized()" /> }
+                <span data-shown-by="Form.Category" data-shown-values="@AccommodationValue" hidden="@(!IsAccommodation)">
+                    <AppInputCheck @bind-Value="Form!.NightBefore" Label="NightBefore" LabelContent="@NightLabel(0)" />
+                </span>
+                @if (Meeting.DaysCount() > 0) { <AppInputCheck @bind-Value="Form!.Day1" Label="@Meeting.Day(1).AsLocalized()" LabelContent="@DayOrNightLabel(1)" /> }
+                @if (Meeting.DaysCount() > 1) { <AppInputCheck @bind-Value="Form!.Day2" Label="@Meeting.Day(2).AsLocalized()" LabelContent="@DayOrNightLabel(2)" /> }
+                @if (Meeting.DaysCount() > 2) { <AppInputCheck @bind-Value="Form!.Day3" Label="@Meeting.Day(3).AsLocalized()" LabelContent="@DayOrNightLabel(3)" /> }
+                @if (Meeting.DaysCount() > 3) { <AppInputCheck @bind-Value="Form!.Day4" Label="@Meeting.Day(4).AsLocalized()" LabelContent="@DayOrNightLabel(4)" /> }
+                @if (Meeting.DaysCount() > 4) { <AppInputCheck @bind-Value="Form!.Day5" Label="@Meeting.Day(5).AsLocalized()" LabelContent="@DayOrNightLabel(5)" /> }
+                @if (Meeting.DaysCount() > 5) { <AppInputCheck @bind-Value="Form!.Day6" Label="@Meeting.Day(6).AsLocalized()" LabelContent="@DayOrNightLabel(6)" /> }
             </AppCheckGroup>
         }
     </Inputs>
@@ -63,6 +91,13 @@
     [SupplyParameterFromForm(FormName = "purchaseable-item")] private MeetingPurchaseableItemFormData? Form { get; set; }
 
     static readonly IEnumerable<ListboxItem> CategoryItems = EnumExtensions.MeetingPurchaseableItemCategoryListboxItems().ToList();
+    static readonly IEnumerable<ListboxItem> AccommodationTypeItems = MeetingPurchaseableItemCategory.Accommodation.SubtypeListboxItems().ToList();
+    static readonly IEnumerable<ListboxItem> MealTypeItems = MeetingPurchaseableItemCategory.Meal.SubtypeListboxItems().ToList();
+    // The values of the category list that show an element (shown-by.js); the others include none chosen.
+    static readonly string AccommodationValue = ((int)MeetingPurchaseableItemCategory.Accommodation).ToString(CultureInfo.InvariantCulture);
+    static readonly string MealValue = ((int)MeetingPurchaseableItemCategory.Meal).ToString(CultureInfo.InvariantCulture);
+    static readonly string OtherValues = string.Join(",", Enum.GetValues<MeetingPurchaseableItemCategory>()
+        .Where(c => c != MeetingPurchaseableItemCategory.Accommodation).Select(c => ((int)c).ToString(CultureInfo.InvariantCulture)).Prepend("0").Prepend(""));
     ClaimsPrincipal? Principal;
     Meeting? Meeting;
     MeetingPurchaseableItem? Existing;
@@ -92,8 +127,21 @@
         Form ??= (Existing ?? new MeetingPurchaseableItem { MeetingId = MeetingId }).AsFormData();
     }
 
+    bool IsAccommodation => Form?.Category == (int)MeetingPurchaseableItemCategory.Accommodation;
+
+    // The night after day N, as the weekdays it is between: Friday–Saturday. Night 0 is the night before the first day.
+    string NightText(int night) => $"{Meeting!.Day(night).AsLocalized()}–{Meeting.Day(night + 1).AsLocalized()}";
+
+    RenderFragment NightLabel(int night) => @<text>@NightText(night)</text>;
+
+    RenderFragment DayOrNightLabel(int day) =>
+        @<text><span data-shown-by="Form.Category" data-shown-values="@OtherValues" hidden="@IsAccommodation">@Meeting!.Day(day).AsLocalized()</span><span data-shown-by="Form.Category" data-shown-values="@AccommodationValue" hidden="@(!IsAccommodation)">@NightText(day)</span></text>;
+
     string? LocalCurrency => Meeting?.OrganiserGroup?.Country.LocalCurrency();
     IEnumerable<ListboxItem> LayoutItems => Meeting?.Layouts.Select(l => new ListboxItem(l.Id, l.DescriptionWithName())).ToList() ?? [];
+    // The items this one may require: the meeting's other items that don't themselves require one.
+    IEnumerable<ListboxItem> RequiredItemChoices => Meeting?.PurchaseableItems.Where(i => i.Id != Id && i.RequiredItemId is null)
+        .Select(i => new ListboxItem(i.Id, i.DisplayName(Meeting.OrganiserGroup?.Country))).ToList() ?? [];
     string BackHref => $"Meetings/{MeetingId}/PurchaseableItems/Edit";
 
     async Task SaveAsync()

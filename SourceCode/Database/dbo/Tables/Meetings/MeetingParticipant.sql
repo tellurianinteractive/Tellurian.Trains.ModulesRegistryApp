@@ -26,6 +26,7 @@ CREATE TRIGGER [DeleteMeetingParticipant] ON [MeetingParticipant] INSTEAD OF DEL
 AS
 BEGIN
     DELETE FROM [LayoutParticipant] WHERE [MeetingParticipantId] IN (SELECT Id FROM DELETED)
+    DELETE FROM [MeetingParticipantRoommate] WHERE [MeetingParticipantId] IN (SELECT Id FROM DELETED) OR [RoommateParticipantId] IN (SELECT Id FROM DELETED)
     DELETE FROM [MeetingParticipantPurchasedItem] WHERE [MeetingParticipantId] IN (SELECT Id FROM DELETED)
     DELETE FROM [MeetingParticipant] WHERE Id IN (SELECT Id FROM DELETED)
 END

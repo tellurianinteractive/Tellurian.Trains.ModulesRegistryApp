@@ -58,14 +58,48 @@ public sealed class MeetingPurchaseableItemFormTests
     }
 
     [TestMethod]
-    public void PricesAreNotNegativeAndAtLeastOneIsAvailable()
+    public void PricesAreWithinRangeAndAtLeastOneIsAvailable()
     {
         var form = ExistingItem().AsFormData();
-        form.ItemPriceEuro = -1;
-        form.ItemPriceLocal = -1;
+        form.ItemPriceEuro = -100001;
+        form.ItemPriceLocal = 10000000;
         form.NumberAvailable = 0;
         form.MaxPerParticipant = 0;
         CollectionAssert.AreEquivalent(new[] { nameof(MeetingPurchaseableItemFormData.ItemPriceEuro), nameof(MeetingPurchaseableItemFormData.ItemPriceLocal), nameof(MeetingPurchaseableItemFormData.NumberAvailable), nameof(MeetingPurchaseableItemFormData.MaxPerParticipant) }, InvalidMembers(form));
+    }
+
+    [TestMethod]
+    public void ADiscountWithANegativePriceIsValidInTheForm()
+    {
+        // Only an item applied automatically with the item it requires may have one; MeetingService checks that.
+        var form = ExistingItem().AsFormData();
+        form.ItemPriceEuro = -13;
+        form.ItemPriceLocal = -150;
+        form.RequiredItemId = 1;
+        form.IsAppliedAutomatically = true;
+        Assert.IsEmpty(InvalidMembers(form));
+        var entity = form.AsEntity(ExistingItem());
+        Assert.AreEqual(1, entity.RequiredItemId);
+        Assert.IsTrue(entity.IsAppliedAutomatically);
+    }
+
+    [TestMethod]
+    public void TheCategorysOwnSubtypeIsSaved()
+    {
+        var form = ExistingItem().AsFormData();
+        form.Category = (int)MeetingPurchaseableItemCategory.Accommodation;
+        form.AccommodationType = (int)AccommodationType.SharedRoom;
+        form.MealType = (int)MealType.Dinner; // Posted from the hidden list.
+        form.Beds = 6;
+        form.NightBefore = true;
+
+        var entity = form.AsEntity(ExistingItem());
+
+        Assert.AreEqual((int)AccommodationType.SharedRoom, entity.Subtype);
+        Assert.AreEqual(6, entity.Beds);
+        Assert.IsTrue(entity.AvailableNightBefore);
+        Assert.AreEqual((int)AccommodationType.SharedRoom, entity.AsFormData().AccommodationType);
+        Assert.IsNull(entity.AsFormData().MealType);
     }
 
     [TestMethod]

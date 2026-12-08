@@ -390,6 +390,9 @@
   <data name="Merchandise" xml:space="preserve">
     <value>Fanartikel</value>
   </data>
+  <data name="Membership" xml:space="preserve">
+    <value>Mitgliedschaft</value>
+  </data>
   <data name="NearCity" xml:space="preserve">
     <value>bei {0}</value>
   </data>
@@ -3278,5 +3281,71 @@
   </data>
   <data name="FoodRestrictions" xml:space="preserve">
     <value>Ernährungseinschränkungen</value>
+  </data>
+  <data name="RequiredItem" xml:space="preserve">
+    <value>Erfordert</value>
+  </data>
+  <data name="IsAppliedAutomatically" xml:space="preserve">
+    <value>Automatisch hinzugefügt</value>
+  </data>
+  <data name="RequiredItemNotValid" xml:space="preserve">
+    <value>Das erforderliche Angebot muss ein anderes Angebot des Treffens sein, für alle Teilnehmer oder dieselbe Anlage, das selbst kein Angebot erfordert.</value>
+  </data>
+  <data name="RequiredByOtherItems" xml:space="preserve">
+    <value>Andere Angebote erfordern dieses Angebot. Es kann daher kein anderes Angebot erfordern, nicht für eine andere Anlage als sie gelten und nicht gelöscht werden.</value>
+  </data>
+  <data name="NegativePriceOnlyWhenAppliedAutomatically" xml:space="preserve">
+    <value>Nur ein Angebot, das mit dem erforderlichen Angebot automatisch hinzugefügt wird, darf einen negativen Preis haben, einen Rabatt.</value>
+  </data>
+  <data name="AccommodationType" xml:space="preserve">
+    <value>Unterkunftsart</value>
+  </data>
+  <data name="MealType" xml:space="preserve">
+    <value>Mahlzeit</value>
+  </data>
+  <data name="Beds" xml:space="preserve">
+    <value>Betten</value>
+  </data>
+  <data name="AvailableNights" xml:space="preserve">
+    <value>Verfügbare Nächte</value>
+  </data>
+  <data name="AvailableNightsHint" xml:space="preserve">
+    <value>Markiere die Nächte, für die die Unterkunft bestellt werden kann: die Nächte zwischen den Tagen des Treffens, und die Nacht vor dem ersten oder nach dem letzten Tag, wenn auch diese gebucht werden können. Ohne markierte Nacht wird sie einmal für das ganze Treffen gekauft.</value>
+  </data>
+  <data name="NightBefore" xml:space="preserve">
+    <value>Nacht davor</value>
+  </data>
+  <data name="SubtypeMustBeSelected" xml:space="preserve">
+    <value>Wähle die Art der Unterkunft oder Mahlzeit.</value>
+  </data>
+  <data name="BedsMustBeGiven" xml:space="preserve">
+    <value>Ein Mehrbettzimmer muss {0} bis {1} Betten haben.</value>
+  </data>
+  <data name="SingleRoom" xml:space="preserve">
+    <value>Einzelzimmer</value>
+  </data>
+  <data name="DoubleRoom" xml:space="preserve">
+    <value>Doppelzimmer</value>
+  </data>
+  <data name="SharedRoom" xml:space="preserve">
+    <value>Mehrbettzimmer</value>
+  </data>
+  <data name="Floor" xml:space="preserve">
+    <value>Boden</value>
+  </data>
+  <data name="Caravan" xml:space="preserve">
+    <value>Wohnwagen</value>
+  </data>
+  <data name="Camper" xml:space="preserve">
+    <value>Wohnmobil</value>
+  </data>
+  <data name="Breakfast" xml:space="preserve">
+    <value>Frühstück</value>
+  </data>
+  <data name="Lunch" xml:space="preserve">
+    <value>Mittagessen</value>
+  </data>
+  <data name="Dinner" xml:space="preserve">
+    <value>Abendessen</value>
   </data>
 </root>

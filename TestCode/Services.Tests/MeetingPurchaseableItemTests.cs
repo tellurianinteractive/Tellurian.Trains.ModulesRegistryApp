@@ -63,7 +63,7 @@ public sealed class MeetingPurchaseableItemTests
     public async Task AnOrganiserAddsAnItem()
     {
         var (count, _, saved) = await _target.SavePurchaseableItemAsync(Organiser,
-            new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = (int)MeetingPurchaseableItemCategory.Meal, Description = " middag lördag ", EnglishDescription = "saturday dinner", MaxPerParticipant = 1, ItemPriceEuro = 25.555m, ItemPriceLocal = 290m, NumberAvailable = 40 });
+            new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = (int)MeetingPurchaseableItemCategory.Meal, Subtype = (int)MealType.Dinner, Description = " middag lördag ", EnglishDescription = "saturday dinner", MaxPerParticipant = 1, ItemPriceEuro = 25.555m, ItemPriceLocal = 290m, NumberAvailable = 40 });
 
         Assert.AreEqual(1, count);
         var stored = await Stored(saved!.Id);
@@ -213,6 +213,149 @@ public sealed class MeetingPurchaseableItemTests
 
         Assert.AreEqual(SwedishItem, meeting!.PurchaseableItems.Single().Id);
         Assert.AreEqual("SEK", meeting.OrganiserGroup.Country.LocalCurrency());
+    }
+
+    [TestMethod]
+    public async Task AMemberDiscountRequiresTheMembershipAndIsAppliedAutomatically()
+    {
+        var membership = await SavedItem(new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = (int)MeetingPurchaseableItemCategory.Membership, ItemPriceEuro = 9, ItemPriceLocal = 100 });
+        var (count, _, discount) = await _target.SavePurchaseableItemAsync(Organiser,
+            new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = (int)MeetingPurchaseableItemCategory.Membership, ItemPriceEuro = -13, ItemPriceLocal = -150, RequiredItemId = membership.Id, IsAppliedAutomatically = true, IsMandatory = true });
+
+        Assert.AreEqual(1, count);
+        var stored = await Stored(discount!.Id);
+        Assert.AreEqual(membership.Id, stored.RequiredItemId);
+        Assert.IsTrue(stored.IsAppliedAutomatically);
+        Assert.AreEqual(-150m, stored.ItemPriceLocal);
+        Assert.IsFalse(stored.IsMandatory, "It follows the item it requires.");
+    }
+
+    [TestMethod]
+    [DataRow(-13, null, false, DisplayName = "Negative price, not applied automatically")]
+    [DataRow(13, -150, false, DisplayName = "Negative local price, not applied automatically")]
+    [DataRow(-13, null, true, DisplayName = "Applied automatically without a required item")]
+    public async Task OnlyAnItemAppliedAutomaticallyWithAnotherHasANegativePrice(int priceEuro, int? priceLocal, bool isAppliedAutomatically)
+    {
+        var (count, message, _) = await _target.SavePurchaseableItemAsync(Organiser,
+            new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = 1, ItemPriceEuro = priceEuro, ItemPriceLocal = priceLocal, IsAppliedAutomatically = isAppliedAutomatically });
+
+        Assert.AreEqual(0, count);
+        Assert.AreEqual(Resources.Strings.NegativePriceOnlyWhenAppliedAutomatically, message);
+    }
+
+    [TestMethod]
+    public async Task AnItemNotRequiringAnotherIsNotAppliedAutomatically()
+    {
+        var item = await SavedItem(new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = 1, ItemPriceEuro = 5, IsAppliedAutomatically = true });
+
+        Assert.IsFalse((await Stored(item.Id)).IsAppliedAutomatically);
+    }
+
+    [TestMethod]
+    public async Task ARequiredItemDoesNotItselfRequireAnItem()
+    {
+        var addOn = await SavedItem(new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = 1, ItemPriceEuro = 5, RequiredItemId = SwedishItem });
+
+        var (count, message, _) = await _target.SavePurchaseableItemAsync(Organiser, new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = 1, ItemPriceEuro = 5, RequiredItemId = addOn.Id });
+        Assert.AreEqual(0, count, "One level only.");
+        Assert.AreEqual(Resources.Strings.RequiredItemNotValid, message);
+
+        var required = await Stored(SwedishItem);
+        required.RequiredItemId = addOn.Id;
+        Assert.AreEqual(0, (await _target.SavePurchaseableItemAsync(Organiser, required)).Count, "Required by another item.");
+        Assert.IsNull((await Stored(SwedishItem)).RequiredItemId);
+    }
+
+    [TestMethod]
+    public async Task AnItemDoesNotRequireItselfOrAnotherMeetingsItem()
+    {
+        var item = await Stored(SwedishItem);
+        item.RequiredItemId = SwedishItem;
+        Assert.AreEqual(0, (await _target.SavePurchaseableItemAsync(Organiser, item)).Count);
+
+        item.RequiredItemId = GermanItem; // An organiser of both meetings.
+        Assert.AreEqual(0, (await _target.SavePurchaseableItemAsync(Organiser, item)).Count);
+        Assert.IsNull((await Stored(SwedishItem)).RequiredItemId);
+    }
+
+    [TestMethod]
+    public async Task AnItemRequiresAnItemForAllParticipantsOrItsOwnLayout()
+    {
+        var layoutItem = await SavedItem(new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = 1, ItemPriceEuro = 5, LayoutId = SwedishLayout });
+
+        Assert.AreEqual(1, (await _target.SavePurchaseableItemAsync(Organiser, new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = 1, ItemPriceEuro = 5, LayoutId = SwedishLayout, RequiredItemId = layoutItem.Id })).Count, "The same layout.");
+        Assert.AreEqual(1, (await _target.SavePurchaseableItemAsync(Organiser, new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = 1, ItemPriceEuro = 5, LayoutId = SwedishLayout, RequiredItemId = SwedishItem })).Count, "An item for all participants.");
+        Assert.AreEqual(0, (await _target.SavePurchaseableItemAsync(Organiser, new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = 1, ItemPriceEuro = 5, RequiredItemId = layoutItem.Id })).Count, "All participants can't require a layout's item.");
+    }
+
+    [TestMethod]
+    public async Task AnItemOthersRequireStaysForTheirParticipantsAndIsNotDeleted()
+    {
+        await SavedItem(new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = 1, ItemPriceEuro = 5, RequiredItemId = SwedishItem });
+
+        var required = await Stored(SwedishItem);
+        required.LayoutId = SwedishLayout;
+        Assert.AreEqual(0, (await _target.SavePurchaseableItemAsync(Organiser, required)).Count, "The item requiring it is for all participants.");
+
+        Assert.AreEqual((0, Resources.Strings.RequiredByOtherItems), await _target.DeletePurchaseableItemAsync(Organiser, SwedishMeeting, SwedishItem));
+        Assert.IsNotNull(await Stored(SwedishItem));
+    }
+
+    [TestMethod]
+    [DataRow(MeetingPurchaseableItemCategory.Accommodation)]
+    [DataRow(MeetingPurchaseableItemCategory.Meal)]
+    public async Task AccommodationAndMealsHaveASubtype(MeetingPurchaseableItemCategory category)
+    {
+        var (count, message, _) = await _target.SavePurchaseableItemAsync(Organiser, new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = (int)category, ItemPriceEuro = 5 });
+
+        Assert.AreEqual(0, count);
+        Assert.AreEqual(Resources.Strings.SubtypeMustBeSelected, message);
+    }
+
+    [TestMethod]
+    public async Task ASubtypeOfAnotherCategoryIsNotKept()
+    {
+        var item = await SavedItem(new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = (int)MeetingPurchaseableItemCategory.Merchandise, Subtype = 2, Beds = 4, ItemPriceEuro = 5, AvailableNightBefore = true });
+
+        var stored = await Stored(item.Id);
+        Assert.IsNull(stored.Subtype);
+        Assert.IsNull(stored.Beds);
+        Assert.IsFalse(stored.AvailableNightBefore);
+    }
+
+    [TestMethod]
+    [DataRow(null, DisplayName = "No beds")]
+    [DataRow(1, DisplayName = "Too few")]
+    [DataRow(21, DisplayName = "Too many")]
+    public async Task ASharedRoomHasItsBeds(int? beds)
+    {
+        var (count, _, _) = await _target.SavePurchaseableItemAsync(Organiser,
+            new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = (int)MeetingPurchaseableItemCategory.Accommodation, Subtype = (int)AccommodationType.SharedRoom, Beds = beds, ItemPriceEuro = 60 });
+
+        Assert.AreEqual(0, count);
+    }
+
+    [TestMethod]
+    public async Task AnAccommodationIsOrderedForTheNightsAroundTheMeeting()
+    {
+        // The meeting is three days: the nights after day 1 and 2 are between its days, after day 3 is after the last day.
+        var item = await SavedItem(new MeetingPurchaseableItem
+        {
+            MeetingId = SwedishMeeting, Category = (int)MeetingPurchaseableItemCategory.Accommodation, Subtype = (int)AccommodationType.SharedRoom, Beds = 6,
+            ItemPriceEuro = 30, AvailableNightBefore = true, AvailableDay1 = true, AvailableDay2 = true, AvailableDay3 = true, AvailableDay4 = true,
+        });
+
+        var stored = await Stored(item.Id);
+        Assert.AreEqual(6, stored.PersonsPerRoom);
+        Assert.IsTrue(stored.AvailableNightBefore);
+        CollectionAssert.AreEqual(new[] { 1, 2, 3 }, stored.AvailableDays.ToArray(), "Not after the night after the last day.");
+    }
+
+    private async Task<MeetingPurchaseableItem> SavedItem(MeetingPurchaseableItem item)
+    {
+        var (count, message, saved) = await _target.SavePurchaseableItemAsync(Organiser, item);
+        Assert.AreEqual(1, count, message);
+        return saved!;
     }
 
     private async Task<MeetingPurchaseableItem> Stored(int id)

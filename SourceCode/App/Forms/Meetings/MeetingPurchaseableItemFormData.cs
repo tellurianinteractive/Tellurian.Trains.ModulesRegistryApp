@@ -20,6 +20,21 @@ public class MeetingPurchaseableItemFormData
     [Range(1, int.MaxValue, ErrorMessage = "MustBeSelected_Error")]
     public int Category { get; set; }
 
+    // The subtype has one list per category with subtypes, each shown only for its category (shown-by.js); the category's own is saved.
+    [Display(Name = "AccommodationType")]
+    public int? AccommodationType { get; set; }
+
+    [Display(Name = "MealType")]
+    public int? MealType { get; set; }
+
+    // Only for a shared room.
+    [Display(Name = "Beds")]
+    [Range(MeetingPurchaseableItemExtensions.MinBeds, MeetingPurchaseableItemExtensions.MaxBeds)]
+    public int? Beds { get; set; }
+
+    // Only for accommodation, whose days are nights.
+    public bool NightBefore { get; set; }
+
     // Empty is all the meeting's participants.
     [Display(Name = "ForParticipantsIn")]
     public int? LayoutId { get; set; }
@@ -44,17 +59,25 @@ public class MeetingPurchaseableItemFormData
     [Range(1, MaxNumberAvailable)]
     public int? MaxPerParticipant { get; set; }
 
+    // Negative is a discount, only for an item applied automatically with another (MeetingService).
     [Display(Name = "Price")]
-    [Range(0.0, 100000.0)]
+    [Range(-100000.0, 100000.0)]
     public decimal ItemPriceEuro { get; set; }
 
     // Wide enough for the currencies with small units, such as the forint.
     [Display(Name = "LocalPrice")]
-    [Range(0.0, 9999999.0)] // DECIMAL(9, 2).
+    [Range(-9999999.0, 9999999.0)] // DECIMAL(9, 2).
     public decimal? ItemPriceLocal { get; set; }
 
     [Display(Name = "IsMandatory")]
     public bool IsMandatory { get; set; }
+
+    // Empty is no other item required.
+    [Display(Name = "RequiredItem")]
+    public int? RequiredItemId { get; set; }
+
+    [Display(Name = "IsAppliedAutomatically")]
+    public bool IsAppliedAutomatically { get; set; }
 
     // Empty is no limit.
     [Display(Name = "LastRefundableDate")]
@@ -76,6 +99,10 @@ public static class MeetingPurchaseableItemFormExtensions
         public MeetingPurchaseableItemFormData AsFormData() => new()
         {
             Category = entity.Category,
+            AccommodationType = entity.IsAccommodation ? entity.Subtype : null,
+            MealType = entity.Category == (int)MeetingPurchaseableItemCategory.Meal ? entity.Subtype : null,
+            Beds = entity.Beds,
+            NightBefore = entity.AvailableNightBefore,
             LayoutId = entity.LayoutId,
             Description = entity.Description,
             EnglishDescription = entity.EnglishDescription,
@@ -84,6 +111,8 @@ public static class MeetingPurchaseableItemFormExtensions
             ItemPriceEuro = entity.ItemPriceEuro,
             ItemPriceLocal = entity.ItemPriceLocal,
             IsMandatory = entity.IsMandatory,
+            RequiredItemId = entity.RequiredItemId,
+            IsAppliedAutomatically = entity.IsAppliedAutomatically,
             LastRefundableDate = entity.LastRefundableDate,
             Day1 = entity.AvailableDay1,
             Day2 = entity.AvailableDay2,
@@ -104,6 +133,14 @@ public static class MeetingPurchaseableItemFormExtensions
         {
             var entity = existing ?? new MeetingPurchaseableItem { MeetingId = meetingId };
             entity.Category = form.Category;
+            entity.Subtype = (MeetingPurchaseableItemCategory)form.Category switch
+            {
+                MeetingPurchaseableItemCategory.Accommodation => form.AccommodationType,
+                MeetingPurchaseableItemCategory.Meal => form.MealType,
+                _ => null,
+            };
+            entity.Beds = form.Beds;
+            entity.AvailableNightBefore = form.NightBefore;
             entity.LayoutId = form.LayoutId is null or 0 ? null : form.LayoutId;
             entity.Description = form.Description;
             entity.EnglishDescription = form.EnglishDescription;
@@ -112,6 +149,8 @@ public static class MeetingPurchaseableItemFormExtensions
             entity.ItemPriceEuro = form.ItemPriceEuro;
             entity.ItemPriceLocal = form.ItemPriceLocal;
             entity.IsMandatory = form.IsMandatory;
+            entity.RequiredItemId = form.RequiredItemId is null or 0 ? null : form.RequiredItemId;
+            entity.IsAppliedAutomatically = form.IsAppliedAutomatically;
             entity.LastRefundableDate = form.LastRefundableDate?.Date;
             entity.AvailableDay1 = form.Day1;
             entity.AvailableDay2 = form.Day2;

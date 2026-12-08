@@ -215,7 +215,10 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
     /// <summary>
     /// Saves an item the meeting's participants can buy, for the meeting's organisers only. An item stays with its meeting. A local price
     /// is kept only when the meeting's country has a currency other than the euro (<see cref="CountryExtensions.LocalCurrency"/>), and
-    /// only days within the meeting. An item for a layout's participants must be for a layout of the same meeting.
+    /// only days within the meeting. An item for a layout's participants must be for a layout of the same meeting. An item may require
+    /// one other item of the meeting, for all participants or the same layout, that doesn't itself require an item: one level only
+    /// (decided 2026-12-08). A negative price, a discount, only for an item applied automatically with the item it requires.
+    /// Accommodation and meals have a subtype (a single room, a lunch), and a shared room its beds.
     /// </summary>
     public async Task<(int Count, string Message, MeetingPurchaseableItem? Entity)> SavePurchaseableItemAsync(ClaimsPrincipal? principal, MeetingPurchaseableItem entity)
     {
@@ -227,6 +230,26 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
         entity.KeepDaysWithin((meeting.EndDate.Date - meeting.StartDate.Date).Days + 1);
         if (entity.LayoutId.HasValue && !await dbContext.Layouts.AnyAsync(l => l.Id == entity.LayoutId && l.MeetingId == entity.MeetingId))
             return (0, Resources.Strings.NotAuthorized, entity); // Only a layout of the same meeting.
+        if (((MeetingPurchaseableItemCategory)entity.Category).HasSubtypes && entity.Subtype is null)
+            return (0, Resources.Strings.SubtypeMustBeSelected, entity);
+        if (entity.Subtype == (int)AccommodationType.SharedRoom && entity.IsAccommodation && entity.Beds is not (>= MeetingPurchaseableItemExtensions.MinBeds and <= MeetingPurchaseableItemExtensions.MaxBeds))
+            return (0, string.Format(Resources.Strings.BedsMustBeGiven, MeetingPurchaseableItemExtensions.MinBeds, MeetingPurchaseableItemExtensions.MaxBeds), entity);
+        if ((entity.ItemPriceEuro < 0 || entity.ItemPriceLocal < 0) && !entity.IsAppliedAutomatically)
+            return (0, Resources.Strings.NegativePriceOnlyWhenAppliedAutomatically, entity);
+        if (entity.RequiredItemId is int requiredItemId)
+        {
+            var required = await dbContext.MeetingPurchaseableItems.Where(i => i.Id == requiredItemId).Select(i => new { i.MeetingId, i.LayoutId, i.RequiredItemId }).SingleOrDefaultAsync();
+            if (requiredItemId == entity.Id || required is null || required.MeetingId != entity.MeetingId || required.RequiredItemId.HasValue ||
+                required.LayoutId.HasValue && required.LayoutId != entity.LayoutId)
+                return (0, Resources.Strings.RequiredItemNotValid, entity);
+        }
+        if (entity.Id > 0)
+        {
+            // The items that require this one keep a valid requirement.
+            var layoutsOfRequiringItems = await dbContext.MeetingPurchaseableItems.Where(i => i.RequiredItemId == entity.Id).Select(i => i.LayoutId).ToListAsync();
+            if (layoutsOfRequiringItems.Count > 0 && (entity.RequiredItemId.HasValue || entity.LayoutId.HasValue && layoutsOfRequiringItems.Any(l => l != entity.LayoutId)))
+                return (0, Resources.Strings.RequiredByOtherItems, entity);
+        }
         if (entity.Id == 0)
         {
             dbContext.MeetingPurchaseableItems.Add(entity);
@@ -247,7 +270,7 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
         return (await dbContext.MeetingParticipantPurchasedItems.Where(p => p.MeetingPurchaseableItem.MeetingId == meetingId).Select(p => p.MeetingPurchaseableItemId).Distinct().ToListAsync()).ToHashSet();
     }
 
-    /// <summary>Deletes an item of the meeting, for the meeting's organisers only, while nobody has ordered it.</summary>
+    /// <summary>Deletes an item of the meeting, for the meeting's organisers only, while nobody has ordered it and no other item requires it.</summary>
     public async Task<(int Count, string? Message)> DeletePurchaseableItemAsync(ClaimsPrincipal? principal, int meetingId, int itemId)
     {
         await using var dbContext = await Factory.CreateDbContextAsync();
@@ -255,6 +278,7 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
         var existing = await dbContext.MeetingPurchaseableItems.SingleOrDefaultAsync(i => i.Id == itemId && i.MeetingId == meetingId);
         if (existing is null) return (-1).DeleteResult();
         if (await dbContext.MeetingParticipantPurchasedItems.AnyAsync(p => p.MeetingPurchaseableItemId == itemId)) return (0, Resources.Strings.OrderedItemCannotBeDeleted);
+        if (await dbContext.MeetingPurchaseableItems.AnyAsync(i => i.RequiredItemId == itemId)) return (0, Resources.Strings.RequiredByOtherItems);
         dbContext.MeetingPurchaseableItems.Remove(existing);
         return (await dbContext.SaveChangesAsync()).DeleteResult();
     }

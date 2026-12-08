@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ModulesRegistry.Data.Extensions;
+using ModulesRegistry.Resources;
 using System.Globalization;
 
 namespace ModulesRegistry.Data;
@@ -20,6 +21,13 @@ public sealed class MeetingPurchaseableItem
     public int? LayoutId { get; set; }
     /// <summary>A <see cref="MeetingPurchaseableItemCategory"/>.</summary>
     public int Category { get; set; }
+    /// <summary>
+    /// The kind within the category, interpreted by it: an <see cref="AccommodationType"/> or a <see cref="MealType"/>; null for
+    /// the other categories.
+    /// </summary>
+    public int? Subtype { get; set; }
+    /// <summary>The beds of a <see cref="AccommodationType.SharedRoom"/>, which one participant books for roommates; null otherwise.</summary>
+    public int? Beds { get; set; }
     /// <summary>The description in the language of the meeting's country.</summary>
     public string? Description { get; set; }
     /// <summary>The description in English, shown to readers who don't use the language of the meeting's country.</summary>
@@ -47,9 +55,27 @@ public sealed class MeetingPurchaseableItem
     public bool AvailableDay4 { get; set; }
     public bool AvailableDay5 { get; set; }
     public bool AvailableDay6 { get; set; }
+    /// <summary>
+    /// For accommodation, whether the night before the meeting's first day can be ordered. An accommodation item's days are nights:
+    /// day N is the night after day N, so the night after the last day is the last day checked.
+    /// </summary>
+    public bool AvailableNightBefore { get; set; }
+    /// <summary>
+    /// Another item of the same meeting that a participant must have ordered to get this one, such as a member discount that
+    /// requires the membership. Only one level: an item that is required doesn't itself require another
+    /// (<see cref="MeetingPurchaseableItemExtensions"/>).
+    /// </summary>
+    public int? RequiredItemId { get; set; }
+    /// <summary>
+    /// Ordered and cancelled together with the <see cref="RequiredItemId">required item</see>, in the same quantity and on the same
+    /// days, and the participant can't remove it; only for an item that requires another. Only such an item may have a negative
+    /// price, a discount.
+    /// </summary>
+    public bool IsAppliedAutomatically { get; set; }
 
     public Meeting Meeting { get; set; } = null!;
     public Layout? Layout { get; set; }
+    public MeetingPurchaseableItem? RequiredItem { get; set; }
     public ICollection<MeetingParticipantPurchasedItem> Purchases { get; set; } = [];
 }
 
@@ -59,11 +85,61 @@ public enum MeetingPurchaseableItemCategory
     Meal = 2,
     Accommodation = 3,
     Merchandise = 4,
+    Membership = 5,
     Other = 9,
+}
+
+/// <summary>The kinds of <see cref="MeetingPurchaseableItemCategory.Accommodation"/>, one of which a participant chooses. Never renumber: stored.</summary>
+public enum AccommodationType
+{
+    SingleRoom = 1,
+    DoubleRoom = 2,
+    SharedRoom = 3,
+    Floor = 4,
+    Caravan = 5,
+    Camper = 6,
+}
+
+/// <summary>The kinds of <see cref="MeetingPurchaseableItemCategory.Meal"/>, any of which a participant chooses each day. Never renumber: stored.</summary>
+public enum MealType
+{
+    Breakfast = 1,
+    Lunch = 2,
+    Dinner = 3,
 }
 
 public static class MeetingPurchaseableItemExtensions
 {
+    public const int MinBeds = 2, MaxBeds = 20;
+
+    extension(MeetingPurchaseableItemCategory category)
+    {
+        /// <summary>The category's subtypes, an enum type, or null when it has none.</summary>
+        public Type? SubtypeType => category switch
+        {
+            MeetingPurchaseableItemCategory.Accommodation => typeof(AccommodationType),
+            MeetingPurchaseableItemCategory.Meal => typeof(MealType),
+            _ => null,
+        };
+
+        /// <summary>Whether an item of the category must have a subtype.</summary>
+        public bool HasSubtypes => category.SubtypeType is not null;
+
+        /// <summary>Whether a participant chooses one subtype at most, such as one kind of accommodation; else any.</summary>
+        public bool IsSingleChoice => category == MeetingPurchaseableItemCategory.Accommodation;
+
+        /// <summary>Whether <paramref name="subtype"/> is one of the category's subtypes.</summary>
+        public bool IsSubtype(int? subtype) => subtype is int value && category.SubtypeType is { } type && Enum.IsDefined(type, value);
+
+        /// <summary>The name of the subtype in the current language; empty when it isn't one of the category's.</summary>
+        public string SubtypeName(int? subtype) =>
+            category.IsSubtype(subtype) && Enum.GetName(category.SubtypeType!, subtype!.Value) is { } name ? AppTexts.Find(name) ?? name : string.Empty;
+
+        /// <summary>The category's subtypes as list items, in the current language.</summary>
+        public IEnumerable<ListboxItem> SubtypeListboxItems() =>
+            category.SubtypeType is { } type ? Enum.GetValues(type).Cast<object>().Select(value => new ListboxItem((int)value, AppTexts.Find(value.ToString()!) ?? value.ToString()!)) : [];
+    }
+
     extension(ModelBuilder builder)
     {
         internal void MapMeetingPurchaseableItem() =>
@@ -83,9 +159,12 @@ public static class MeetingPurchaseableItemExtensions
                 entity.Property(i => i.AvailableDay4).HasDatabaseDefault("0");
                 entity.Property(i => i.AvailableDay5).HasDatabaseDefault("0");
                 entity.Property(i => i.AvailableDay6).HasDatabaseDefault("0");
+                entity.Property(i => i.IsAppliedAutomatically).HasDatabaseDefault("0");
+                entity.Property(i => i.AvailableNightBefore).HasDatabaseDefault("0");
 
                 entity.HasIndex(i => i.MeetingId, "IX_MeetingPurchaseableItem_MeetingId");
                 entity.HasIndex(i => i.LayoutId, "IX_MeetingPurchaseableItem_LayoutId");
+                entity.HasIndex(i => i.RequiredItemId, "IX_MeetingPurchaseableItem_RequiredItemId");
 
                 entity.HasOne(i => i.Meeting)
                     .WithMany(m => m.PurchaseableItems)
@@ -99,13 +178,32 @@ public static class MeetingPurchaseableItemExtensions
                     .HasForeignKey(i => i.LayoutId)
                     .HasConstraintName("FK_MeetingPurchaseableItem_Layout")
                     .OnDelete(DeleteBehavior.ClientCascade);
+
+                // A required item can't be deleted while another item requires it (MeetingService).
+                entity.HasOne(i => i.RequiredItem)
+                    .WithMany()
+                    .HasForeignKey(i => i.RequiredItemId)
+                    .HasConstraintName("FK_MeetingPurchaseableItem_RequiredItem")
+                    .OnDelete(DeleteBehavior.NoAction);
             });
     }
 
     extension(MeetingPurchaseableItem item)
     {
-        /// <summary>The category's name in the current language.</summary>
-        public string CategoryName => item.Category.MeetingPurchaseableItemCategory();
+        /// <summary>The category's name in the current language, with the subtype when there is one: <c>Accommodation, Single room</c>.</summary>
+        public string CategoryName =>
+            ((MeetingPurchaseableItemCategory)item.Category).SubtypeName(item.Subtype) is { Length: > 0 } subtype ? $"{item.Category.MeetingPurchaseableItemCategory()}, {subtype}" : item.Category.MeetingPurchaseableItemCategory();
+
+        public bool IsAccommodation => item.Category == (int)MeetingPurchaseableItemCategory.Accommodation;
+
+        /// <summary>How many persons a room is for: 1 for a single room, 2 for a double room, the beds of a shared room; else null.</summary>
+        public int? PersonsPerRoom => !item.IsAccommodation ? null : (AccommodationType?)item.Subtype switch
+        {
+            AccommodationType.SingleRoom => 1,
+            AccommodationType.DoubleRoom => 2,
+            AccommodationType.SharedRoom => item.Beds,
+            _ => null,
+        };
 
         /// <summary>
         /// The description for the current language: the local one when the reader uses a language of the meeting's country, else the

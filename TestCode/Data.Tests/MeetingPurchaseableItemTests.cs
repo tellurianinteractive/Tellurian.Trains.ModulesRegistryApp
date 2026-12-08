@@ -1,3 +1,4 @@
+using ModulesRegistry.Data.Extensions;
 using System.Globalization;
 
 namespace ModulesRegistry.Data.Tests;
@@ -47,5 +48,63 @@ public sealed class MeetingPurchaseableItemTests
         var item = new MeetingPurchaseableItem { AvailableDay1 = true, AvailableDay3 = true, AvailableDay4 = true, AvailableDay6 = true };
         item.KeepDaysWithin(3);
         CollectionAssert.AreEqual(new[] { 1, 3 }, item.AvailableDays.ToArray());
+    }
+
+    [TestMethod]
+    [DataRow("en")]
+    [DataRow("de")]
+    [DataRow("da")]
+    [DataRow("sv")]
+    [DataRow("nb")]
+    public void EveryCategoryHasAText(string language)
+    {
+        foreach (var category in Enum.GetValues<MeetingPurchaseableItemCategory>())
+            Assert.IsFalse(string.IsNullOrWhiteSpace(Resources.AppTexts.Find(category.ToString(), new CultureInfo(language))), $"{category} has no text in {language}.");
+    }
+
+    [TestMethod]
+    public void MembershipIsACategory()
+    {
+        var item = new MeetingPurchaseableItem { Category = (int)MeetingPurchaseableItemCategory.Membership };
+        item.CorrectInput();
+        Assert.AreEqual((int)MeetingPurchaseableItemCategory.Membership, item.Category);
+    }
+
+    [TestMethod]
+    [DataRow("en")]
+    [DataRow("de")]
+    [DataRow("da")]
+    [DataRow("sv")]
+    [DataRow("nb")]
+    public void EverySubtypeHasAText(string language)
+    {
+        foreach (var name in Enum.GetNames<AccommodationType>().Concat(Enum.GetNames<MealType>()))
+            Assert.IsFalse(string.IsNullOrWhiteSpace(Resources.AppTexts.Find(name, new CultureInfo(language))), $"{name} has no text in {language}.");
+    }
+
+    [TestMethod]
+    public void TheCategoryNameHasTheSubtype()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = new CultureInfo("en-GB");
+        Assert.AreEqual("Accommodation, Single room", new MeetingPurchaseableItem { Category = (int)MeetingPurchaseableItemCategory.Accommodation, Subtype = (int)AccommodationType.SingleRoom }.CategoryName);
+        Assert.AreEqual("Meal, Lunch", new MeetingPurchaseableItem { Category = (int)MeetingPurchaseableItemCategory.Meal, Subtype = (int)MealType.Lunch }.CategoryName);
+        Assert.AreEqual("Merchandise", new MeetingPurchaseableItem { Category = (int)MeetingPurchaseableItemCategory.Merchandise, Subtype = 1 }.CategoryName);
+    }
+
+    [TestMethod]
+    [DataRow(AccommodationType.SingleRoom, null, 1)]
+    [DataRow(AccommodationType.DoubleRoom, null, 2)]
+    [DataRow(AccommodationType.SharedRoom, 6, 6)]
+    [DataRow(AccommodationType.Floor, null, null)]
+    public void ARoomIsForItsPersons(AccommodationType type, int? beds, int? expected) =>
+        Assert.AreEqual(expected, new MeetingPurchaseableItem { Category = (int)MeetingPurchaseableItemCategory.Accommodation, Subtype = (int)type, Beds = beds }.PersonsPerRoom);
+
+    [TestMethod]
+    public void OnlyAccommodationIsASingleChoice()
+    {
+        Assert.IsTrue(MeetingPurchaseableItemCategory.Accommodation.IsSingleChoice);
+        Assert.IsFalse(MeetingPurchaseableItemCategory.Meal.IsSingleChoice);
+        Assert.IsTrue(MeetingPurchaseableItemCategory.Meal.HasSubtypes);
+        Assert.IsFalse(MeetingPurchaseableItemCategory.Membership.HasSubtypes);
     }
 }

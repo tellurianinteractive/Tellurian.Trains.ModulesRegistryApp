@@ -1,6 +1,11 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.8
+Released 2026-12-08
+- Meeting items can be a membership, and an item can require another one, such as a member discount applied automatically.
+- Accommodation and meals have a type, such as single room or lunch; shared rooms have a number of beds.
+- Accommodation is offered per night, also the night before the first day and after the last day when the organiser allows it.
 ## Release 2.1.7
 Released 2026-12-08
 - Number fields with decimals accept any value; a module's width could not be saved.

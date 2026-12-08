@@ -32,6 +32,8 @@ internal sealed class PersonDeletionPlan
     public List<LayoutParticipant> LayoutParticipants { get; private set; } = [];
     /// <summary>The person's orders for meetings, which keep the person from being deleted.</summary>
     public List<MeetingParticipantPurchasedItem> PurchasedItems { get; private set; } = [];
+    /// <summary>The rooms the person shares, as booker or roommate, deleted with the person's participations.</summary>
+    public List<MeetingParticipantRoommate> Roommates { get; private set; } = [];
     public List<Layout> LayoutsAsContact { get; private set; } = [];
     public List<Vehicle> Vehicles { get; private set; } = [];
     public List<WiFredThrottle> WiFredThrottles { get; private set; } = [];
@@ -56,6 +58,7 @@ internal sealed class PersonDeletionPlan
             MeetingParticipants = await dbContext.MeetingParticipants.Include(mp => mp.Meeting).Where(mp => mp.PersonId == personId).ToListAsync(cancellationToken),
             LayoutParticipants = await dbContext.LayoutParticipants.Where(lp => lp.PersonId == personId || lp.MeetingParticipant.PersonId == personId).ToListAsync(cancellationToken),
             PurchasedItems = await dbContext.MeetingParticipantPurchasedItems.Where(p => p.MeetingParticipant.PersonId == personId).ToListAsync(cancellationToken),
+            Roommates = await dbContext.MeetingParticipantRoommates.Where(r => r.MeetingParticipant.PersonId == personId || r.RoommateParticipant.PersonId == personId).ToListAsync(cancellationToken),
             LayoutsAsContact = await dbContext.Layouts.Include(l => l.Meeting).Where(l => l.ContactPersonId == personId).ToListAsync(cancellationToken),
             Vehicles = await dbContext.Vehicles.Where(v => v.OwningPersonId == personId).ToListAsync(cancellationToken),
             WiFredThrottles = await dbContext.WiFredThrottles.Where(w => w.OwningPersonId == personId).ToListAsync(cancellationToken),
@@ -122,6 +125,7 @@ internal sealed class PersonDeletionPlan
             .ToList();
         dbContext.ModuleOwnerships.RemoveRange(SharesRemoved.Concat(AssistantsRemoved));
         dbContext.LayoutParticipants.RemoveRange(LayoutParticipants);
+        dbContext.MeetingParticipantRoommates.RemoveRange(Roommates);
         dbContext.MeetingParticipants.RemoveRange(MeetingParticipants);
         dbContext.GroupMembers.RemoveRange(GroupMembers);
         dbContext.Vehicles.RemoveRange(Vehicles);
