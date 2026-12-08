@@ -42,6 +42,7 @@ else
     <TableTemplate Items="Group.GroupMembers.OrderBy(gm => gm.Person.Name())">
         <TableHeader>
             <th>@Localizer["Name"]</th>
+            <th>@Localizer["CityName"]</th>
             <th class="tilted" style="@TiltedStyle"><span>@Localizer["IsGroupAdministrator"]</span></th>
             <th class="tilted" style="@TiltedStyle"><span>@Localizer["IsDataAdministrator"]</span></th>
             <th class="tilted" style="@TiltedStyle"><span>@Localizer["IsMeetingAdministrator"]</span></th>
@@ -53,6 +54,7 @@ else
         </TableHeader>
         <RowTemplate Context="member">
             <td>@member.Person.Name()</td>
+            <td>@member.Person.CityName</td>
             <td align="center">@member.IsGroupAdministrator.AsYesOrNo()</td>
             <td align="center">@member.IsDataAdministrator.AsYesOrNo()</td>
             <td align="center">@member.IsMeetingAdministrator.AsYesOrNo()</td>

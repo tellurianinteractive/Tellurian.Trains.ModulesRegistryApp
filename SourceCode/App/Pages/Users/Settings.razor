@@ -2,8 +2,11 @@
 
 @* Static SSR (Migration step 3.6). Signed in: the user's own settings, a POST of UserSettingsFormData saved by PersonService (the
    person themselves may save; names, country and rights are kept). Not signed in: the password reset, where "I have read" is a link
-   to ?read=true and Send a POST form. Each POST is followed by a redirect with a one-time message. *@
+   to ?read=true and Send a POST form. Each POST is followed by a redirect with a one-time message. Below, the user's groups: their
+   roles, and their own choices about their modules in one POST form for all groups (GroupService.SaveOwnMembershipAsync); Leave is a
+   link that adds ?leave={id}, which shows a confirmation with a POST form, not for a group administrator. *@
 
+@using ModulesRegistry.Forms.Groups
 @using ModulesRegistry.Forms.Persons
 
 @inject IStringLocalizer<Strings> Localizer
@@ -13,6 +16,7 @@
 @inject UserService UserService
 @inject PersonService PersonService
 @inject CountryService CountryService
+@inject GroupService GroupService
 
 <PageHeading Label="UserSettings" IconClass="@FontAwesome.Settings" PageAction="PageAction.List" />
 
@@ -52,6 +56,63 @@
             </Inputs>
         </EditTemplate>
         <br />
+
+        <h3>@Localizer["GroupSettings"]</h3>
+        @if (MembershipToLeave is not null)
+        {
+            <div class="alert alert-warning mt-2" role="alert">
+                <form method="post" @formname="leave-group" @onsubmit="LeaveGroupAsync" data-enhance>
+                    <AntiforgeryToken />
+                    <input type="hidden" name="LeaveMembershipId" value="@MembershipToLeave.Id" />
+                    <strong>@Localizer["LeaveGroup"] @MembershipToLeave.Group.FullName?</strong>
+                    <AppButton Label="LeaveGroup" Type="Remove" IsSubmit="true" IconName="@FontAwesome.Delete" AlwaysShowLabel="true" />
+                    <AppButton Label="Cancel" Href="@SelfHref" AlwaysShowLabel="true" />
+                </form>
+            </div>
+        }
+        @if (Memberships.Count == 0)
+        {
+            <p>@Localizer["NotMemberOfAnyGroup"]</p>
+        }
+        else
+        {
+            <form method="post" @formname="group-memberships" @onsubmit="SaveMembershipsAsync" data-enhance>
+                <AntiforgeryToken />
+                <TableTemplate Items="Memberships">
+                    <TableHeader>
+                        <th>@Localizer["Group"]</th>
+                        @foreach (var label in TiltedLabels)
+                        {
+                            <th class="tilted" style="@TiltedStyle"><span>@Localizer[label]</span></th>
+                        }
+                        <th>@Localizer["Actions"]</th>
+                    </TableHeader>
+                    <RowTemplate Context="member">
+                        <td>
+                            <input type="hidden" name="Memberships.Ids" value="@member.Id" />
+                            @member.Group.FullName
+                        </td>
+                        <td align="center">@member.IsGroupAdministrator.AsYesOrNo()</td>
+                        <td align="center">@member.IsDataAdministrator.AsYesOrNo()</td>
+                        <td align="center">@member.IsMeetingAdministrator.AsYesOrNo()</td>
+                        <td align="center">@member.MayBorrowGroupsModules.AsYesOrNo()</td>
+                        <td align="center">
+                            <input class="form-check-input" type="checkbox" name="Memberships.MemberMayBorrowMyModulesIds" value="@member.Id" checked="@member.MemberMayBorrowMyModules" aria-label="@Localizer["MemberMayBorrowMyModules"]" />
+                        </td>
+                        <td align="center">
+                            <input class="form-check-input" type="checkbox" name="Memberships.IsModulesExcludedIds" value="@member.Id" checked="@member.IsModulesExcluded" aria-label="@Localizer["IsModulesExcluded"]" />
+                        </td>
+                        <td style="white-space: nowrap !important;">
+                            @if (GroupService.MayLeave(member))
+                            {
+                                <AppButton Label="LeaveGroup" Type="Remove" IconName="@FontAwesome.Delete" Href="@($"{SelfHref}?leave={member.Id}")" />
+                            }
+                        </td>
+                    </RowTemplate>
+                </TableTemplate>
+                <AppButton Label="Save" IsSubmit="true" AlwaysShowLabel="true" />
+            </form>
+        }
     }
 }
 else
@@ -87,10 +148,22 @@ else
     [SupplyParameterFromQuery(Name = "read")] private bool HaveRead { get; set; }
     [SupplyParameterFromForm(FormName = "user-settings")] private UserSettingsFormData? Form { get; set; }
     [SupplyParameterFromForm(FormName = "password-reset")] private string? ResetEmailAddress { get; set; }
+    [SupplyParameterFromForm(FormName = "group-memberships", Name = "Memberships")] private GroupMembershipsFormData? MembershipsForm { get; set; }
+    [SupplyParameterFromForm(FormName = "leave-group")] private int LeaveMembershipId { get; set; }
+    [SupplyParameterFromQuery(Name = "leave")] private int? LeaveId { get; set; }
 
     ClaimsPrincipal? Principal;
     Person? Person;
     string? FailureMessage;
+
+    List<GroupMember> Memberships = [];
+
+    const string SelfHref = "Users/Settings";
+    static readonly string[] TiltedLabels = ["IsGroupAdministrator", "IsDataAdministrator", "IsMeetingAdministrator", "MayBorrowGroupsModules", "MemberMayBorrowMyModules", "IsModulesExcluded"];
+    // The tilted titles don't take space in the layout, so the header gets the height of the longest one in the current language.
+    string TiltedStyle => FormattableString.Invariant($"height: {TiltedLabels.Max(l => Localizer[l].Value.Length) * 0.27 + 1.5:0.0}em");
+
+    GroupMember? MembershipToLeave => LeaveId > 0 ? Memberships.FirstOrDefault(m => m.Id == LeaveId && GroupService.MayLeave(m)) : null;
 
     bool IsFremoOwnerSignatureLocked => Person?.FremoOwnerSignature.HasValue == true;
 
@@ -110,6 +183,7 @@ else
         Form ??= Person.AsUserSettingsFormData();
         // A disabled field isn't posted: the stored prefix.
         if (IsFremoOwnerSignatureLocked) Form.FremoOwnerSignature = Person.FremoOwnerSignature;
+        Memberships = [.. await GroupService.GetOwnMembershipsAsync(Principal)];
     }
 
     async Task SaveAsync()
@@ -125,6 +199,37 @@ else
         if (count > 0) HttpContext.SetFlashMessage("Saved", FlashMessageLevel.Success);
         else HttpContext.SetFlashMessage("NoModification", FlashMessageLevel.Info);
         Navigator.NavigateTo("Users/Settings");
+    }
+
+    async Task SaveMembershipsAsync()
+    {
+        if (MembershipsForm is null || Person is null) return;
+        // Only the user's own memberships are saved (GroupService); the others' rights stay.
+        var results = new List<int>();
+        foreach (var id in MembershipsForm.Ids.Distinct())
+        {
+            var (count, message, _) = await GroupService.SaveOwnMembershipAsync(Principal, id,
+                MembershipsForm.MemberMayBorrowMyModulesIds.Contains(id), MembershipsForm.IsModulesExcludedIds.Contains(id));
+            if (count == 0)
+            {
+                FailureMessage = message;
+                return;
+            }
+            results.Add(count);
+        }
+        if (results.Any(c => c > 0)) HttpContext.SetFlashMessage("Saved", FlashMessageLevel.Success);
+        else HttpContext.SetFlashMessage("NoModification", FlashMessageLevel.Info);
+        Navigator.NavigateTo(SelfHref);
+    }
+
+    async Task LeaveGroupAsync()
+    {
+        if (Person is null) return;
+        var (count, _) = await GroupService.LeaveGroupAsync(Principal, LeaveMembershipId);
+        if (count > 0) HttpContext.SetFlashMessage("DeletedSuccessfully", FlashMessageLevel.Success);
+        else if (Memberships.Any(m => m.Id == LeaveMembershipId && !GroupService.MayLeave(m))) HttpContext.SetFlashMessage("GroupAdministratorMayNotLeave", FlashMessageLevel.Warning);
+        else HttpContext.SetFlashMessage("DeleteFailed", false);
+        Navigator.NavigateTo(SelfHref);
     }
 
     async Task RequestNewPasswordAsync()

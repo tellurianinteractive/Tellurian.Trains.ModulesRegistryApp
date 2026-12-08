@@ -3198,4 +3198,16 @@
   <data name="EasternEurope" xml:space="preserve">
     <value>Østeuropa</value>
   </data>
+  <data name="GroupSettings" xml:space="preserve">
+    <value>Gruppeindstillinger</value>
+  </data>
+  <data name="LeaveGroup" xml:space="preserve">
+    <value>Forlad gruppen</value>
+  </data>
+  <data name="GroupAdministratorMayNotLeave" xml:space="preserve">
+    <value>En gruppeadministrator må ikke forlade gruppen.</value>
+  </data>
+  <data name="NotMemberOfAnyGroup" xml:space="preserve">
+    <value>Du er ikke medlem af nogen gruppe.</value>
+  </data>
 </root>

@@ -59,7 +59,8 @@
                               FilterForm="end-profiles-filter" FilterName="@EndProfilesFilter.ScaleName" FilterValue="@ScaleFilter">
             @item.Scale.Display()
         </FilterTemplateColumn>
-        <FilterColumn Property="@(p => p.ModuleStandard!.ShortName)" Title="@Localizer["ModuleStandard"]" Sortable="true"
+        @* An end profile may have no module standard (an expression, so no ?.). *@
+        <FilterColumn Property="@(p => p.ModuleStandard == null ? null : p.ModuleStandard.ShortName)" Title="@Localizer["ModuleStandard"]" Sortable="true"
                       FilterForm="end-profiles-filter" FilterName="@EndProfilesFilter.StandardName" FilterValue="@StandardFilter" />
         <FilterColumn Property="@(p => p.Designation)" Title="@Localizer["Designation"]" Sortable="true"
                       FilterForm="end-profiles-filter" FilterName="@EndProfilesFilter.DesignationName" FilterValue="@DesignationFilter" />

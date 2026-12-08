@@ -299,6 +299,56 @@ public sealed class GroupService(IDbContextFactory<ModulesDbContext> factory)
         return principal.SaveNotAuthorised<GroupMember>();
     }
 
+    /// <summary>The user's own group memberships, with their groups, for the user's settings.</summary>
+    public async Task<IEnumerable<GroupMember>> GetOwnMembershipsAsync(ClaimsPrincipal? principal)
+    {
+        if (!principal.IsAuthenticated()) return [];
+        await using var dbContext = await Factory.CreateDbContextAsync();
+        var personId = principal.PersonId();
+        return await dbContext.GroupMembers.AsNoTracking()
+            .Include(gm => gm.Group)
+            .Where(gm => gm.PersonId == personId)
+            .OrderBy(gm => gm.Group.FullName)
+            .ToReadOnlyListAsync();
+    }
+
+    /// <summary>
+    /// The member's own choices about their modules in one of their groups: whether the members may borrow them, and whether they are
+    /// excluded from the group's modules. Only the user's own membership; the rights given by the group's administrators stay. Modules
+    /// that are excluded may not be borrowed either.
+    /// </summary>
+    public async Task<(int Count, string Message, GroupMember? Entity)> SaveOwnMembershipAsync(ClaimsPrincipal? principal, int membershipId, bool memberMayBorrowMyModules, bool isModulesExcluded)
+    {
+        if (!principal.IsAuthenticated() || principal.IsReadOnly()) return principal.SaveNotAuthorised<GroupMember>();
+        await using var dbContext = await Factory.CreateDbContextAsync();
+        var personId = principal.PersonId();
+        var existing = await dbContext.GroupMembers.SingleOrDefaultAsync(gm => gm.Id == membershipId && gm.PersonId == personId);
+        if (existing is null) return principal.NothingToUpdate<GroupMember>();
+        existing.MemberMayBorrowMyModules = memberMayBorrowMyModules && !isModulesExcluded;
+        existing.IsModulesExcluded = isModulesExcluded;
+        if (dbContext.Entry(existing).State == EntityState.Unchanged) return (-1).SaveResult(existing);
+        return (await dbContext.SaveChangesAsync()).SaveResult(existing);
+    }
+
+    /// <summary>Whether a member may leave the group themselves: anyone but a group administrator.</summary>
+    public static bool MayLeave(GroupMember membership) => !membership.IsGroupAdministrator;
+
+    /// <summary>
+    /// The user leaves one of their groups, unless they are a group administrator of it (<see cref="MayLeave"/>). Their modules in
+    /// the group's layout modules go with the membership.
+    /// </summary>
+    public async Task<(int Count, string Message)> LeaveGroupAsync(ClaimsPrincipal? principal, int membershipId)
+    {
+        if (!principal.IsAuthenticated() || principal.IsReadOnly()) return principal.NotAuthorized<GroupMember>();
+        await using var dbContext = await Factory.CreateDbContextAsync();
+        var personId = principal.PersonId();
+        var existing = await dbContext.GroupMembers.SingleOrDefaultAsync(gm => gm.Id == membershipId && gm.PersonId == personId);
+        if (existing is null) return existing.NotFound();
+        if (!MayLeave(existing)) return (0, Strings.GroupAdministratorMayNotLeave);
+        dbContext.GroupMembers.Remove(existing);
+        return (await dbContext.SaveChangesAsync()).DeleteResult();
+    }
+
     public async Task<(int Count, string Message)> RemoveMemberAsync(ClaimsPrincipal? principal, int membershipId)
     {
         using var dbContext = Factory.CreateDbContext();

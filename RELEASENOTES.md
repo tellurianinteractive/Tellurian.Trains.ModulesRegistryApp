@@ -1,6 +1,12 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.5
+Released 2026-12-08
+- The meeting view shows the details, accommodation and food texts and the number of participants for all meetings.
+- In your settings you can see your groups, choose whether members may borrow your modules or your modules are excluded, and leave a group.
+- A group's member list shows the members' cities.
+- The end profiles list no longer fails when an end profile has no module standard.
 ## Release 2.1.4
 Released 2026-12-07
 - FREMO's meetings get the status Approved when FREMO has approved them, otherwise Planned.
