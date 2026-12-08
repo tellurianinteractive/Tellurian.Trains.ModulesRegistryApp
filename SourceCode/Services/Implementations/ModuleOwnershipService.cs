@@ -10,6 +10,8 @@ namespace ModulesRegistry.Services.Implementations;
 /// <item>A person owner transfers all or part of their share to another person.</item>
 /// <item>A data administrator of a group transfers the group's module to one of its members, or a module owned only by members of
 /// the group to the group.</item>
+/// <item>A data administrator of a group also transfers a member's share, or part of it, to another member of the group (decided
+/// 2026-12-08).</item>
 /// <item>A country administrator does all of that for owners and groups in their country.</item>
 /// <item>Only a global administrator transfers to an owner in another country than the current owners.</item>
 /// <item>A global administrator also transfers a group's module to any person or to another group, in any country (decided
@@ -51,7 +53,7 @@ public class ModuleOwnershipService(IDbContextFactory<ModulesDbContext> factory)
         if (principal.IsAuthenticated() && ownership.IsAssistantOnly())
         {
             await using var dbContext = await Factory.CreateDbContextAsync();
-            if (!await MayManageOwnershipsAsync(dbContext, principal, ownership.ModuleId)) return principal.SaveNotAuthorised<Module>();
+            if (!await MayManageOwnershipsAsync(dbContext, principal, ownership.ModuleId, ownership.PersonId ?? 0)) return principal.SaveNotAuthorised<Module>();
             var existing = dbContext.ModuleOwnerships
                 .AsNoTracking()
                 .SingleOrDefault(mo => mo.ModuleId == ownership.ModuleId && (ownership.PersonId.HasValue && mo.PersonId == ownership.PersonId || ownership.GroupId.HasValue && mo.GroupId == ownership.GroupId));
@@ -131,7 +133,10 @@ public class ModuleOwnershipService(IDbContextFactory<ModulesDbContext> factory)
         return null;
     }
 
-    /// <summary>A person owner's share, or part of it, goes to another person.</summary>
+    /// <summary>
+    /// A person owner's share, or part of it, goes to another person; by a data administrator only from a member of the group to
+    /// another member.
+    /// </summary>
     private static async Task<string?> TransferBetweenPersonsAsync(ModulesDbContext dbContext, ClaimsPrincipal principal, ModuleOwnership origin, int personId, double share)
     {
         if (personId == origin.PersonId) return Strings.NotFound;
@@ -143,9 +148,17 @@ public class ModuleOwnershipService(IDbContextFactory<ModulesDbContext> factory)
         var personCountryId = await dbContext.People.Where(p => p.Id == personId).Select(p => (int?)p.CountryId).SingleOrDefaultAsync();
         if (personCountryId is null) return Strings.NotFound;
 
-        var refusal = Refusal(principal,
-            hasRole: origin.PersonId == principal.PersonId() || principal.IsCountryAdministratorInCountry(originCountryId),
-            isBetweenCountries: personCountryId != originCountryId);
+        var hasRole = origin.PersonId == principal.PersonId() || principal.IsCountryAdministratorInCountry(originCountryId);
+        if (!hasRole && !principal.IsGlobalAdministrator())
+        {
+            var groupIds = await DataAdministratedGroupIdsWithMemberAsync(dbContext, principal, origin.PersonId!.Value);
+            if (groupIds.Count > 0)
+            {
+                if (!await dbContext.GroupMembers.AnyAsync(gm => groupIds.Contains(gm.GroupId) && gm.PersonId == personId)) return Strings.NewOwnerMustBeGroupMember;
+                hasRole = true;
+            }
+        }
+        var refusal = Refusal(principal, hasRole, isBetweenCountries: personCountryId != originCountryId);
         if (refusal is not null) return refusal;
 
         if (remaining.Percentage < SmallestShare) dbContext.ModuleOwnerships.Remove(origin);
@@ -162,10 +175,12 @@ public class ModuleOwnershipService(IDbContextFactory<ModulesDbContext> factory)
         null;
 
     /// <summary>
-    /// Who adds and removes assistants: a global administrator, an owner, a data administrator of the owning group, or a country
-    /// administrator in an owner's country.
+    /// Who adds and removes assistants: a global administrator, an owner, a data administrator of the owning group, a data
+    /// administrator of a group that a person owner is a member of (decided 2026-12-08; adds only members of that group), or a
+    /// country administrator in an owner's country.
     /// </summary>
-    private static async Task<bool> MayManageOwnershipsAsync(ModulesDbContext dbContext, ClaimsPrincipal principal, int moduleId)
+    /// <param name="assistantPersonId">The person to add as assistant (0 for a group); null when removing one.</param>
+    private static async Task<bool> MayManageOwnershipsAsync(ModulesDbContext dbContext, ClaimsPrincipal principal, int moduleId, int? assistantPersonId = null)
     {
         if (principal.IsReadOnly()) return false;
         if (principal.IsGlobalAdministrator()) return true;
@@ -173,6 +188,7 @@ public class ModuleOwnershipService(IDbContextFactory<ModulesDbContext> factory)
         if (owners.Any(o => o.PersonId == principal.PersonId())) return true;
         var groupId = owners.FirstOrDefault(o => o.GroupId.HasValue)?.GroupId;
         if (groupId.HasValue && await IsDataAdministratorAsync(dbContext, principal, groupId.Value)) return true;
+        if (await IsDataAdministratorOfOwnerAsync(dbContext, principal, owners, assistantPersonId)) return true;
         if (!principal.IsCountryAdministrator()) return false;
         var countryIds = await PersonCountryIdsAsync(dbContext, [.. owners.Where(o => o.PersonId.HasValue).Select(o => o.PersonId!.Value)]);
         if (groupId.HasValue) countryIds.Add(await dbContext.Groups.Where(g => g.Id == groupId).Select(g => g.CountryId).SingleAsync());
@@ -181,6 +197,31 @@ public class ModuleOwnershipService(IDbContextFactory<ModulesDbContext> factory)
 
     private static Task<bool> IsDataAdministratorAsync(ModulesDbContext dbContext, ClaimsPrincipal principal, int groupId) =>
         dbContext.GroupMembers.AnyAsync(gm => gm.GroupId == groupId && gm.PersonId == principal.PersonId() && gm.IsDataAdministrator);
+
+    /// <summary>
+    /// Whether the principal is a data administrator of a group that a person owner is a member of; when adding an assistant, the
+    /// assistant must be a member of that group too.
+    /// </summary>
+    private static async Task<bool> IsDataAdministratorOfOwnerAsync(ModulesDbContext dbContext, ClaimsPrincipal principal, IEnumerable<ModuleOwnership> owners, int? assistantPersonId)
+    {
+        foreach (var ownerId in owners.Where(o => o.PersonId.HasValue).Select(o => o.PersonId!.Value).Distinct())
+        {
+            var groupIds = await DataAdministratedGroupIdsWithMemberAsync(dbContext, principal, ownerId);
+            if (groupIds.Count == 0) continue;
+            if (assistantPersonId is null || await dbContext.GroupMembers.AnyAsync(gm => groupIds.Contains(gm.GroupId) && gm.PersonId == assistantPersonId)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>The groups that the principal is a data administrator of and the person is a member of.</summary>
+    private static async Task<List<int>> DataAdministratedGroupIdsWithMemberAsync(ModulesDbContext dbContext, ClaimsPrincipal principal, int personId)
+    {
+        var principalPersonId = principal.PersonId();
+        return await dbContext.GroupMembers
+            .Where(gm => gm.PersonId == principalPersonId && gm.IsDataAdministrator && dbContext.GroupMembers.Any(m => m.GroupId == gm.GroupId && m.PersonId == personId))
+            .Select(gm => gm.GroupId)
+            .ToListAsync();
+    }
 
     private static async Task<List<int>> PersonCountryIdsAsync(ModulesDbContext dbContext, IEnumerable<int> personIds)
     {

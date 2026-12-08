@@ -71,7 +71,10 @@ else
     @if (Origin is not null && Form is not null)
     {
         <h3 class="mt-3">@Localizer["Transfer"] @Origin.OwnerName()</h3>
-        <ListboxForm Id="transfer-country" Action="@SelfHref()" Name="country" Items="Countries" ItemType="Country" SelectedId="CountryId" HiddenFields="CountryFormFields" />
+        @if (!IsToMembersOnly)
+        {
+            <ListboxForm Id="transfer-country" Action="@SelfHref()" Name="country" Items="Countries" ItemType="Country" SelectedId="CountryId" HiddenFields="CountryFormFields" />
+        }
 
         <EditTemplate Item="Form" FormName="transfer" OnValidSubmit="TransferAsync">
             <Inputs>
@@ -128,6 +131,11 @@ else
         Form ??= new ModuleTransferFormData { OriginId = Origin.Id };
         Form.OriginId = Origin.Id;
         CountryId = SelectedCountryId ?? await CurrentOwnerCountryIdAsync();
+        if (IsToMembersOnly)
+        {
+            Persons = [.. (await GroupService.MemberListboxItemsAsync(Principal, Origin.GroupId)).OrderBy(p => p.Description)];
+            return;
+        }
         Countries = await CountryService.ListboxItemsAsync(Principal, true, true);
         Persons = await PersonService.ListboxItemsAsync(Principal, CountryId);
         Groups = [.. (await GroupService.ListboxItemsAsync(Principal, CountryId)).Where(g => g.Id != Origin.GroupId)];
@@ -137,6 +145,9 @@ else
         OwningGroupId > 0 ? ModuleOwnershipRef.Group(OwningGroupId) :
         OwningPersonId > 0 ? ModuleOwnershipRef.Person(OwningPersonId) :
         Principal.OwnerRef();
+
+    /// <summary>A group's module goes to one of its members, unless a global administrator transfers it (ModuleOwnershipService).</summary>
+    bool IsToMembersOnly => Origin?.GroupId > 0 && !Principal.IsGlobalAdministrator();
 
     bool IsTransferable(ModuleOwnership ownership) => ownership.ISOwnedByPerson(OwningPersonId) || ownership.IsOwnedByGroup(OwningGroupId);
 

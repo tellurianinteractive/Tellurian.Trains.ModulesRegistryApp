@@ -9,7 +9,7 @@ namespace ModulesRegistry.Services.Tests;
 
 /// <summary>
 /// Who may transfer module ownership, and how (decided 2026-11-21): a person owner to another person; a group's data administrator
-/// from the group to a member, or from members to the group; a country administrator all that in their country; only a global
+/// from the group to a member, from members to the group, or from a member to another member (decided 2026-12-08); a country administrator all that in their country; only a global
 /// administrator to an owner in another country. A group owns a whole module alone. A global administrator also transfers a group's
 /// module to any person or another group (decided 2026-12-06).
 /// </summary>
@@ -86,7 +86,7 @@ public sealed class ModuleOwnershipTransferTests
         var byOtherCountryAdministrator = await NewService().TransferOwnershipAsync(CountryAdministrator(Norway), 1, ToPerson(Outsider, 1));
 
         Assert.AreEqual(Strings.NotAuthorized, byOutsider.Message);
-        Assert.AreEqual(Strings.NotAuthorized, byDataAdministrator.Message, "Not a person's share.");
+        Assert.AreEqual(Strings.NewOwnerMustBeGroupMember, byDataAdministrator.Message, "Only to another member.");
         Assert.AreEqual(Strings.NotAuthorized, byOtherCountryAdministrator.Message);
         await AssertSharesAsync((Owner, null, 1));
     }
@@ -145,6 +145,43 @@ public sealed class ModuleOwnershipTransferTests
         Assert.AreEqual(Strings.NotAuthorized, byMember.Message, "Only a data administrator.");
         Assert.IsGreaterThan(0, count, message);
         await AssertSharesAsync((Member, null, 1));
+    }
+
+    [TestMethod]
+    public async Task DataAdministratorTransfersMembersShareToAnotherMember()
+    {
+        await SeedOwnershipsAsync(
+            new ModuleOwnership { Id = 1, ModuleId = 1, PersonId = Owner, OwnedShare = 0.5 },
+            new ModuleOwnership { Id = 2, ModuleId = 1, PersonId = Outsider, OwnedShare = 0.5 });
+
+        var (count, message, _) = await NewService().TransferOwnershipAsync(Principal(DataAdministrator), 1, ToPerson(Member, 0.5));
+
+        Assert.IsGreaterThan(0, count, message);
+        await AssertSharesAsync((Member, null, 0.5), (Outsider, null, 0.5));
+    }
+
+    [TestMethod]
+    public async Task DataAdministratorMayNotTransferShareOfNonMember()
+    {
+        await SeedOwnershipsAsync(
+            new ModuleOwnership { Id = 1, ModuleId = 1, PersonId = Owner, OwnedShare = 0.5 },
+            new ModuleOwnership { Id = 2, ModuleId = 1, PersonId = Outsider, OwnedShare = 0.5 });
+
+        var (_, message, _) = await NewService().TransferOwnershipAsync(Principal(DataAdministrator), 2, ToPerson(Member, 0.5));
+
+        Assert.AreEqual(Strings.NotAuthorized, message);
+        await AssertSharesAsync((Owner, null, 0.5), (Outsider, null, 0.5));
+    }
+
+    [TestMethod]
+    public async Task DataAdministratorTransfersMembersShareOnlyWithinTheCountry()
+    {
+        await SeedOwnershipsAsync(new ModuleOwnership { Id = 1, ModuleId = 1, PersonId = Owner, OwnedShare = 1 });
+
+        var (_, message, _) = await NewService().TransferOwnershipAsync(Principal(DataAdministrator), 1, ToPerson(Norwegian, 1));
+
+        Assert.AreEqual(Strings.OnlyGlobalAdministratorTransfersBetweenCountries, message);
+        await AssertSharesAsync((Owner, null, 1));
     }
 
     [TestMethod]
@@ -216,6 +253,46 @@ public sealed class ModuleOwnershipTransferTests
 
         Assert.AreEqual(0, byOutsider.Count);
         Assert.IsGreaterThan(0, byOwner.Count, byOwner.Message);
+    }
+
+    [TestMethod]
+    public async Task DataAdministratorAddsMemberAsAssistantToMembersModule()
+    {
+        await SeedOwnershipsAsync(new ModuleOwnership { Id = 1, ModuleId = 1, PersonId = Owner, OwnedShare = 1 });
+
+        var outsider = await NewService().AddAssistantAsync(Principal(DataAdministrator), new ModuleOwnership { ModuleId = 1, PersonId = Outsider, OwnedShare = 0 });
+        var member = await NewService().AddAssistantAsync(Principal(DataAdministrator), new ModuleOwnership { ModuleId = 1, PersonId = Member, OwnedShare = 0 });
+
+        Assert.AreEqual(0, outsider.Count, "Only a member of the group.");
+        Assert.IsGreaterThan(0, member.Count, member.Message);
+        await AssertSharesAsync((Owner, null, 1), (Member, null, 0));
+    }
+
+    [TestMethod]
+    public async Task DataAdministratorRemovesAssistantFromMembersModule()
+    {
+        await SeedOwnershipsAsync(
+            new ModuleOwnership { Id = 1, ModuleId = 1, PersonId = Owner, OwnedShare = 1 },
+            new ModuleOwnership { Id = 2, ModuleId = 1, PersonId = Outsider, OwnedShare = 0 });
+        var assistant = new ModuleOwnership { Id = 2, ModuleId = 1, PersonId = Outsider, OwnedShare = 0 };
+
+        var byMember = await NewService().RemoveAssistantAsync(Principal(Member), assistant);
+        var byDataAdministrator = await NewService().RemoveAssistantAsync(Principal(DataAdministrator), assistant);
+
+        Assert.AreEqual(0, byMember.Count);
+        Assert.IsGreaterThan(0, byDataAdministrator.Count, byDataAdministrator.Message);
+        await AssertSharesAsync((Owner, null, 1));
+    }
+
+    [TestMethod]
+    public async Task DataAdministratorMayNotAddAssistantToNonMembersModule()
+    {
+        await SeedOwnershipsAsync(new ModuleOwnership { Id = 1, ModuleId = 1, PersonId = Outsider, OwnedShare = 1 });
+
+        var (count, _, _) = await NewService().AddAssistantAsync(Principal(DataAdministrator), new ModuleOwnership { ModuleId = 1, PersonId = Member, OwnedShare = 0 });
+
+        Assert.AreEqual(0, count);
+        await AssertSharesAsync((Outsider, null, 1));
     }
 
     private ModuleOwnershipService NewService() => new(_factory);
