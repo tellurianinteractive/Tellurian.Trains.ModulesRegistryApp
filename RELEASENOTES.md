@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.9
+Released 2026-12-08
+- A group's data administrator can transfer module ownership between members of the group, and manage assistants on members' modules.
 ## Release 2.1.8
 Released 2026-12-08
 - Meeting items can be a membership, and an item can require another one, such as a member discount applied automatically.
