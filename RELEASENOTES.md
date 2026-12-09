@@ -1,6 +1,13 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.10
+Released 2026-12-09
+- A group can have a locality for its layout; modules in the layout are shown as stored there. Modules are added to the layout by hand.
+- Group waybills include all the group's modules, also those of members whose modules are not excluded.
+- A jointly owned module that one owner has registered to a meeting or added to a group's layout shows who did it, and can't be added again.
+- A locality that is neither a module storage nor a meeting venue is a club room.
+- The localities list can be searched on name and place; a locality without a group is shown as public.
 ## Release 2.1.9
 Released 2026-12-08
 - A group's data administrator can transfer module ownership between members of the group, and manage assistants on members' modules.
