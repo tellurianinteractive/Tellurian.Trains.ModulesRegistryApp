@@ -1,6 +1,11 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.11
+Released 2026-12-09
+- New meeting items default to one per participant, refundable until the last registration day, and as many as the layouts' maximum participants.
+- A meeting item's price can be in euro, in the local currency or both; a currency without a price is not accepted.
+- An item's descriptions are shown as being in addition to its category.
 ## Release 2.1.10
 Released 2026-12-09
 - A group can have a locality for its layout; modules in the layout are shown as stored there. Modules are added to the layout by hand.
