@@ -42,6 +42,10 @@ public class GroupFormData
 
     [Display(Name = "Domain")]
     public int? GroupDomainId { get; set; }
+
+    // Optional: one of the localities the group uses; without one, the group has no layout.
+    [Display(Name = "LayoutLocality")]
+    public int? LocalityId { get; set; }
 }
 
 public static class GroupFormExtensions
@@ -57,6 +61,7 @@ public static class GroupFormExtensions
             CountryId = entity.CountryId,
             Category = entity.Category ?? string.Empty,
             GroupDomainId = entity.GroupDomainId,
+            LocalityId = entity.LocalityId,
         };
     }
 
@@ -76,6 +81,7 @@ public static class GroupFormExtensions
             entity.CountryId = form.CountryId;
             entity.Category = form.Category;
             entity.GroupDomainId = form.GroupDomainId;
+            entity.LocalityId = form.LocalityId is null or 0 ? null : form.LocalityId;
             return entity;
         }
     }

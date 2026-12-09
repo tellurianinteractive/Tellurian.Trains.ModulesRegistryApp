@@ -4,7 +4,8 @@ using ModulesRegistry.Data.Extensions;
 namespace ModulesRegistry.Data;
 
 /// <summary>
-/// A place where modules are stored or where meetings are held, or both. A venue is seen by all; a storage place used by a group
+/// A place where modules are stored or where meetings are held, or both; one that is neither is a club room (<see cref="LocalityExtensions"/>,
+/// <c>IsClubRoom</c>). A venue is seen by all; a storage place used by a group
 /// is seen only by the group's members and the administrators.
 /// </summary>
 public class Locality
@@ -39,6 +40,9 @@ public static class LocalityExtensions
 {
     extension(Locality locality)
     {
+        /// <summary>Neither a module storage nor a meeting venue: a group's club room.</summary>
+        public bool IsClubRoom => !locality.IsModuleStorage && !locality.IsMeetingVenue;
+
         /// <summary>The address on one line: street, postal code and postal name, as given (<c>Storgatan 1, 331 30 Värnamo</c>).</summary>
         public string FullAddress =>
             string.Join(", ", new[] { locality.StreetAddress, $"{locality.PostalCode} {locality.PostalName}".Trim() }.Where(p => !string.IsNullOrWhiteSpace(p)));

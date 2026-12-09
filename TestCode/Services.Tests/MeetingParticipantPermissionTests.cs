@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Logging.Abstractions;
+﻿using Microsoft.Extensions.Logging.Abstractions;
 using ModulesRegistry.Data;
 using ModulesRegistry.Data.Extensions;
 using ModulesRegistry.Services.Extensions;
@@ -339,6 +339,58 @@ public sealed class MeetingParticipantPermissionTests
         Assert.AreEqual(0, byStranger.Count);
         Assert.AreEqual(1, byOrganiser.Count);
         Assert.AreEqual(0, whenLeavingEarly.Count, "The rule about the participant's times applies to organisers too.");
+    }
+
+    [TestMethod]
+    public async Task AModuleRegisteredToTheMeetingIsListedWithWhoRegisteredIt()
+    {
+        await using var dbContext = _factory.CreateDbContext();
+
+        var forOtherOwner = (await dbContext.WithRegistrationsInMeetingAsync([Available(TheModule, "Module")], LayoutGroupsLayout, NorwegianPerson)).Single();
+        var forRegisteringOwner = await dbContext.WithRegistrationsInMeetingAsync([Available(TheModule, "Module")], OrganiserLayout, Participant);
+        var inOtherMeeting = (await dbContext.WithRegistrationsInMeetingAsync([Available(TheModule, "Module")], OtherMeetingsLayout, NorwegianPerson)).Single();
+
+        Assert.AreEqual("First Last1", forOtherOwner.RegisteredBy, "Registered to another layout of the same meeting.");
+        Assert.IsEmpty(forRegisteringOwner, "Listed among the participant's registered modules instead.");
+        Assert.IsNull(inOtherMeeting.RegisteredBy);
+    }
+
+    [TestMethod]
+    public async Task ACancelledParticipantsRegistrationDoesntCount()
+    {
+        await using var dbContext = _factory.CreateDbContext();
+        (await dbContext.MeetingParticipants.FindAsync(TheParticipant))!.CancellationTime = WhileOpen;
+        await dbContext.SaveChangesAsync();
+
+        var module = (await dbContext.WithRegistrationsInMeetingAsync([Available(TheModule, "Module")], OrganiserLayout, NorwegianPerson)).Single();
+
+        Assert.IsNull(module.RegisteredBy);
+    }
+
+    [TestMethod]
+    public async Task AModuleRegisteredByAnotherOwnerIsNotRegisteredAgain()
+    {
+        await _factory.SeedAsync(new LayoutParticipant { Id = 2, LayoutId = OrganiserLayout, MeetingParticipantId = NorwegianParticipant, PersonId = NorwegianPerson });
+        var target = new LayoutService(_factory, _time, NullLogger<LayoutService>.Instance);
+
+        var result = await target.AddPackageModulesAsync(Principal(NorwegianPerson, Norway), 2, Package());
+
+        Assert.AreEqual(-1, result.Count, result.Message);
+        await using var dbContext = _factory.CreateDbContext();
+        Assert.AreEqual(1, dbContext.LayoutModules.Count(lm => lm.ModuleId == TheModule));
+    }
+
+    [TestMethod]
+    public void APackageWithUnregisteredModulesMayBeAdded()
+    {
+        var registered = Available(1, "One");
+        registered.RegisteredBy = "First Last1";
+        var partly = new ModulePackage(1, ModulePackageType.Package, "Package", "Owner", [Participant], [registered, Available(2, "Two")]);
+        var fully = new ModulePackage(2, ModulePackageType.SingleModule, "One", "Owner", [Participant], [registered]);
+
+        Assert.IsTrue(partly.MayBeAdded);
+        Assert.IsFalse(fully.MayBeAdded);
+        Assert.AreEqual("First Last1", fully.RegisteredBy);
     }
 
     [TestMethod]

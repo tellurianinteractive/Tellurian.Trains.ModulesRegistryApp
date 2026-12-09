@@ -100,12 +100,18 @@ public sealed class LocalityService(IDbContextFactory<ModulesDbContext> factory)
         entity.DrawingId = existing.DrawingId; // Changed only by uploading or deleting the drawing.
         dbContext.Entry(existing).CurrentValues.SetValues(entity);
         if (dbContext.Entry(existing).State == EntityState.Unchanged) return (-1).SaveResult(existing);
+        if (existing.UsedByGroupId != dbContext.Entry(existing).OriginalValues.GetValue<int?>(nameof(Locality.UsedByGroupId)))
+        {
+            // A group's layout is only at a locality the group uses: a group that no longer uses it has no layout there.
+            var groups = await dbContext.Groups.Where(g => g.LocalityId == existing.Id && g.Id != existing.UsedByGroupId).ToListAsync();
+            foreach (var group in groups) group.LocalityId = null;
+        }
         return (await dbContext.SaveChangesAsync()).SaveResult(existing);
     }
 
     /// <summary>
-    /// The localities among <paramref name="localityIds"/> that the user may delete: those the user may edit and that no module or
-    /// meeting refers to.
+    /// The localities among <paramref name="localityIds"/> that the user may delete: those the user may edit and that no module,
+    /// meeting or group layout refers to.
     /// </summary>
     public async Task<IReadOnlySet<int>> DeletableIdsAsync(ClaimsPrincipal? principal, IEnumerable<int> localityIds)
     {
@@ -219,9 +225,10 @@ public sealed class LocalityService(IDbContextFactory<ModulesDbContext> factory)
     private static async Task<bool> IsGroupInCountryAsync(ModulesDbContext dbContext, int? groupId, int countryId) =>
         groupId is null || await dbContext.Groups.AnyAsync(g => g.Id == groupId && g.CountryId == countryId);
 
-    // Localities that no module or meeting refers to, so they can be deleted without breaking a foreign key.
+    // Localities that no module, meeting or group layout refers to, so they can be deleted without breaking a foreign key.
     private static IQueryable<Locality> Unreferenced(ModulesDbContext dbContext) =>
         dbContext.Localities.Where(l =>
             !dbContext.Modules.Any(m => m.StoredAtLocalityId == l.Id) &&
-            !dbContext.Meetings.Any(m => m.VenueLocalityId == l.Id));
+            !dbContext.Meetings.Any(m => m.VenueLocalityId == l.Id) &&
+            !dbContext.Groups.Any(g => g.LocalityId == l.Id));
 }

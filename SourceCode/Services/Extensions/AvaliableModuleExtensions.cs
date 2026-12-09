@@ -52,6 +52,32 @@ public static class AvaliableModuleExtensions
 
     }
 
+    /// <summary>
+    /// Marks the modules already registered to a layout of the layout's meeting with who registered them
+    /// (<see cref="AvailableModule.RegisteredBy"/>), for example by the other owner of a jointly owned module: a module is at one
+    /// layout at a time. Registrations of cancelled participants don't count. The modules in the person's own registration for the
+    /// layout are left out, since they are listed as registered.
+    /// </summary>
+    public static async Task<IEnumerable<AvailableModule>> WithRegistrationsInMeetingAsync(this ModulesDbContext dbContext, IEnumerable<AvailableModule> modules, int layoutId, int personId)
+    {
+        var moduleIds = modules.Select(m => m.ModuleId).Distinct().ToArray();
+        if (moduleIds.Length == 0) return [];
+        var meetingId = await dbContext.Layouts.Where(l => l.Id == layoutId).Select(l => l.MeetingId).SingleOrDefaultAsync();
+        var registrations = await dbContext.LayoutModules
+            .Where(lm => moduleIds.Contains(lm.ModuleId) && lm.LayoutParticipant.Layout.MeetingId == meetingId && lm.LayoutParticipant.MeetingParticipant.CancellationTime == null)
+            .Select(lm => new { lm.ModuleId, lm.LayoutParticipant.LayoutId, lm.LayoutParticipant.PersonId, lm.LayoutParticipant.Person })
+            .ToListAsync();
+        List<AvailableModule> result = [];
+        foreach (var module in modules)
+        {
+            var registered = registrations.Where(r => r.ModuleId == module.ModuleId).ToArray();
+            if (registered.Any(r => r.LayoutId == layoutId && r.PersonId == personId)) continue;
+            if (registered.Length > 0) module.RegisteredBy = string.Join(", ", registered.Select(r => r.Person.Name()).Distinct());
+            result.Add(module);
+        }
+        return result;
+    }
+
     internal static string OwnerName(this AvailableModule module) =>
         module.OwnerGroupId > 0 ? module.OwnerGroupName ?? string.Empty :
         module.OwnerPersonId > 0 ? $"{module.OwnerFirstName} {module.OwnerLastName}" ?? string.Empty :

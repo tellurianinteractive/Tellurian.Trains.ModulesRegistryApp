@@ -3001,7 +3001,7 @@
     <value>Karte</value>
   </data>
   <data name="LocalityVisibility" xml:space="preserve">
-    <value>Ein Veranstaltungsort für Treffen wird allen angezeigt. Ein Lager, das von einer Gruppe genutzt wird, wird nur den Mitgliedern der Gruppe angezeigt.</value>
+    <value>Ein Veranstaltungsort für Treffen wird allen angezeigt. Ein Lager oder Vereinsraum, das von einer Gruppe genutzt wird, wird nur den Mitgliedern der Gruppe angezeigt.</value>
   </data>
   <data name="StoredAt" xml:space="preserve">
     <value>Lagerort</value>
@@ -3347,5 +3347,23 @@
   </data>
   <data name="Dinner" xml:space="preserve">
     <value>Abendessen</value>
+  </data>
+  <data name="LayoutLocality" xml:space="preserve">
+    <value>Ort der Anlage</value>
+  </data>
+  <data name="ModulesInLocalityLayout" xml:space="preserve">
+    <value>Module in der Anlage in {0}</value>
+  </data>
+  <data name="AddedToLayoutBy" xml:space="preserve">
+    <value>Hinzugefügt von {0}</value>
+  </data>
+  <data name="RegisteredByPerson" xml:space="preserve">
+    <value>Angemeldet von {0}</value>
+  </data>
+  <data name="ClubRoom" xml:space="preserve">
+    <value>Vereinsraum</value>
+  </data>
+  <data name="ClubRoomHint" xml:space="preserve">
+    <value>Ein Ort, der weder Modullager noch Veranstaltungsort für Treffen ist, ist ein Vereinsraum.</value>
   </data>
 </root>

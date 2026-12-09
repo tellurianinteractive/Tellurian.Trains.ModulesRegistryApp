@@ -3,8 +3,10 @@
 @attribute [Authorize(Policy = "User")]
 @* Static SSR form (Migration step 3.6): a member's rights, a POST of GroupMemberFormData; the ids come from the address, and the
    member must belong to the group. Only the group's member administrators get the page. Below, the member's modules in the
-   group's layout modules and the member's other modules: each table is one POST form whose Add or Remove buttons post the module's
-   id. After each action, a redirect, and the result is a one-time message. *@
+   group's layout modules and the member's other modules (one owned jointly with another member who has added it shows who did,
+   and has no Add button): each table is one POST form whose Add or Remove buttons post the module's
+   id. The group has a layout only when it has a locality (Group.LocalityId); without one there is no layout to add modules to, so
+   both tables are hidden. After each action, a redirect, and the result is a one-time message. *@
 
 @using ModulesRegistry.Forms.Groups
 
@@ -34,9 +36,9 @@
     </Inputs>
 </EditTemplate>
 
-@if (Member is not null)
+@if (Member?.Group.Locality is Locality layoutLocality)
 {
-    <h2>@Localizer["LayoutModules"]</h2>
+    <h2>@Localizer["ModulesInLocalityLayout", layoutLocality.Name]</h2>
     <form method="post" @formname="remove-module" @onsubmit="RemoveModuleAsync" data-enhance>
         <AntiforgeryToken />
         <TableTemplate Items="LayoutModules">
@@ -60,8 +62,17 @@
                 <th>@Localizer["Actions"]</th>
             </TableHeader>
             <RowTemplate Context="item">
-                <td>@item.Name()</td>
-                <td><AppButton Label="Add" IsSubmit="true" Name="AddModuleId" Value="@item.Id.ToString()" /></td>
+                <td>@item.Module.Name()</td>
+                <td>
+                    @if (item.IsAdded)
+                    {
+                        @Localizer["AddedToLayoutBy", item.AddedBy!]
+                    }
+                    else
+                    {
+                        <AppButton Label="Add" IsSubmit="true" Name="AddModuleId" Value="@item.Module.Id.ToString()" />
+                    }
+                </td>
             </RowTemplate>
         </TableTemplate>
     </form>
@@ -79,7 +90,7 @@
     ClaimsPrincipal? Principal;
     GroupMember? Member;
     IEnumerable<GroupLayoutModule>? LayoutModules;
-    IEnumerable<Module>? PossibleModules;
+    IEnumerable<GroupMemberModule>? PossibleModules;
     string? FailureMessage;
 
     string SelfHref => $"Groups/{GroupId}/Members/{MemberId}/Edit";

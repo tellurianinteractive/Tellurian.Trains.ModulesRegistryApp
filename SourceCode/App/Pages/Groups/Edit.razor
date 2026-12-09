@@ -5,7 +5,8 @@
    administrator or a country administrator (in their own country); a group is edited by those who may edit it in the groups list
    (also its group and data administrators). Only a global administrator selects the country, and only global and country
    administrators the domain; for others these fields are shown disabled, and the page sets their stored values before the posted
-   form is validated, since a disabled field isn't posted. After saving, a redirect to the form's own address. *@
+   form is validated, since a disabled field isn't posted. The layout's locality is optional and chosen among the localities the
+   group uses, so a new group has none; without one the group has no layout. After saving, a redirect to the form's own address. *@
 
 @using ModulesRegistry.Forms.Groups
 
@@ -32,6 +33,10 @@
         <AppFormRow>
             <AppInputSelectText Width="2" Label="Category" Items="CategoryItems" ShowPleaseSelect="true" @bind-Value="Form!.Category" />
             <AppInputSelectNullable Width="2" Label="Domain" Items="DomainItems" ShowNoneOption="true" IsDisabled="@(!MaySelectDomain)" @bind-Value="Form!.GroupDomainId" />
+            @if (Existing is not null)
+            {
+                <AppInputSelectNullable Width="4" Label="LayoutLocality" Items="LocalityItems" ShowNoneOption="true" NoneLabel="None" @bind-Value="Form!.LocalityId" />
+            }
         </AppFormRow>
     </Inputs>
 </EditTemplate>
@@ -46,6 +51,7 @@
     Group? Existing;
     IEnumerable<ListboxItem>? CountryItems;
     IEnumerable<ListboxItem>? DomainItems;
+    IEnumerable<ListboxItem>? LocalityItems;
     IEnumerable<TextboxItem>? CategoryItems;
     string? FailureMessage;
 
@@ -77,6 +83,7 @@
         if (!MaySelectDomain) Form.GroupDomainId = Existing?.GroupDomainId;
         CountryItems = await CountryService.ListboxItemsAsync(Principal);
         DomainItems = await GroupService.GroupDomainListboxItemsAsync(Principal);
+        LocalityItems = await GroupService.LayoutLocalityItemsAsync(Principal, Id);
         CategoryItems = (await GroupCategoryService.AllAsync()).Select(c => new TextboxItem(c.Item2, c.Item1)).ToList();
     }
 

@@ -95,18 +95,41 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
     }
 
     /// <summary>
-    /// Sets <see cref="Module.StoredAtLocality"/> of the modules whose storage place the user sees (a group's storage place is seen
-    /// only by its members and the administrators); for the others it stays null, so a hidden storage place isn't shown.
+    /// Sets <see cref="Module.StoredAtLocality"/>, the storage place shown, of the modules whose storage place the user sees (a group's
+    /// storage place is seen only by its members and the administrators); for the others it stays null, so a hidden storage place isn't
+    /// shown. A module in a group's layout is at the layout's locality (<see cref="Group.LocalityId"/>), so it is shown as stored there;
+    /// when the user doesn't see that locality, its own storage place is shown. <see cref="Module.StoredAtLocalityId"/> is never changed.
     /// </summary>
     private static async Task AddVisibleStorageAsync(ModulesDbContext dbContext, ClaimsPrincipal principal, IEnumerable<Module> modules)
     {
-        var localityIds = modules.Where(m => m.StoredAtLocalityId.HasValue).Select(m => m.StoredAtLocalityId!.Value).Distinct().ToArray();
+        var moduleIds = modules.Select(m => m.Id).ToArray();
+        var layoutLocalityIds = await LayoutLocalityIdsAsync(dbContext, moduleIds);
+        var localityIds = modules.Where(m => m.StoredAtLocalityId.HasValue).Select(m => m.StoredAtLocalityId!.Value)
+            .Concat(layoutLocalityIds.Values).Distinct().ToArray();
         if (localityIds.Length == 0) return;
         var localities = await dbContext.VisibleLocalities(principal).AsNoTracking()
             .Where(l => localityIds.Contains(l.Id))
             .ToDictionaryAsync(l => l.Id);
         foreach (var module in modules)
-            if (module.StoredAtLocalityId is int id && localities.TryGetValue(id, out var locality)) module.StoredAtLocality = locality;
+        {
+            if (layoutLocalityIds.TryGetValue(module.Id, out var layoutId) && localities.TryGetValue(layoutId, out var layoutLocality)) module.StoredAtLocality = layoutLocality;
+            else if (module.StoredAtLocalityId is int id && localities.TryGetValue(id, out var locality)) module.StoredAtLocality = locality;
+        }
+    }
+
+    /// <summary>
+    /// The locality of the group layout each of the modules is in: the <see cref="Group.LocalityId"/> of a group whose layout modules
+    /// (<see cref="GroupLayoutModule"/>) include it. A group without a locality has no layout. In several groups' layouts, the first group's.
+    /// </summary>
+    private static async Task<Dictionary<int, int>> LayoutLocalityIdsAsync(ModulesDbContext dbContext, int[] moduleIds)
+    {
+        if (moduleIds.Length == 0) return [];
+        var rows = await dbContext.GroupLayoutModules
+            .Where(glm => moduleIds.Contains(glm.ModuleId) && glm.Group.LocalityId != null)
+            .OrderBy(glm => glm.GroupId)
+            .Select(glm => new { glm.ModuleId, LocalityId = glm.Group.LocalityId!.Value })
+            .ToListAsync();
+        return rows.GroupBy(r => r.ModuleId).ToDictionary(g => g.Key, g => g.First().LocalityId);
     }
 
     public Task<IEnumerable<Module>> GetAllAsync(ClaimsPrincipal? principal) => GetAllAsync(principal, ModuleOwnershipRef.None);
@@ -322,7 +345,8 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
     /// <summary>
     /// A module with what its view page shows, for every signed-in user, as the modules list: owners, scale, standard, station, exits
     /// and documents. The storage place only when the user sees it (a group's storage place is seen only by its members and the
-    /// administrators); otherwise <see cref="Module.StoredAtLocality"/> is null.
+    /// administrators); otherwise <see cref="Module.StoredAtLocality"/> is null. A module in a group's layout is shown as stored at the
+    /// layout's locality (<see cref="AddVisibleStorageAsync"/>).
     /// </summary>
     public async Task<Module?> FindForViewAsync(ClaimsPrincipal? principal, int id)
     {
@@ -337,10 +361,7 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
             .Include(m => m.Station)
             .AsSplitQuery()
             .SingleOrDefaultAsync(m => m.Id == id);
-        if (module?.StoredAtLocalityId is int localityId)
-        {
-            module.StoredAtLocality = await dbContext.VisibleLocalities(principal).AsNoTracking().SingleOrDefaultAsync(l => l.Id == localityId);
-        }
+        if (module is not null) await AddVisibleStorageAsync(dbContext, principal, [module]);
         return module;
     }
 

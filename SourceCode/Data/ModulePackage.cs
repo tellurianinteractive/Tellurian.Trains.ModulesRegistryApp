@@ -13,6 +13,10 @@ public class ModulePackage(int id, ModulePackageType type, string name, string o
     public ModulePackageType PackageType { get; } = type;
     public int ScaleId { get; init; }
     public int LayoutId { get; set; }
+    /// <summary>Who has already registered modules of the package to the meeting, or null.</summary>
+    public string? RegisteredBy => Modules.Any(m => m.RegisteredBy is not null) ? string.Join(", ", Modules.Select(m => m.RegisteredBy).OfType<string>().Distinct()) : null;
+    /// <summary>A package can be added while some of its modules are not registered to the meeting.</summary>
+    public bool MayBeAdded => Modules.Any(m => m.RegisteredBy is null);
     public override string ToString() => this.ModuleNames();
 }
 

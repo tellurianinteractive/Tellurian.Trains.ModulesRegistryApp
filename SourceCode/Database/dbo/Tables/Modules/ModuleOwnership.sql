@@ -11,22 +11,8 @@
 );
 GO
 
--- Adds group owned modules to the group's layout. This is a default behaviour.
-CREATE TRIGGER [AddModuleToGroupLayoutModules] ON [ModuleOwnership] AFTER INSERT
-AS
-BEGIN
-    INSERT INTO [GroupLayoutModule] (GroupId, ModuleId)
-    SELECT GroupId, ModuleId FROM INSERTED WHERE (SELECT PersonId FROM INSERTED) IS NULL
-END
-GO
-
-CREATE TRIGGER [RemoveModuleToGroupLayoutModules] ON [ModuleOwnership] AFTER UPDATE
-AS
-BEGIN
-    DELETE FROM [GroupLayoutModule] WHERE GroupId = (SELECT GroupId FROM DELETED) AND ModuleId = (SELECT ModuleId FROM DELETED) AND (SELECT PersonId FROM INSERTED) IS NOT NULL
-END
-GO
-
+-- No triggers: modules are added to a group's layout only by hand, and a transfer removes the old group's layout module in the
+-- same save (ModuleOwnershipService).
 
 CREATE NONCLUSTERED INDEX [IX_ModuleOwnership_PersonId]
     ON [dbo].[ModuleOwnership]([PersonId] ASC);

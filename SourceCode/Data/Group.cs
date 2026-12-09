@@ -18,9 +18,12 @@ public partial class Group
     public string ShortName { get; set; }
     public string Category { get; set; }
     public string CityName { get; set; }
+    /// <summary>The locality of the group's layout, one of the localities the group uses; without one, the group has no layout.</summary>
+    public int? LocalityId { get; set; }
 
     public virtual Country Country { get; set; }
     public virtual GroupDomain GroupDomain { get; set; }
+    public virtual Locality Locality { get; set; }
     public virtual ICollection<GroupMember> GroupMembers { get; set; }
     public virtual ICollection<ModuleOwnership> ModuleOwnerships { get; set; }
     public override string ToString() => FullName;
@@ -65,5 +68,12 @@ internal static class GroupMapper
                 .OnDelete(DeleteBehavior.Restrict);
             entity.Property<Guid?>("ApiKey");
             entity.HasIndex(e => e.CountryId, "IX_Group_CountryId");
+
+            entity.HasOne(e => e.Locality)
+                .WithMany()
+                .HasForeignKey(e => e.LocalityId)
+                .HasConstraintName("FK_Group_Locality")
+                .OnDelete(DeleteBehavior.NoAction);
+            entity.HasIndex(e => e.LocalityId, "IX_Group_LocalityId");
         });
 }

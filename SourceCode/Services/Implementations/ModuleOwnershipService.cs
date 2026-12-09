@@ -95,6 +95,7 @@ public class ModuleOwnershipService(IDbContextFactory<ModulesDbContext> factory)
         {
             dbContext.ModuleOwnerships.RemoveRange(origin.Module.ModuleOwnerships.Where(mo => mo.GroupId.HasValue));
             dbContext.ModuleOwnerships.Add(new ModuleOwnership { ModuleId = origin.ModuleId, GroupId = groupId, OwnedShare = 1 });
+            await RemoveFromGroupLayoutAsync(dbContext, origin.GroupId.Value, origin.ModuleId);
             return null;
         }
         var owners = Owners(origin.Module);
@@ -130,8 +131,18 @@ public class ModuleOwnershipService(IDbContextFactory<ModulesDbContext> factory)
 
         dbContext.ModuleOwnerships.Remove(origin);
         GiveShare(dbContext, origin.Module, personId, Rational.One);
+        await RemoveFromGroupLayoutAsync(dbContext, groupId, origin.ModuleId);
         return null;
     }
+
+    /// <summary>
+    /// A module the group no longer owns leaves the group's layout, as the group's own module (no member), in the same save as the
+    /// transfer (before, the trigger <c>RemoveModuleToGroupLayoutModules</c>, which never fired, since a transfer replaces the ownership).
+    /// </summary>
+    private static async Task RemoveFromGroupLayoutAsync(ModulesDbContext dbContext, int groupId, int moduleId) =>
+        dbContext.GroupLayoutModules.RemoveRange(await dbContext.GroupLayoutModules
+            .Where(glm => glm.GroupId == groupId && glm.ModuleId == moduleId && glm.GroupMemberId == null)
+            .ToListAsync());
 
     /// <summary>
     /// A person owner's share, or part of it, goes to another person; by a data administrator only from a member of the group to

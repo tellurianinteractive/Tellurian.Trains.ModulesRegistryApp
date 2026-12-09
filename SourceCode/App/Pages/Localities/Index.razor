@@ -1,11 +1,13 @@
-@page "/Localities/Index"
+﻿@page "/Localities/Index"
 @page "/Localities/Country/{countryId:int}"
 
 @attribute [Authorize(Policy = "User")]
 @* Static SSR: the localities of a country that the user may see (LocalityService: venues and localities without a group for
    everyone, a group's storage places only for its members and the administrators). The country is chosen with a GET form to
    /Localities/Index?country=..., which redirects to the country's address. Delete, only for a locality no module or meeting refers
-   to, is a link that adds ?delete={id}, which shows a confirmation with a POST form; the result is a one-time message. *@
+   to, is a link that adds ?delete={id}, which shows a confirmation with a POST form; the result is a one-time message. A QuickGrid,
+   as the groups list: the filters on name and place are in the column headers (FilterColumn), joined to the GET form
+   localities-filter, so filter, sort and page are in the query string. *@
 
 @inject IStringLocalizer<Strings> Localizer
 @inject NavigationManager Navigator
@@ -35,64 +37,94 @@
     </div>
 }
 
-<TableTemplate Items="Localities">
-    <TableHeader>
-        <th>@Localizer["Name"]</th>
-        <th></th>
-        <th>@Localizer["StreetAddress"]</th>
-        <th>@Localizer["PostalName"]</th>
-        <th>@Localizer["VisibleOnlyToGroup"]</th>
-        <th>@Localizer["Actions"]</th>
-    </TableHeader>
-    <RowTemplate Context="item">
-        <td>@item.Locality.Name</td>
-        <td style="white-space: nowrap">
-            @if (item.Locality.IsModuleStorage)
-            {
-                <span class="@FontAwesome.ModuleStorage" title="@Localizer["IsModuleStorage"]" aria-label="@Localizer["IsModuleStorage"]"></span>
-            }
-            @if (item.Locality.IsMeetingVenue)
-            {
-                <span class="@FontAwesome.MeetingVenue ms-1" title="@Localizer["IsMeetingVenue"]" aria-label="@Localizer["IsMeetingVenue"]"></span>
-            }
-        </td>
-        <td>@item.Locality.StreetAddress @item.Locality.PostalCode</td>
-        <td>@item.Locality.Place</td>
-        <td>@item.Locality.UsedByGroup?.FullName</td>
-        <td style="white-space: nowrap">
-            @if (GeoCoordinates.From(item.Locality.Latitude, item.Locality.Longitude) is GeoCoordinates coordinates)
-            {
-                <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" OpenInNewTab="true" />
-            }
-            @if (item.Locality.DrawingId.HasValue)
-            {
-                <AppButton Label="LocalityDrawing" Href="@($"Localities/{item.Locality.Id}/Drawing")" IconName="@FontAwesome.MeetingVenue" />
-            }
-            @if (item.MayEdit)
-            {
-                <AppButton Label="Edit" Href="@($"Localities/{item.Locality.Id}/Edit")" />
-            }
-            @if (DeletableIds.Contains(item.Locality.Id))
-            {
-                <AppButton Label="Delete" Href="@DeleteHref(item.Locality.Id)" />
-            }
-        </td>
-    </RowTemplate>
-</TableTemplate>
+<form id="localities-filter" method="get" data-auto-submit data-enhance class="noprint">
+    @if (Sort.HasValue)
+    {
+        <input type="hidden" name="sort" value="@Sort" />
+        <input type="hidden" name="direction" value="@Direction" />
+    }
+    <button type="submit" class="visually-hidden">@Localizer["Filter"]</button>
+</form>
+
+<div class="grid" tabindex="-1">
+    <QuickGrid Items="@FilteredLocalities" Pagination="PaginationState">
+        <FilterColumn Property="@(l => l.Locality.Name)" Sortable="true" Title="@Localizer["Name"]" FilterForm="localities-filter" FilterName="name" FilterValue="@Name" />
+        <TemplateColumn Title="">
+            <span style="white-space: nowrap">
+                @if (context.Locality.IsModuleStorage)
+                {
+                    <span class="@FontAwesome.ModuleStorage" title="@Localizer["IsModuleStorage"]" aria-label="@Localizer["IsModuleStorage"]"></span>
+                }
+                @if (context.Locality.IsMeetingVenue)
+                {
+                    <span class="@FontAwesome.MeetingVenue ms-1" title="@Localizer["IsMeetingVenue"]" aria-label="@Localizer["IsMeetingVenue"]"></span>
+                }
+                @if (context.Locality.IsClubRoom)
+                {
+                    <span class="@FontAwesome.ClubRoom" title="@Localizer["ClubRoom"]" aria-label="@Localizer["ClubRoom"]"></span>
+                }
+            </span>
+        </TemplateColumn>
+        <PropertyColumn Property="@(l => l.Locality.StreetAddress)" Sortable="true" Title="@Localizer["StreetAddress"]" />
+        <FilterColumn Property="@(l => PlaceOf(l.Locality))" Sortable="true" Title="@Localizer["Place"]" FilterForm="localities-filter" FilterName="place" FilterValue="@Place" />
+        <PropertyColumn Property="@(l => GroupName(l.Locality))" Sortable="true" Title="@Localizer["VisibleOnlyToGroup"]" />
+        <TemplateColumn Title="@Localizer["Actions"]">
+            <HeaderTemplate Context="column">
+                <div class="col-title"><div class="col-title-text">@column.Title</div></div>
+                @if (Filter.HasFilter)
+                {
+                    <div class="col-filter-clear"><AppButton Label="ClearFilter" Href="@ClearFilterHref" IconName="@FontAwesome.Erase" /></div>
+                }
+            </HeaderTemplate>
+            <ChildContent>
+                <span style="white-space: nowrap">
+                    @if (GeoCoordinates.From(context.Locality.Latitude, context.Locality.Longitude) is GeoCoordinates coordinates)
+                    {
+                        <AppButton Label="ShowOnMap" Href="@coordinates.MapHref" IconName="@FontAwesome.Locality" OpenInNewTab="true" />
+                    }
+                    @if (context.Locality.DrawingId.HasValue)
+                    {
+                        <AppButton Label="LocalityDrawing" Href="@($"Localities/{context.Locality.Id}/Drawing")" IconName="@FontAwesome.MeetingVenue" />
+                    }
+                    @if (context.MayEdit)
+                    {
+                        <AppButton Label="Edit" Href="@($"Localities/{context.Locality.Id}/Edit")" />
+                    }
+                    @if (DeletableIds.Contains(context.Locality.Id))
+                    {
+                        <AppButton Label="Delete" Href="@DeleteHref(context.Locality.Id)" />
+                    }
+                </span>
+            </ChildContent>
+        </TemplateColumn>
+    </QuickGrid>
+</div>
+<Paginator State="PaginationState" />
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
     [Parameter] public int CountryId { get; set; }
     [SupplyParameterFromQuery(Name = "country")] public int? SelectedCountryId { get; set; }
+    [SupplyParameterFromQuery(Name = "name")] public string? Name { get; set; }
+    [SupplyParameterFromQuery(Name = "place")] public string? Place { get; set; }
+    [SupplyParameterFromQuery(Name = "sort")] public string? Sort { get; set; }
+    [SupplyParameterFromQuery(Name = "direction")] public string? Direction { get; set; }
     [SupplyParameterFromQuery(Name = "delete")] public int? DeleteId { get; set; }
     [SupplyParameterFromForm(FormName = "delete")] public int DeleteLocalityId { get; set; }
 
     ClaimsPrincipal? Principal;
+    PaginationState PaginationState = new() { ItemsPerPage = 20 };
     IEnumerable<(Locality Locality, bool MayEdit)>? Localities;
     IEnumerable<ListboxItem>? Countries;
     IReadOnlySet<int> DeletableIds = new HashSet<int>();
     bool MayAdd;
+
+    LocalitiesFilter Filter => new() { Name = Name, Place = Place };
+    IQueryable<(Locality Locality, bool MayEdit)> FilteredLocalities => Filter.Apply(Localities ?? []).AsQueryable();
+    static string PlaceOf(Locality locality) => locality.Place; // An extension property can't be in the column's expression tree.
+    static string GroupName(Locality locality) => locality.UsedByGroup?.FullName ?? string.Empty;
+    string ClearFilterHref => Sort.HasValue ? $"Localities/Country/{CountryId}?sort={Uri.EscapeDataString(Sort)}&direction={Uri.EscapeDataString(Direction ?? "")}" : $"Localities/Country/{CountryId}";
 
     bool IsSelectCountryVisible => Countries is not null && Countries.Count() > 1;
 

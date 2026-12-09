@@ -3001,7 +3001,7 @@
     <value>Karta</value>
   </data>
   <data name="LocalityVisibility" xml:space="preserve">
-    <value>En träfflokal visas för alla. En förvaringsplats som används av en grupp visas bara för gruppens medlemmar.</value>
+    <value>En träfflokal visas för alla. En förvaringsplats eller klubblokal som används av en grupp visas bara för gruppens medlemmar.</value>
   </data>
   <data name="StoredAt" xml:space="preserve">
     <value>Förvaringsplats</value>
@@ -3347,5 +3347,23 @@
   </data>
   <data name="Dinner" xml:space="preserve">
     <value>Middag</value>
+  </data>
+  <data name="LayoutLocality" xml:space="preserve">
+    <value>Banans lokal</value>
+  </data>
+  <data name="ModulesInLocalityLayout" xml:space="preserve">
+    <value>Moduler i banan i {0}</value>
+  </data>
+  <data name="AddedToLayoutBy" xml:space="preserve">
+    <value>Tillagd av {0}</value>
+  </data>
+  <data name="RegisteredByPerson" xml:space="preserve">
+    <value>Anmäld av {0}</value>
+  </data>
+  <data name="ClubRoom" xml:space="preserve">
+    <value>Klubblokal</value>
+  </data>
+  <data name="ClubRoomHint" xml:space="preserve">
+    <value>En lokal som varken är förvaring av moduler eller träfflokal är en klubblokal.</value>
   </data>
 </root>

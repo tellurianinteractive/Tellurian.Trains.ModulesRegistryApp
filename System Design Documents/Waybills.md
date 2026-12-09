@@ -95,7 +95,7 @@ For a meeting layout, optionally for one station in it:
 - **Print count:** the smaller of the two quantities for bearer units, otherwise 1.
 
 ## Group waybills (`GetGroupWaybills`), computed, not stored
-The same as layout waybills, but within a group's modules (functional state above 3). There is no year check and no rule about NHM codes, countries or international directions.
+The same as layout waybills, but within a group's modules (functional state above 3): those the group owns and those with a share owned by a member whose modules are not excluded, as the group's module list (`ModuleService.GetAllInCountryAsync`). The group needs no locality or layout (decided 2026-12-09; before, the modules were picked by hand in `GroupLayoutModule`). There is no year check and no rule about NHM codes, countries or international directions.
 
 ## Empty wagon orders (`GetEmptyWagonOrders`)
 The station's sending flows whose cargo's NHM group has *empty wagon order*, with the quantity as the number of wagons.

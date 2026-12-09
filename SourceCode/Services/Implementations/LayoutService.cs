@@ -178,11 +178,14 @@ public sealed class LayoutService(IDbContextFactory<ModulesDbContext> factory, I
                 command.Parameters.AddWithValue("@LayoutId", layoutId);
                 command.Parameters.AddWithValue("@PersonId", personId);
                 connection.Open();
-                var reader = await command.ExecuteReaderAsync();
-                while (await reader.ReadAsync())
+                await using (var reader = await command.ExecuteReaderAsync())
                 {
-                    result.Add(reader.MapAvailableModule());
+                    while (await reader.ReadAsync())
+                    {
+                        result.Add(reader.MapAvailableModule());
+                    }
                 }
+                return await dbContext.WithRegistrationsInMeetingAsync(result, layoutId, personId);
             }
         }
         return result;
@@ -241,7 +244,8 @@ public sealed class LayoutService(IDbContextFactory<ModulesDbContext> factory, I
     /// Adds <see cref="LayoutModule">modules</see> and <see cref="LayoutService">stations</see> in a <see cref="ModulePackage"/> to a <see cref="Layout"/>.
     /// Each added module gets the meeting's start date as <see cref="Module.LastMeetingRegistrationDate"/> when it is later than the stored one.
     /// Only modules with the layout's theme as their primary or secondary theme are added (<see cref="ModuleThemeExtensions.HasTheme"/>),
-    /// as the lists of available modules offer them.
+    /// as the lists of available modules offer them, and only modules not already registered to a layout of the meeting
+    /// (<see cref="AvaliableModuleExtensions.WithRegistrationsInMeetingAsync"/>).
     /// </summary>
     /// <param name="principal"></param>
     /// <param name="participantId"></param>
@@ -272,10 +276,11 @@ public sealed class LayoutService(IDbContextFactory<ModulesDbContext> factory, I
                     result--;
                     continue;
                 }
-                var existing = await dbContext.LayoutModules
-                    .AsNoTracking()
-                    .SingleOrDefaultAsync(lm => lm.ModuleId == module.ModuleId && lm.LayoutParticipantId == layoutParticipantId);
-                if (existing is null)
+                // A module is at one layout of a meeting, registered once: also a jointly owned module that another owner has registered.
+                var isRegistered = await dbContext.LayoutModules
+                    .AnyAsync(lm => lm.ModuleId == module.ModuleId && (lm.LayoutParticipantId == layoutParticipantId ||
+                        lm.LayoutParticipant.Layout.MeetingId == participant.MeetingParticipant.MeetingId && lm.LayoutParticipant.MeetingParticipant.CancellationTime == null));
+                if (!isRegistered)
                 {
                     var layoutModule = new LayoutModule { ModuleId = module.ModuleId, LayoutParticipantId = participant.Id, RegisteredTime = TimeProvider.Now };
                     if (module.StationId.HasValue)

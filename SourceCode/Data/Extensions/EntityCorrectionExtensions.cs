@@ -1,4 +1,4 @@
-namespace ModulesRegistry.Data.Extensions;
+﻿namespace ModulesRegistry.Data.Extensions;
 
 /// <summary>
 /// The corrections each entity gets when saved (Migration step 3.5, decided 2026-11-19): what the app can correct is corrected
@@ -198,7 +198,6 @@ public static class EntityCorrectionExtensions
             locality.PostalName = locality.PostalName.Corrected(TextCase.Place) ?? string.Empty;
             locality.NearCityName = locality.NearCityName.Corrected(TextCase.Place, Optional);
             locality.Description = locality.Description.Corrected(TextCase.AsTyped, Optional);
-            if (!locality.IsModuleStorage && !locality.IsMeetingVenue) locality.IsModuleStorage = true; // At least one kind.
             if (locality.Latitude is null || locality.Longitude is null) (locality.Latitude, locality.Longitude) = (null, null); // Both or none.
         }
     }

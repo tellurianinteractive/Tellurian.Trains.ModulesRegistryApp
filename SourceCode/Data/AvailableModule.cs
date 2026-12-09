@@ -27,5 +27,10 @@ public class AvailableModule
     public required string CityName { get; set; }
     public int CountryId { get; set; }
     public int? UserId { get; set; }
+    /// <summary>
+    /// Who has already registered the module to a layout of the meeting, for example the other owner of a jointly owned module;
+    /// not from the database query but set afterwards. A registered module can't be registered again.
+    /// </summary>
+    public string? RegisteredBy { get; set; }
 }
 

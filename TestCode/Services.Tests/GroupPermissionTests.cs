@@ -55,6 +55,16 @@ public sealed class GroupPermissionTests
         await _factory.SeedAsync(
             new ModuleOwnership { Id = 1, ModuleId = 1, PersonId = Member, OwnedShare = 1 },
             new ModuleOwnership { Id = 2, ModuleId = 2, PersonId = OtherGroupMember, OwnedShare = 1 });
+        // The group has a layout: a locality it uses (seeded after the group, since each refers to the other).
+        await _factory.SeedAsync(new Locality { Id = 1, CountryId = Sweden, Name = "Club room", PostalName = "City", UsedByGroupId = Group });
+        await SetLayoutLocalityAsync(1);
+    }
+
+    private async Task SetLayoutLocalityAsync(int? localityId)
+    {
+        await using var dbContext = _factory.CreateDbContext();
+        (await dbContext.Groups.FindAsync(Group))!.LocalityId = localityId;
+        await dbContext.SaveChangesAsync();
     }
 
     [TestCleanup]
@@ -169,6 +179,15 @@ public sealed class GroupPermissionTests
         Assert.AreEqual(1, await target.AddModule(Principal(GroupAdministrator), Group, 1, groupMemberId: 3));
         Assert.AreEqual(0, await target.RemoveModule(Principal(Stranger), Group, 1));
         Assert.AreEqual(1, await target.RemoveModule(Principal(GroupAdministrator), Group, 1));
+    }
+
+    [TestMethod]
+    public async Task AGroupWithoutALocalityHasNoLayoutModules()
+    {
+        await SetLayoutLocalityAsync(null);
+        var target = new GroupLayoutModuleService(_factory);
+
+        Assert.AreEqual(0, await target.AddModule(Principal(GroupAdministrator), Group, 1, groupMemberId: 3));
     }
 
     [TestMethod]

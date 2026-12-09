@@ -35,12 +35,9 @@ AS
 		ModuleOwnership AS MO ON MO.ModuleId = M.Id LEFT JOIN
 		Station AS S ON ISNULL(S.PrimaryModuleId,0) = M.Id INNER JOIN
 		Person AS P ON P.Id = ISNULL(MO.PersonId,0) LEFT JOIN
-		[Group] AS G ON G.Id = MO.GroupId LEFT JOIN
-		LayoutModule AS LM ON LM.ModuleId = M.Id LEFT JOIN
-		LayoutParticipant AS LP ON LP.Id = LM.LayoutParticipantId
-
+		[Group] AS G ON G.Id = MO.GroupId
+	-- Also modules already registered to the meeting: the app shows who registered them (AvaliableModuleExtensions.WithRegistrationsInMeetingAsync).
 	WHERE
-		(LP.LayoutId IS NULL OR (SELECT COUNT(*) FROM LayoutModule AS LM INNER JOIN LayoutParticipant AS LP ON LM.LayoutParticipantId = LP.Id WHERE LP.LayoutId = @LayoutId AND LM.ModuleId = M.Id) = 0)  AND
 		ISNULL(M.FunctionalState,0) > 3 AND -- See public enum ModuleFunctionalState
 		-- Only modules with the layout's theme as their primary or secondary theme.
 		EXISTS (SELECT 1 FROM Layout AS TL WHERE TL.Id = @LayoutId AND (M.PrimaryThemeId = TL.ThemeId OR M.SecondaryThemeId = TL.ThemeId)) AND

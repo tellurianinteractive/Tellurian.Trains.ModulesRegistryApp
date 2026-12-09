@@ -103,7 +103,7 @@ public sealed class GroupService(IDbContextFactory<ModulesDbContext> factory)
         using var dbContext = Factory.CreateDbContext();
         var groupMember = await dbContext.GroupMembers.AsNoTracking()
             .Where(gm => gm.Id == memberId)
-            .Include(gm => gm.Group)
+            .Include(gm => gm.Group).ThenInclude(g => g.Locality)
             .Include(gm => gm.Person)
             .SingleOrDefaultAsync();
         if (groupMember is null) return null;
@@ -186,10 +186,28 @@ public sealed class GroupService(IDbContextFactory<ModulesDbContext> factory)
         (principal.IsCountryAdministratorInCountry(group.CountryId) || principal.IsAnyGroupAdministrator(group));
 
     /// <summary>
+    /// The localities the group's layout can be at: those the group uses (<see cref="Locality.UsedByGroupId"/>), for those who
+    /// <see cref="MayEdit"/> the group. A group doesn't need one; without one, it has no layout.
+    /// </summary>
+    public async Task<IEnumerable<ListboxItem>> LayoutLocalityItemsAsync(ClaimsPrincipal? principal, int groupId)
+    {
+        if (groupId <= 0) return [];
+        using var dbContext = Factory.CreateDbContext();
+        var group = await dbContext.Groups.AsNoTracking().Include(g => g.GroupMembers).SingleOrDefaultAsync(g => g.Id == groupId);
+        if (group is null || !MayEdit(principal, group)) return [];
+        var localities = await dbContext.Localities.AsNoTracking()
+            .Where(l => l.UsedByGroupId == groupId)
+            .OrderBy(l => l.Name)
+            .ToListAsync();
+        return [.. localities.Select(l => new ListboxItem(l.Id, $"{l.Name}, {l.Place}"))];
+    }
+
+    /// <summary>
     /// Adds or updates a group (Migration step 3.6; before, any user who wasn't read-only could save any group). A new group is
     /// added by a global administrator, or a country administrator in its country. An existing group is saved by those who
     /// <see cref="MayEdit"/> it; only a global administrator moves it to another country, and only global and country
-    /// administrators change its domain (which decides whose modules its members see).
+    /// administrators change its domain (which decides whose modules its members see). The layout's locality is optional, and must be
+    /// one the group uses; a new group has none, since it uses no locality yet. No module is added to the layout automatically.
     /// </summary>
     public async Task<(int Count, string Message, Group? Entity)> SaveAsync(ClaimsPrincipal? principal, Group group)
     {
@@ -199,7 +217,8 @@ public sealed class GroupService(IDbContextFactory<ModulesDbContext> factory)
         if (group.Id == 0)
         {
             if (!principal.IsCountryAdministratorInCountry(group.CountryId)) return principal.SaveNotAuthorised<Group>();
-            group.Country = null!; group.GroupDomain = null!; // Only the ids are saved.
+            group.Country = null!; group.GroupDomain = null!; group.Locality = null!; // Only the ids are saved.
+            group.LocalityId = null;
             dbContext.Groups.Add(group);
             return (await dbContext.SaveChangesAsync()).SaveResult(group);
         }
@@ -208,6 +227,8 @@ public sealed class GroupService(IDbContextFactory<ModulesDbContext> factory)
         if (!MayEdit(principal, existing)) return principal.SaveNotAuthorised<Group>();
         if (!principal.IsGlobalAdministrator()) group.CountryId = existing.CountryId;
         if (!principal.IsCountryAdministratorInCountry(existing.CountryId)) group.GroupDomainId = existing.GroupDomainId;
+        if (group.LocalityId is int localityId && !await dbContext.Localities.AnyAsync(l => l.Id == localityId && l.UsedByGroupId == existing.Id))
+            return Strings.SaveFailed.SaveResult(group);
         dbContext.Entry(existing).CurrentValues.SetValues(group);
         if (dbContext.Entry(existing).State == EntityState.Unchanged) return (-1).SaveResult(existing);
         return (await dbContext.SaveChangesAsync()).SaveResult(existing);

@@ -3001,7 +3001,7 @@
     <value>Kort</value>
   </data>
   <data name="LocalityVisibility" xml:space="preserve">
-    <value>Et træfsted vises for alle. Et opbevaringssted, som bruges af en gruppe, vises kun for gruppens medlemmer.</value>
+    <value>Et træfsted vises for alle. Et opbevaringssted eller klublokale, som bruges af en gruppe, vises kun for gruppens medlemmer.</value>
   </data>
   <data name="StoredAt" xml:space="preserve">
     <value>Opbevaringssted</value>
@@ -3347,5 +3347,23 @@
   </data>
   <data name="Dinner" xml:space="preserve">
     <value>Aftensmad</value>
+  </data>
+  <data name="LayoutLocality" xml:space="preserve">
+    <value>Banens lokale</value>
+  </data>
+  <data name="ModulesInLocalityLayout" xml:space="preserve">
+    <value>Moduler i banen i {0}</value>
+  </data>
+  <data name="AddedToLayoutBy" xml:space="preserve">
+    <value>Tilføjet af {0}</value>
+  </data>
+  <data name="RegisteredByPerson" xml:space="preserve">
+    <value>Tilmeldt af {0}</value>
+  </data>
+  <data name="ClubRoom" xml:space="preserve">
+    <value>Klublokale</value>
+  </data>
+  <data name="ClubRoomHint" xml:space="preserve">
+    <value>Et sted, der hverken er opbevaring af moduler eller træfsted, er et klublokale.</value>
   </data>
 </root>

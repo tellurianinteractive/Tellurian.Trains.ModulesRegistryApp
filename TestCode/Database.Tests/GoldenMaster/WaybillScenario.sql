@@ -71,6 +71,12 @@ SET IDENTITY_INSERT [Group] ON;
 INSERT INTO [Group] (Id, CountryId, FullName, ShortName, Category) VALUES (1, 1, 'Modulgruppen', 'MG', 'Club');
 SET IDENTITY_INSERT [Group] OFF;
 
+-- The group's modules are those it owns and those of members whose modules are not excluded: Cecilia's (Cederby, Fjärdingen) are.
+INSERT INTO GroupMember (GroupId, PersonId, IsModulesExcluded) VALUES
+    (1, 1, 0),
+    (1, 2, 0),
+    (1, 3, 1);
+
 SET IDENTITY_INSERT Station ON;
 INSERT INTO Station (Id, FullName, Signature, IsShadow, IsTerminus, RegionId) VALUES
     (1, 'Alby', 'Ab', 0, 0, 1),
@@ -94,14 +100,13 @@ SET IDENTITY_INSERT Module OFF;
 
 UPDATE Station SET PrimaryModuleId = Id;
 
--- One row per statement: the trigger AddModuleToGroupLayoutModules fails on an insert of several rows.
--- It also adds the group-owned module (Eastville) to the group's layout modules.
-INSERT INTO ModuleOwnership (ModuleId, PersonId, GroupId, OwnedShare) VALUES (1, 1, NULL, 1);
-INSERT INTO ModuleOwnership (ModuleId, PersonId, GroupId, OwnedShare) VALUES (2, 1, NULL, 1);
-INSERT INTO ModuleOwnership (ModuleId, PersonId, GroupId, OwnedShare) VALUES (3, 3, NULL, 1);
-INSERT INTO ModuleOwnership (ModuleId, PersonId, GroupId, OwnedShare) VALUES (4, 2, NULL, 1);
-INSERT INTO ModuleOwnership (ModuleId, PersonId, GroupId, OwnedShare) VALUES (5, NULL, 1, 1);
-INSERT INTO ModuleOwnership (ModuleId, PersonId, GroupId, OwnedShare) VALUES (6, 3, NULL, 1);
+INSERT INTO ModuleOwnership (ModuleId, PersonId, GroupId, OwnedShare) VALUES
+    (1, 1, NULL, 1),
+    (2, 1, NULL, 1),
+    (3, 3, NULL, 1),
+    (4, 2, NULL, 1),
+    (5, NULL, 1, 1),
+    (6, 3, NULL, 1);
 
 SET IDENTITY_INSERT StationCustomer ON;
 INSERT INTO StationCustomer (Id, StationId, CustomerName, OpenedYear, ClosedYear) VALUES
@@ -188,5 +193,3 @@ INSERT INTO LayoutStation (LayoutParticipantId, StationId) VALUES
     (2, 4),          -- Layout 2: Dalen.
     (3, 5),          -- Layout 3: Eastville.
     (4, 3);          -- Layout 1: Cederby, but its participant has cancelled.
-
-INSERT INTO GroupLayoutModule (GroupId, ModuleId) VALUES (1, 1), (1, 2), (1, 3), (1, 4);

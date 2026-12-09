@@ -37,8 +37,15 @@ SELECT
 	SCC.OperatingDayId
 FROM 
 	[Group] AS G INNER JOIN
-	[GroupLayoutModule] AS GLM ON GLM.GroupId = G.Id INNER JOIN
-	[Module] AS M ON M.Id = GLM.ModuleId INNER JOIN
+	-- The group's modules: owned by the group, or a share owned by a member whose modules are not excluded
+	-- (as ModuleService.GetAllInCountryAsync). Whether the group has a locality or a layout doesn't matter.
+	[Module] AS M ON EXISTS (
+		SELECT 1
+		FROM
+			[ModuleOwnership] AS MO LEFT JOIN
+			[GroupMember] AS GM ON GM.PersonId = MO.PersonId AND GM.GroupId = G.Id AND GM.IsModulesExcluded = 0
+		WHERE
+			MO.ModuleId = M.Id AND MO.OwnedShare > 0 AND (MO.GroupId = G.Id OR GM.Id IS NOT NULL)) INNER JOIN
 	[Station] AS S ON S.PrimaryModuleId = M.Id INNER JOIN
 	[ModuleOwnerNames] AS MON ON MON.ModuleId = M.Id INNER JOIN
 	[StationCustomer] AS SC ON SC.StationId = S.Id INNER JOIN

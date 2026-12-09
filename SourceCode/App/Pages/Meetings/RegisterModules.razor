@@ -3,7 +3,8 @@
 @attribute [Authorize(Policy = "User")]
 @* Static SSR (Migration step 3.6): a participant's registration for a layout and its modules. Joining the layout is a POST button
    (before, opening this page joined it: a GET must not change anything); the registration's fields are posted as
-   LayoutParticipantFormData; adding a package of modules and removing a module are POST buttons. LayoutParticipantService and
+   LayoutParticipantFormData; adding a package of modules and removing a module are POST buttons. A module already registered to
+   the meeting by someone else, such as the other owner of a jointly owned module, is listed with who registered it and can't be added. LayoutParticipantService and
    LayoutService decide what is allowed. After each POST, a redirect to this page; a failure is shown here. *@
 
 @using ModulesRegistry.Forms.Meetings
@@ -105,14 +106,21 @@ else
                         <th>@Localizer["Package"]</th>
                         <th>@Localizer["Owner"]</th>
                         <th>@Localizer["Modules"]</th>
-                        <th style="width: 120px">@Localizer["Actions"]</th>
+                        <th style="width: 160px">@Localizer["Actions"]</th>
                     </TableHeader>
                     <RowTemplate Context="item">
                         <td style="white-space: nowrap">@item.Name</td>
                         <td style="white-space: nowrap">@item.OwnerName</td>
                         <td>@item.ToString()</td>
                         <td align="right">
-                            <AppButton Label="Add" IsSubmit="true" Form="module-actions" Name="AddOwnedPackageId" Value="@item.Id.ToString()" />
+                            @if (item.RegisteredBy is not null)
+                            {
+                                <span>@Localizer["RegisteredByPerson", item.RegisteredBy]</span>
+                            }
+                            @if (item.MayBeAdded)
+                            {
+                                <AppButton Label="Add" IsSubmit="true" Form="module-actions" Name="AddOwnedPackageId" Value="@item.Id.ToString()" />
+                            }
                         </td>
                     </RowTemplate>
                 </TableTemplate>
@@ -125,14 +133,21 @@ else
                         <th>@Localizer["Package"]</th>
                         <th>@Localizer["Owner"]</th>
                         <th>@Localizer["Modules"]</th>
-                        <th style="width: 120px">@Localizer["Actions"]</th>
+                        <th style="width: 160px">@Localizer["Actions"]</th>
                     </TableHeader>
                     <RowTemplate Context="item">
                         <td style="white-space: nowrap">@item.Name</td>
                         <td style="white-space: nowrap">@item.OwnerName</td>
                         <td>@item.ToString()</td>
                         <td align="right">
-                            <AppButton Label="Add" IsSubmit="true" Form="module-actions" Name="AddBorrowedPackageId" Value="@item.Id.ToString()" />
+                            @if (item.RegisteredBy is not null)
+                            {
+                                <span>@Localizer["RegisteredByPerson", item.RegisteredBy]</span>
+                            }
+                            @if (item.MayBeAdded)
+                            {
+                                <AppButton Label="Add" IsSubmit="true" Form="module-actions" Name="AddBorrowedPackageId" Value="@item.Id.ToString()" />
+                            }
                         </td>
                     </RowTemplate>
                 </TableTemplate>

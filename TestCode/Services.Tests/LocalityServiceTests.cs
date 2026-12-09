@@ -1,4 +1,4 @@
-using ModulesRegistry.Data;
+﻿using ModulesRegistry.Data;
 using ModulesRegistry.Data.Extensions;
 using ModulesRegistry.Services.Implementations;
 using System.Security.Claims;
@@ -172,7 +172,7 @@ public sealed class LocalityServiceTests
         Assert.AreEqual("Garage", entity!.Name);
         Assert.AreEqual("Värnamo", entity.PostalName);
         Assert.AreEqual("ABC 12", entity.PostalCode);
-        Assert.IsTrue(entity.IsModuleStorage);
+        Assert.IsTrue(entity.IsClubRoom, "Neither a storage nor a venue: a club room.");
         Assert.IsNull(entity.Latitude);
     }
 

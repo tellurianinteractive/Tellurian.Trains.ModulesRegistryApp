@@ -211,6 +211,30 @@ public sealed class ModuleOwnershipTransferTests
     }
 
     [TestMethod]
+    public async Task AGroupsModuleTransferredToAPersonLeavesTheGroupsLayout()
+    {
+        await SeedOwnershipsAsync(new ModuleOwnership { Id = 1, ModuleId = 1, GroupId = TheGroup, OwnedShare = 1 });
+        await _factory.SeedAsync(new GroupLayoutModule { Id = 1, GroupId = TheGroup, ModuleId = 1 });
+
+        var (count, message, _) = await NewService().TransferOwnershipAsync(Principal(DataAdministrator), 1, ToPerson(Member, 1));
+
+        Assert.IsGreaterThan(0, count, message);
+        Assert.IsNull(await _factory.FindAsync<GroupLayoutModule>(1));
+    }
+
+    [TestMethod]
+    public async Task AGroupsModuleTransferredToAnotherGroupLeavesTheGroupsLayout()
+    {
+        await SeedOwnershipsAsync(new ModuleOwnership { Id = 1, ModuleId = 1, GroupId = TheGroup, OwnedShare = 1 });
+        await _factory.SeedAsync(new GroupLayoutModule { Id = 1, GroupId = TheGroup, ModuleId = 1 });
+
+        var (count, message, _) = await NewService().TransferOwnershipAsync(GlobalAdministrator, 1, ToGroup(OtherGroup));
+
+        Assert.IsGreaterThan(0, count, message);
+        Assert.IsNull(await _factory.FindAsync<GroupLayoutModule>(1));
+    }
+
+    [TestMethod]
     public async Task OnlyGlobalAdministratorTransfersGroupsModuleToAnotherGroup()
     {
         await SeedOwnershipsAsync(

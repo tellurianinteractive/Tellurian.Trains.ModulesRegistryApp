@@ -3001,7 +3001,7 @@
     <value>Map</value>
   </data>
   <data name="LocalityVisibility" xml:space="preserve">
-    <value>A meeting venue is shown to everyone. A storage place used by a group is shown only to the group's members.</value>
+    <value>A meeting venue is shown to everyone. A storage place or club room used by a group is shown only to the group's members.</value>
   </data>
   <data name="StoredAt" xml:space="preserve">
     <value>Storage</value>
@@ -3347,5 +3347,23 @@
   </data>
   <data name="Dinner" xml:space="preserve">
     <value>Dinner</value>
+  </data>
+  <data name="LayoutLocality" xml:space="preserve">
+    <value>Layout locality</value>
+  </data>
+  <data name="ModulesInLocalityLayout" xml:space="preserve">
+    <value>Modules in {0} layout</value>
+  </data>
+  <data name="AddedToLayoutBy" xml:space="preserve">
+    <value>Added by {0}</value>
+  </data>
+  <data name="RegisteredByPerson" xml:space="preserve">
+    <value>Registered by {0}</value>
+  </data>
+  <data name="ClubRoom" xml:space="preserve">
+    <value>Club room</value>
+  </data>
+  <data name="ClubRoomHint" xml:space="preserve">
+    <value>A locality that is neither a module storage nor a meeting venue is a club room.</value>
   </data>
 </root>

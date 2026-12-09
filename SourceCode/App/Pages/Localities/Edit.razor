@@ -1,4 +1,4 @@
-@page "/Localities/{id:int}/Edit"
+﻿@page "/Localities/{id:int}/Edit"
 
 @attribute [Authorize(Policy = "User")]
 @* Static SSR form: a POST of LocalityFormData; the id comes from the address, the country of a new locality from ?country=.
@@ -26,7 +26,7 @@
         <AppFormRow>
             <AppInputText Width="4" Label="Name" @bind-Value="Form!.Name" />
             <AppInputSelect Width="2" Label="Country" Items="CountryItems" ShowPleaseSelect="true" IsDisabled="@(!MaySelectCountry)" @bind-Value="Form!.CountryId" />
-            <AppInputSelectNullable Width="3" Label="VisibleOnlyToGroup" Items="GroupItems" ShowNoneOption="@MaySelectGroup" NoneLabel="None" IsDisabled="@(!MayChangeGroup)" @bind-Value="Form!.UsedByGroupId" />
+            <AppInputSelectNullable Width="3" Label="VisibleOnlyToGroup" Items="GroupItems" ShowNoneOption="@MaySelectGroup" NoneLabel="Public" IsDisabled="@(!MayChangeGroup)" @bind-Value="Form!.UsedByGroupId" />
         </AppFormRow>
         <AppFormRow>
             <AppInputText Width="3" Label="StreetAddress" @bind-Value="Form!.StreetAddress" />
@@ -43,7 +43,7 @@
             <AppInputCheck Label="IsModuleStorage" @bind-Value="Form!.IsModuleStorage" />
             <AppInputCheck Label="IsMeetingVenue" @bind-Value="Form!.IsMeetingVenue" />
         </AppCheckGroup>
-        <p class="form-text">@Localizer["LocalityVisibility"]</p>
+        <p class="form-text">@Localizer["ClubRoomHint"] @Localizer["LocalityVisibility"]</p>
     </Inputs>
 </EditTemplate>
 
