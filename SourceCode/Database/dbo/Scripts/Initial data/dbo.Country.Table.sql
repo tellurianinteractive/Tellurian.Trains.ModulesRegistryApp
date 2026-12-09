@@ -20,5 +20,7 @@ INSERT [dbo].[Country] ([Id], [EnglishName], [DomainSuffix], [Languages], [TimeZ
 GO
 INSERT [dbo].[Country] ([Id], [EnglishName], [DomainSuffix], [Languages], [TimeZoneName], [IsFullySupported]) VALUES (10, N'France', N'fr', N'fr', NULL, 0)
 GO
+INSERT [dbo].[Country] ([Id], [EnglishName], [IsoCode], [DomainSuffix], [Languages], [PhoneNumber], [TimeZoneName], [IsFullySupported], [Currency]) VALUES (15, N'Finland', N'FI', N'fi', N'fi,sv', 358, N'Europe/Helsinki', 0, N'EUR')
+GO
 SET IDENTITY_INSERT [dbo].[Country] OFF
 GO

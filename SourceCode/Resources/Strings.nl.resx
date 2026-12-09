@@ -183,6 +183,9 @@
   <data name="EmptyWagonOrder" xml:space="preserve">
     <value>Bestelling lege wagen</value>
   </data>
+  <data name="Finland" xml:space="preserve">
+    <value>Finland</value>
+  </data>
   <data name="France" xml:space="preserve">
     <value>Frankrijk</value>
   </data>

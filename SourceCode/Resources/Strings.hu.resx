@@ -183,6 +183,9 @@
   <data name="EmptyWagonOrder" xml:space="preserve">
     <value>Üres kocsi rendelés</value>
   </data>
+  <data name="Finland" xml:space="preserve">
+    <value>Finnország</value>
+  </data>
   <data name="France" xml:space="preserve">
     <value>Franciaország</value>
   </data>

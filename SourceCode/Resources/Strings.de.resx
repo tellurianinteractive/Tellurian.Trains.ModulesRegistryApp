@@ -360,6 +360,9 @@
   <data name="EnglishDescription" xml:space="preserve">
     <value>Beschreibung auf Englisch</value>
   </data>
+  <data name="Finland" xml:space="preserve">
+    <value>Finnland</value>
+  </data>
   <data name="ForParticipantsIn" xml:space="preserve">
     <value>Für Teilnehmer an</value>
   </data>
