@@ -5,7 +5,7 @@
     [MeetingPurchaseableItemId] INT NOT NULL,
     [Day] TINYINT NULL,
     [Quantity] INT NOT NULL DEFAULT 1,
-    [ItemPriceEuro] DECIMAL (9, 2) NOT NULL,
+    [ItemPriceEuro] DECIMAL (9, 2) NULL,
     [ItemPriceLocal] DECIMAL (9, 2) NULL,
     [LocalCurrency] NCHAR (3) NULL,
     [OrderedTime] DATETIMEOFFSET NOT NULL,

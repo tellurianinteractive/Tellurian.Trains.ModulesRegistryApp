@@ -20,8 +20,8 @@ public sealed class MeetingParticipantPurchasedItem
     /// <summary>The meeting's day (1 = the first day) for an item with days; null for an item bought for the whole meeting.</summary>
     public byte? Day { get; set; }
     public int Quantity { get; set; } = 1;
-    /// <summary>The price of one, in euro, when ordered.</summary>
-    public decimal ItemPriceEuro { get; set; }
+    /// <summary>The price of one, in euro, when ordered; null when the item wasn't sold for euro.</summary>
+    public decimal? ItemPriceEuro { get; set; }
     /// <summary>The price of one, in <see cref="LocalCurrency"/>, when ordered; null when the item had no local price.</summary>
     public decimal? ItemPriceLocal { get; set; }
     /// <summary>The ISO 4217 code of <see cref="ItemPriceLocal"/>, the currency of the meeting's country when ordered.</summary>
@@ -84,7 +84,7 @@ public static class MeetingParticipantPurchasedItemExtensions
         /// <summary>Paid, then cancelled, and not paid back yet.</summary>
         public bool IsToBeRefunded => order.IsCancelled && order.IsPaid && order.RefundDateTime is null;
 
-        public decimal TotalPriceEuro => order.ItemPriceEuro * order.Quantity;
+        public decimal? TotalPriceEuro => order.ItemPriceEuro * order.Quantity;
         public decimal? TotalPriceLocal => order.ItemPriceLocal * order.Quantity;
 
         /// <summary>

@@ -26,6 +26,30 @@ public sealed class MeetingPurchaseableItemTests
     }
 
     [TestMethod]
+    public void ANewItemHasDefaultsFromTheMeeting()
+    {
+        var meeting = new Meeting { Id = 7, Layouts = [Layout(20, new DateTime(2026, 12, 1)), Layout(15, new DateTime(2026, 12, 10, 12, 0, 0))] };
+
+        var item = meeting.NewPurchaseableItem();
+
+        Assert.AreEqual(7, item.MeetingId);
+        Assert.AreEqual(1, item.MaxPerParticipant);
+        Assert.AreEqual(new DateTime(2026, 12, 10), item.LastRefundableDate, "The last registration day.");
+        Assert.AreEqual(35, item.NumberAvailable, "The layouts' maximum participants together.");
+    }
+
+    [TestMethod]
+    public void ANewItemIsUnlimitedWhenALayoutHasNoMaximum()
+    {
+        var meeting = new Meeting { Layouts = [Layout(20, new DateTime(2026, 12, 1)), Layout(null, new DateTime(2026, 12, 1))] };
+        Assert.IsNull(meeting.NewPurchaseableItem().NumberAvailable);
+        Assert.IsNull(new Meeting().NewPurchaseableItem().NumberAvailable, "No layouts.");
+    }
+
+    private static Layout Layout(int? maxParticipants, DateTime registrationClosing) =>
+        new() { MaxNumberOfParticipants = maxParticipants, RegistrationClosingDate = registrationClosing, IsRegistrationPermitted = true };
+
+    [TestMethod]
     public void WithOnlyOneDescriptionThatOneIsShown()
     {
         CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = new CultureInfo("de-DE");

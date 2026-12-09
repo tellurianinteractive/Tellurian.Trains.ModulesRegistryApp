@@ -3366,4 +3366,16 @@
   <data name="ClubRoomHint" xml:space="preserve">
     <value>A locality that is neither a module storage nor a meeting venue is a club room.</value>
   </data>
+  <data name="DescriptionInAdditionToCategory" xml:space="preserve">
+    <value>Description in addition to category</value>
+  </data>
+  <data name="EnglishDescriptionInAdditionToCategory" xml:space="preserve">
+    <value>Description in English in addition to category</value>
+  </data>
+  <data name="NotAccepted" xml:space="preserve">
+    <value>Not accepted</value>
+  </data>
+  <data name="PriceMustBeGiven" xml:space="preserve">
+    <value>Give a price in at least one currency.</value>
+  </data>
 </root>

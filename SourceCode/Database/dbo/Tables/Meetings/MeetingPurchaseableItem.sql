@@ -10,7 +10,7 @@
     [EnglishDescription] NVARCHAR(50) NULL,
     [NumberAvailable] INT NULL,
     [MaxPerParticipant] INT NULL,
-    [ItemPriceEuro] DECIMAL (9, 2) NOT NULL,
+    [ItemPriceEuro] DECIMAL (9, 2) NULL,
     [ItemPriceLocal] DECIMAL (9, 2) NULL,
     [IsMandatory] BIT NOT NULL DEFAULT 0,
     [LastRefundableDate] DATE NULL,

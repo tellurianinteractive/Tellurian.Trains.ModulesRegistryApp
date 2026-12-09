@@ -3366,4 +3366,16 @@
   <data name="ClubRoomHint" xml:space="preserve">
     <value>Ein Ort, der weder Modullager noch Veranstaltungsort für Treffen ist, ist ein Vereinsraum.</value>
   </data>
+  <data name="DescriptionInAdditionToCategory" xml:space="preserve">
+    <value>Beschreibung zusätzlich zur Kategorie</value>
+  </data>
+  <data name="EnglishDescriptionInAdditionToCategory" xml:space="preserve">
+    <value>Beschreibung auf Englisch zusätzlich zur Kategorie</value>
+  </data>
+  <data name="NotAccepted" xml:space="preserve">
+    <value>Nicht akzeptiert</value>
+  </data>
+  <data name="PriceMustBeGiven" xml:space="preserve">
+    <value>Gib einen Preis in mindestens einer Währung an.</value>
+  </data>
 </root>

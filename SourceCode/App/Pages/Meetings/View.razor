@@ -112,10 +112,10 @@ else
                         <td>@item.DisplayName(Meeting.OrganiserGroup.Country)</td>
                         <td>@(item.LayoutId.HasValue ? Meeting.Layouts.FirstOrDefault(l => l.Id == item.LayoutId).DescriptionWithName() : Localizer["AllParticipants"])</td>
                         <td>@Meeting.AvailableDaysText(item, Localizer["WholeMeeting"])</td>
-                        <td class="text-end">@item.ItemPriceEuro.ToString("N2")</td>
+                        <td class="text-end">@(item.ItemPriceEuro?.ToString("N2") ?? Localizer["NotAccepted"])</td>
                         @if (LocalCurrency is not null)
                         {
-                            <td class="text-end">@item.ItemPriceLocal?.ToString("N2")</td>
+                            <td class="text-end">@(item.ItemPriceLocal?.ToString("N2") ?? Localizer["NotAccepted"])</td>
                         }
                         <td>@item.IsMandatory.AsYesOrNo()</td>
                         <td>@(item.LastRefundableDate?.ToString("d") ?? Localizer["NoLimit"])</td>

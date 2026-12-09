@@ -7,8 +7,8 @@ namespace ModulesRegistry.Data;
 
 /// <summary>
 /// Something a meeting's participants can buy from the organisers: the participation fee, a meal, a bed, a T-shirt. Created by the
-/// meeting's organisers. The price is always in euro, and may also be given in the currency of the meeting's country
-/// (<see cref="CountryExtensions.LocalCurrency"/>). An item with days checked, such as a lunch, is bought per day it is available
+/// meeting's organisers. The price may be given in euro, in the currency of the meeting's country
+/// (<see cref="CountryExtensions.LocalCurrency"/>), or both; a currency without a price isn't accepted. An item with days checked, such as a lunch, is bought per day it is available
 /// (1 = the meeting's first day); with no day checked, it is bought once for the whole meeting.
 /// </summary>
 public sealed class MeetingPurchaseableItem
@@ -36,8 +36,9 @@ public sealed class MeetingPurchaseableItem
     public int? NumberAvailable { get; set; }
     /// <summary>How many one participant may buy; for an item with days, each day. Null is no limit.</summary>
     public int? MaxPerParticipant { get; set; }
-    public decimal ItemPriceEuro { get; set; }
-    /// <summary>The price in the currency of the meeting's country, when it isn't the euro.</summary>
+    /// <summary>The price in euro; null when the organisers don't accept euro, only the local currency.</summary>
+    public decimal? ItemPriceEuro { get; set; }
+    /// <summary>The price in the currency of the meeting's country, when it isn't the euro; null when it isn't accepted.</summary>
     public decimal? ItemPriceLocal { get; set; }
     /// <summary>
     /// Every participant must buy it, such as the participation fee: once for the meeting, or for an item with days, for each day the
@@ -186,6 +187,21 @@ public static class MeetingPurchaseableItemExtensions
                     .HasConstraintName("FK_MeetingPurchaseableItem_RequiredItem")
                     .OnDelete(DeleteBehavior.NoAction);
             });
+    }
+
+    extension(Meeting meeting)
+    {
+        /// <summary>
+        /// A new item of the meeting with its defaults: one per participant, refundable until the meeting's last registration day, and
+        /// when every layout has a maximum number of participants, as many available as their sum.
+        /// </summary>
+        public MeetingPurchaseableItem NewPurchaseableItem() => new()
+        {
+            MeetingId = meeting.Id,
+            MaxPerParticipant = 1,
+            LastRefundableDate = meeting.RegistrationClosingDate()?.Date,
+            NumberAvailable = meeting.MaxNumberOfParticipants(),
+        };
     }
 
     extension(MeetingPurchaseableItem item)

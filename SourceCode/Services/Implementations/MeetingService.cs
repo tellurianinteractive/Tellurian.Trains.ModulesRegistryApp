@@ -217,7 +217,7 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
     /// is kept only when the meeting's country has a currency other than the euro (<see cref="CountryExtensions.LocalCurrency"/>), and
     /// only days within the meeting. An item for a layout's participants must be for a layout of the same meeting. An item may require
     /// one other item of the meeting, for all participants or the same layout, that doesn't itself require an item: one level only
-    /// (decided 2026-12-08). A negative price, a discount, only for an item applied automatically with the item it requires.
+    /// (decided 2026-12-08). A price in euro, in the local currency or both; a currency without a price isn't accepted. A negative price, a discount, only for an item applied automatically with the item it requires.
     /// Accommodation and meals have a subtype (a single room, a lunch), and a shared room its beds.
     /// </summary>
     public async Task<(int Count, string Message, MeetingPurchaseableItem? Entity)> SavePurchaseableItemAsync(ClaimsPrincipal? principal, MeetingPurchaseableItem entity)
@@ -227,6 +227,7 @@ public class MeetingService(IDbContextFactory<ModulesDbContext> factory, ITimePr
         if (!await dbContext.IsMeetingOrganiserAsync(principal, entity.MeetingId)) return (0, Resources.Strings.NotAuthorized, entity);
         var meeting = await dbContext.Meetings.Where(m => m.Id == entity.MeetingId).Select(m => new { m.StartDate, m.EndDate, m.OrganiserGroup.Country.Currency }).SingleAsync();
         if (CountryExtensions.LocalCurrencyOf(meeting.Currency) is null) entity.ItemPriceLocal = null;
+        if (entity.ItemPriceEuro is null && entity.ItemPriceLocal is null) return (0, Resources.Strings.PriceMustBeGiven, entity);
         entity.KeepDaysWithin((meeting.EndDate.Date - meeting.StartDate.Date).Days + 1);
         if (entity.LayoutId.HasValue && !await dbContext.Layouts.AnyAsync(l => l.Id == entity.LayoutId && l.MeetingId == entity.MeetingId))
             return (0, Resources.Strings.NotAuthorized, entity); // Only a layout of the same meeting.

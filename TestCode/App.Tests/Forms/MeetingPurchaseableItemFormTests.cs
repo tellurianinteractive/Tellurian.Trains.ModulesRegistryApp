@@ -116,6 +116,26 @@ public sealed class MeetingPurchaseableItemFormTests
     }
 
     [TestMethod]
+    [DataRow(null, 290.0, DisplayName = "Only the local currency")]
+    [DataRow(25.5, null, DisplayName = "Only euro")]
+    public void OnePriceIsEnough(double? priceEuro, double? priceLocal)
+    {
+        var form = ExistingItem().AsFormData();
+        form.ItemPriceEuro = (decimal?)priceEuro;
+        form.ItemPriceLocal = (decimal?)priceLocal;
+        Assert.IsEmpty(InvalidMembers(form));
+    }
+
+    [TestMethod]
+    public void WithoutAnyPriceTheEuroPriceIsInvalid()
+    {
+        var form = ExistingItem().AsFormData();
+        form.ItemPriceEuro = null;
+        form.ItemPriceLocal = null;
+        CollectionAssert.AreEqual(new[] { nameof(MeetingPurchaseableItemFormData.ItemPriceEuro) }, InvalidMembers(form));
+    }
+
+    [TestMethod]
     public void DescriptionsHaveAtMost50Characters()
     {
         var form = ExistingItem().AsFormData();

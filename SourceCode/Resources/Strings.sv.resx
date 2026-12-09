@@ -3366,4 +3366,16 @@
   <data name="ClubRoomHint" xml:space="preserve">
     <value>En lokal som varken är förvaring av moduler eller träfflokal är en klubblokal.</value>
   </data>
+  <data name="DescriptionInAdditionToCategory" xml:space="preserve">
+    <value>Beskrivning utöver kategorin</value>
+  </data>
+  <data name="EnglishDescriptionInAdditionToCategory" xml:space="preserve">
+    <value>Beskrivning på engelska utöver kategorin</value>
+  </data>
+  <data name="NotAccepted" xml:space="preserve">
+    <value>Accepteras inte</value>
+  </data>
+  <data name="PriceMustBeGiven" xml:space="preserve">
+    <value>Ange ett pris i minst en valuta.</value>
+  </data>
 </root>

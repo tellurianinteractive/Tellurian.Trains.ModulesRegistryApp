@@ -120,6 +120,28 @@ public sealed class MeetingPurchaseableItemTests
     }
 
     [TestMethod]
+    public async Task AnItemCanHaveOnlyALocalPrice()
+    {
+        var (count, _, saved) = await _target.SavePurchaseableItemAsync(Organiser, new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = 1, ItemPriceLocal = 0 });
+
+        Assert.AreEqual(1, count);
+        var stored = await Stored(saved!.Id);
+        Assert.IsNull(stored.ItemPriceEuro, "Euro not accepted.");
+        Assert.AreEqual(0m, stored.ItemPriceLocal, "Free.");
+    }
+
+    [TestMethod]
+    [DataRow(SwedishMeeting, null, DisplayName = "No price")]
+    [DataRow(GermanMeeting, 30.0, DisplayName = "Only a local price in an euro country")]
+    public async Task AnItemWithoutAnyPriceIsNotSaved(int meetingId, double? priceLocal)
+    {
+        var (count, message, _) = await _target.SavePurchaseableItemAsync(Organiser, new MeetingPurchaseableItem { MeetingId = meetingId, Category = 1, ItemPriceLocal = (decimal?)priceLocal });
+
+        Assert.AreEqual(0, count);
+        Assert.AreEqual(Resources.Strings.PriceMustBeGiven, message);
+    }
+
+    [TestMethod]
     public async Task AnUnknownCategoryIsOther()
     {
         var (_, _, saved) = await _target.SavePurchaseableItemAsync(Organiser, new MeetingPurchaseableItem { MeetingId = SwedishMeeting, Category = 77, ItemPriceEuro = 5 });

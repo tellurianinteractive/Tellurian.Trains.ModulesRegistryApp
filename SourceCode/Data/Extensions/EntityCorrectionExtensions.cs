@@ -235,9 +235,9 @@ public static class EntityCorrectionExtensions
             if (!((MeetingPurchaseableItemCategory)item.Category).IsSubtype(item.Subtype)) item.Subtype = null;
             if (!item.IsAccommodation || item.Subtype != (int)AccommodationType.SharedRoom) item.Beds = null;
             if (!item.IsAccommodation) item.AvailableNightBefore = false;
-            item.ItemPriceEuro = decimal.Round(item.ItemPriceEuro, 2);
+            // Null is a currency not accepted, zero free.
+            item.ItemPriceEuro = item.ItemPriceEuro.HasValue ? decimal.Round(item.ItemPriceEuro.Value, 2) : null;
             item.ItemPriceLocal = item.ItemPriceLocal.HasValue ? decimal.Round(item.ItemPriceLocal.Value, 2) : null;
-            if (item.ItemPriceLocal == 0) item.ItemPriceLocal = null; // Zero as "not given".
             item.NumberAvailable = item.NumberAvailable.OrNullIfZero(); // Zero as no limit.
             item.MaxPerParticipant = item.MaxPerParticipant.OrNullIfZero();
             item.LayoutId = item.LayoutId.OrNullIfZero(); // Zero as all participants.

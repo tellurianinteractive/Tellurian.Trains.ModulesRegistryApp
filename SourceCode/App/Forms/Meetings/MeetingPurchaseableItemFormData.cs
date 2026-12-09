@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Validation;
 using ModulesRegistry.Data;
 using ModulesRegistry.Forms.Validation;
+using ModulesRegistry.Resources;
 using System.ComponentModel.DataAnnotations;
 
 namespace ModulesRegistry.Forms.Meetings;
@@ -8,11 +9,12 @@ namespace ModulesRegistry.Forms.Meetings;
 /// <summary>
 /// The fields of an item a meeting's participants can buy, edited by the meeting's organisers. The meeting's and the item's ids come
 /// from the page's address. The display names and the messages are resource keys. The local price is shown only when the meeting's
-/// country has a currency other than the euro; the service drops it otherwise. The days have no display names: their labels are the
+/// country has a currency other than the euro; the service drops it otherwise. An empty price is a currency
+/// not accepted, and at least one price must be given. The days have no display names: their labels are the
 /// meeting's days, and with none checked the item is for the whole meeting.
 /// </summary>
 [ValidatableType]
-public class MeetingPurchaseableItemFormData
+public class MeetingPurchaseableItemFormData : IValidatableObject
 {
     public const int MaxNumberAvailable = 10000;
 
@@ -39,12 +41,12 @@ public class MeetingPurchaseableItemFormData
     [Display(Name = "ForParticipantsIn")]
     public int? LayoutId { get; set; }
 
-    [Display(Name = "Description")]
+    [Display(Name = "DescriptionInAdditionToCategory")]
     [StringLength(MeetingPurchaseableItem.DescriptionMaxLength)]
     [OrdinaryText]
     public string? Description { get; set; }
 
-    [Display(Name = "EnglishDescription")]
+    [Display(Name = "EnglishDescriptionInAdditionToCategory")]
     [StringLength(MeetingPurchaseableItem.DescriptionMaxLength)]
     [OrdinaryText]
     public string? EnglishDescription { get; set; }
@@ -59,12 +61,12 @@ public class MeetingPurchaseableItemFormData
     [Range(1, MaxNumberAvailable)]
     public int? MaxPerParticipant { get; set; }
 
-    // Negative is a discount, only for an item applied automatically with another (MeetingService).
+    // Empty is euro not accepted. Negative is a discount, only for an item applied automatically with another (MeetingService).
     [Display(Name = "Price")]
     [Range(-100000.0, 100000.0)]
-    public decimal ItemPriceEuro { get; set; }
+    public decimal? ItemPriceEuro { get; set; }
 
-    // Wide enough for the currencies with small units, such as the forint.
+    // Empty is the local currency not accepted. Wide enough for the currencies with small units, such as the forint.
     [Display(Name = "LocalPrice")]
     [Range(-9999999.0, 9999999.0)] // DECIMAL(9, 2).
     public decimal? ItemPriceLocal { get; set; }
@@ -89,6 +91,13 @@ public class MeetingPurchaseableItemFormData
     public bool Day4 { get; set; }
     public bool Day5 { get; set; }
     public bool Day6 { get; set; }
+
+    // An empty price is a currency not accepted, so one of them must be given; the euro field is always shown, so the message goes there.
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (ItemPriceEuro is null && ItemPriceLocal is null)
+            yield return new ValidationResult(Strings.PriceMustBeGiven, [nameof(ItemPriceEuro)]);
+    }
 }
 
 public static class MeetingPurchaseableItemFormExtensions

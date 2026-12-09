@@ -3,7 +3,8 @@
 @attribute [Authorize(Policy = "User")]
 @* Static SSR form: an item a meeting's participants can buy, posted as MeetingPurchaseableItemFormData. Saved only by the meeting's
    organisers (MeetingService); others see the form without Save. The local price is shown only when the meeting's country has a
-   currency other than the euro. An item may be only for the participants of one of the meeting's layouts. The days are the meeting's days; with none checked, the item is for the whole meeting. An empty number available is no limit. An item may require another of the meeting's items that doesn't itself require one, and be
+   currency other than the euro; an empty price is a currency not accepted, but one must be given. A new item is one per
+   participant, refundable until the last registration day, and with the sum of the layouts' maximum participants available when all have one. An item may be only for the participants of one of the meeting's layouts. The days are the meeting's days; with none checked, the item is for the whole meeting. An empty number available is no limit. An item may require another of the meeting's items that doesn't itself require one, and be
    applied automatically with it, as a discount with a negative price (MeetingService checks this). Accommodation and meals have a
    subtype, a shared room its beds, shown only for their category (shown-by.js); an accommodation item's days are nights, also the
    night before the first day and the night after the last day when checked. After saving, a redirect to the list of items; the result is a one-time message. *@
@@ -27,8 +28,8 @@
         <AppFormRow>
             <AppInputSelect Width="2" @bind-Value="Form!.Category" Label="Category" Items="CategoryItems" ShowPleaseSelect="true" />
             <AppInputSelectNullable Width="2" @bind-Value="Form!.LayoutId" Label="ForParticipantsIn" Items="LayoutItems" ShowNoneOption="true" NoneLabel="AllParticipants" />
-            <AppInputText Width="4" @bind-Value="Form!.Description" Label="Description" />
-            <AppInputText Width="4" @bind-Value="Form!.EnglishDescription" Label="EnglishDescription" />
+            <AppInputText Width="4" @bind-Value="Form!.Description" Label="DescriptionInAdditionToCategory" />
+            <AppInputText Width="4" @bind-Value="Form!.EnglishDescription" Label="EnglishDescriptionInAdditionToCategory" />
         </AppFormRow>
         @* The subtypes and the beds are shown only for their category (shown-by.js); the category's own subtype is saved. *@
         <AppFormRow>
@@ -43,10 +44,10 @@
             </div>
         </AppFormRow>
         <AppFormRow>
-            <AppInputNumber TValue="decimal" Width="2" @bind-Value="Form!.ItemPriceEuro" Label="Price" Unit="EUR" />
+            <AppInputNumber TValue="decimal?" Width="2" @bind-Value="Form!.ItemPriceEuro" Label="Price" Unit="EUR" EmptyLabel="NotAccepted" />
             @if (LocalCurrency is not null)
             {
-                <AppInputNumber TValue="decimal?" Width="2" @bind-Value="Form!.ItemPriceLocal" Label="LocalPrice" Unit="@LocalCurrency" />
+                <AppInputNumber TValue="decimal?" Width="2" @bind-Value="Form!.ItemPriceLocal" Label="LocalPrice" Unit="@LocalCurrency" EmptyLabel="NotAccepted" />
             }
             <AppInputNumber TValue="int?" Width="2" @bind-Value="Form!.NumberAvailable" Label="NumberAvailable" EmptyLabel="Unlimited" />
             <AppInputNumber TValue="int?" Width="2" @bind-Value="Form!.MaxPerParticipant" Label="MaxPerParticipant" EmptyLabel="Unlimited" />
@@ -124,7 +125,7 @@
         }
         MayEdit = await MeetingService.IsAdministratorOrMeetingOrganiser(Principal, Meeting.Id);
         // On a POST, Form holds the posted values, also when they are invalid and the form is shown again.
-        Form ??= (Existing ?? new MeetingPurchaseableItem { MeetingId = MeetingId }).AsFormData();
+        Form ??= (Existing ?? Meeting.NewPurchaseableItem()).AsFormData();
     }
 
     bool IsAccommodation => Form?.Category == (int)MeetingPurchaseableItemCategory.Accommodation;
