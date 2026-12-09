@@ -11,6 +11,7 @@ using ModulesRegistry.Components;
 using ModulesRegistry.Diagnostics;
 using ModulesRegistry.Extensions;
 using ModulesRegistry.Resources;
+using ModulesRegistry.Services.Implementations;
 
 namespace ModulesRegistry.AppTests.Diagnostics;
 
@@ -94,6 +95,54 @@ public sealed class FailureLogTests
         await RenderActionMessage(logs, "NoRecordsToDisplay", alertType);
 
         Assert.IsEmpty(logs.GetSnapshot());
+    }
+
+    [TestMethod]
+    public async Task MissingContentIsLogged()
+    {
+        var logs = new FakeLogCollector();
+
+        await RenderContentView(logs, "articles-missing");
+
+        var record = logs.GetSnapshot().Single(r => r.Id.Id == FailureLog.ContentMissingEventId);
+        Assert.AreEqual(LogLevel.Warning, record.Level);
+        Assert.AreEqual("articles-missing", record.StructuredState!.Single(s => s.Key == "ContentName").Value);
+        Assert.AreEqual("sv", record.StructuredState!.Single(s => s.Key == "Language").Value);
+    }
+
+    [TestMethod]
+    public async Task FoundContentIsNotLogged()
+    {
+        var logs = new FakeLogCollector();
+
+        await RenderContentView(logs, "articles-documentation");
+
+        Assert.IsFalse(logs.GetSnapshot().Any(r => r.Id.Id == FailureLog.ContentMissingEventId));
+    }
+
+    private static async Task RenderContentView(FakeLogCollector logs, string contentName)
+    {
+        var folder = Directory.CreateTempSubdirectory("FailureLogTests");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(folder.FullName, "Articles"));
+            File.WriteAllText(Path.Combine(folder.FullName, "Articles", "Documentation.md"), "# Documentation");
+            var services = new ServiceCollection()
+                .AddLogging(logging => logging.AddProvider(new FakeLoggerProvider(logs)))
+                .AddSingleton<IStringLocalizer<Strings>, KeyLocalizer>()
+                .AddSingleton(new ContentService(null!, folder.FullName))
+                .BuildServiceProvider();
+            await using var renderer = new HtmlRenderer(services, services.GetRequiredService<ILoggerFactory>());
+            await renderer.Dispatcher.InvokeAsync(() => renderer.RenderComponentAsync<ContentView>(ParameterView.FromDictionary(new Dictionary<string, object?>
+            {
+                [nameof(ContentView.ContentName)] = contentName,
+                [nameof(ContentView.Language)] = "sv",
+            })));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
     }
 
     private static DefaultHttpContext Context(FakeLogCollector logs, string path)

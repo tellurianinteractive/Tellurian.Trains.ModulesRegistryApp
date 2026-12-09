@@ -69,7 +69,39 @@ public sealed class ContentService
     }
 
     private async Task<TextContent> GetTextContent(string content, CultureInfo culture) =>
-        AsTextContent(await Markdown.GetTranslationAsync(content, culture).ConfigureAwait(false));
+        Cased(content) is { } name
+            ? AsTextContent(await Markdown.GetTranslationAsync(name, culture).ConfigureAwait(false))
+            : new TextContent(string.Empty, "MD", DateTimeOffset.Now);
+
+    /// <summary>
+    /// The content name cased as its folders and files, since links and bookmarks are cased in many ways
+    /// (<c>Content/articles-documentation</c>) and Linux file systems, such as on the App Service, are case-sensitive.
+    /// </summary>
+    /// <remarks>
+    /// Only names of existing folders and files are taken, so a name can't lead outside the markdown folder.
+    /// A name that isn't found is null and gives an empty text.
+    /// </remarks>
+    private string? Cased(string content)
+    {
+        var segments = content.Split(['-', '/'], StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length == 0) return null;
+        var directory = new DirectoryInfo(MarkdownPath);
+        if (!directory.Exists) return null;
+        List<string> cased = [];
+        foreach (var folder in segments[..^1])
+        {
+            var match = directory.EnumerateDirectories().FirstOrDefault(d => d.Name.Equals(folder, StringComparison.OrdinalIgnoreCase));
+            if (match is null) return null;
+            cased.Add(match.Name);
+            directory = match;
+        }
+        var name = segments[^1];
+        var file = directory.EnumerateFiles("*.md").FirstOrDefault(f =>
+            f.Name.Length > name.Length && f.Name[name.Length] == '.' && f.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase));
+        if (file is null) return null;
+        cased.Add(file.Name[..name.Length]);
+        return string.Join('-', cased);
+    }
 
     // Missing content is an empty text, as before; the provider returns the key in that case.
     private static TextContent AsTextContent(MarkdownText text) =>

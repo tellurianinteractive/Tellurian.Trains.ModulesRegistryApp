@@ -71,6 +71,7 @@ The proposed name is logged, an exception to logging only ids: it is the name of
 |---|---|---|
 | 4001 | Warning | A failure message on the page: `ActionMessage` with `AlertType` `stop` or `error` (path, message key, user id) |
 | 4002 | Warning | A failure message set for the page after a redirect: `SetFlashMessage` with level `Error` (method, path, message key, user id) |
+| 4003 | Warning | *No information* shown by `ContentView`: the markdown content wasn't found or is empty (path, content name shortened to 100 characters, language, user id). Content names are found whatever their case; this points to a missing file or a broken link. |
 
 Only the message's resource key is logged (`AppTexts.KeyOf` finds the key of a translated text), never the text: a text with values filled in, such as an address, is logged as `UnknownText`. Some failures are the user's own (`NotAuthorized`, a name already in use); keys such as `SaveFailed`, `DeleteFailed` and `UnknownText`, or many failures on one page, point to a fault.
 

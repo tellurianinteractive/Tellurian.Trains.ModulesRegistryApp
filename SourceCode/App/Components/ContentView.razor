@@ -1,5 +1,7 @@
-﻿@inject ContentService ContentService
+﻿@using ModulesRegistry.Diagnostics
+@inject ContentService ContentService
 @inject IStringLocalizer<Strings> Localizer
+@inject ILogger<ContentView> Logger
 
 @if (IsVisible)
 {
@@ -29,6 +31,7 @@
     [Parameter] public bool ShowModificationTime { get; set; }
     [Parameter] public bool IsHidden { get; set; }
     [Parameter] public string? BackgroundColour { get; set; }
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
     TextContent? Content;
 
@@ -46,6 +49,8 @@
         {
             Content = TextContent.Empty;
         }
+        // Logged (event 4003) once per request, as static SSR renders the page once; hidden content isn't shown.
+        if (IsVisible && IsEmpty) Logger.ContentMissing(HttpContext, ContentName ?? Href, Language);
     }
     string ContentPathName => ContentName?.Replace('-', '/') ?? string.Empty;
     string Padding => BackgroundColour.HasValue ? "5pt" : "0px";

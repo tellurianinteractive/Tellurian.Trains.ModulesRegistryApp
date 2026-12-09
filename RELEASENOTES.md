@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.12
+Released 2026-12-09
+- The documentation and help pages are shown again, whatever the casing of their links.
 ## Release 2.1.11
 Released 2026-12-09
 - New meeting items default to one per participant, refundable until the last registration day, and as many as the layouts' maximum participants.

@@ -107,6 +107,33 @@ public class ContentServiceTests
     }
 
     [TestMethod]
+    [DataRow("articles-documentation")]
+    [DataRow("Articles-Documentation")]
+    [DataRow("ARTICLES/documentation")]
+    public async Task NamesAreFoundWhateverTheirCase(string name)
+    {
+        Directory.CreateDirectory(Path.Combine(TempDirectory.FullName, "Articles"));
+        CreateFile(Path.Combine("Articles", "Documentation.md"), DateTime.UtcNow, "# Documentation");
+        CreateFile(Path.Combine("Articles", "Documentation.sv.md"), DateTime.UtcNow, "# Dokumentation");
+        var target = CreateTarget();
+
+        Assert.AreEqual("# Documentation", (await target.GetTextContent(name, "en")).Text);
+        Assert.AreEqual("# Dokumentation", (await target.GetTextContent(name, "sv")).Text);
+    }
+
+    [TestMethod]
+    [DataRow("Articles-..-Secret")]
+    [DataRow("Articles/../Secret")]
+    public async Task NamesDontLeadOutsideTheContentFolder(string name)
+    {
+        Directory.CreateDirectory(Path.Combine(TempDirectory.FullName, "Articles"));
+        CreateFile("Secret.md", DateTime.UtcNow, "# Secret");
+        var target = CreateTarget();
+
+        Assert.AreEqual(string.Empty, (await target.GetTextContent(name, "en")).Text);
+    }
+
+    [TestMethod]
     public async Task MissingContentIsAnEmptyText()
     {
         var target = CreateTarget();
