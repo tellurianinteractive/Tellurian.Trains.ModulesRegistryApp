@@ -31,6 +31,35 @@ public partial class PublishedContentTests
         Assert.IsEmpty(missing, $"Add a CopyToOutputDirectory entry in App.csproj for: {string.Join(", ", missing)}");
     }
 
+    [GeneratedRegex(@"Content/(?<name>[A-Za-z0-9\-]+)")]
+    private static partial Regex ContentLinkRegex();
+
+    /// <summary>
+    /// Links are cased as the folders and files, as Linux file systems are case-sensitive; the app finds content whatever
+    /// the case, but this keeps the links right. Compared exactly, so it fails on Windows too.
+    /// </summary>
+    [TestMethod]
+    public void ContentLinksAreCasedAsTheirFiles()
+    {
+        var appDirectory = Path.Combine(RepositoryRoot().FullName, "SourceCode", "App");
+        var markdownDirectory = Path.Combine(appDirectory, "Content", "Markdown");
+        var contentNames = Directory.EnumerateFiles(markdownDirectory, "*.md", SearchOption.AllDirectories)
+            .Select(file => Path.GetRelativePath(markdownDirectory, file).Replace(Path.DirectorySeparatorChar, '-'))
+            .Select(name => name[..name.IndexOf('.')])
+            .ToHashSet(StringComparer.Ordinal);
+
+        var wrong = Directory.EnumerateFiles(appDirectory, "*.*", SearchOption.AllDirectories)
+            .Where(file => file.EndsWith(".md", StringComparison.Ordinal) || file.EndsWith(".razor", StringComparison.Ordinal))
+            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}") && !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            .SelectMany(file => ContentLinkRegex().Matches(File.ReadAllText(file))
+                .Select(match => match.Groups["name"].Value)
+                .Where(name => name != "Markdown" && !contentNames.Contains(name))
+                .Select(name => $"{Path.GetFileName(file)}: {name}"))
+            .ToList();
+
+        Assert.IsEmpty(wrong, $"Links not cased as their files: {string.Join(", ", wrong)}");
+    }
+
     private static DirectoryInfo RepositoryRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
