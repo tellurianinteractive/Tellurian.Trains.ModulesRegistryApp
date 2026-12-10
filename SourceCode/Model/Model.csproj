@@ -6,6 +6,7 @@
 		<RootNamespace>ModulesRegistry.Model</RootNamespace>
 		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 		<EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 
 	</PropertyGroup>
 
