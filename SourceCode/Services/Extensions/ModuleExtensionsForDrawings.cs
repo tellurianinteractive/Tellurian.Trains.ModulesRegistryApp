@@ -28,11 +28,17 @@ public static class ModuleExtensionsForDrawings
             if (shared.NumberOfThroughTracks is int throughTracks) module.NumberOfThroughTracks = (short)throughTracks;
             if (shared.Measures is { } measures)
             {
-                module.Radius = measures.Radius;
-                module.Angle = measures.Angle;
-                module.Straight = measures.Straight;
-                if (measures.Length is double length) module.Length = length;
-                if (measures.Width is double width) module.Width = width;
+                // The measures are taken along the drawing's main path. A drawing without one, such as a converted SketchUp drawing
+                // of a shape whose centre line can't be told, has no length and tells nothing of them: the module keeps its own
+                // (before 2.1.14 its radius, angle and straight were cleared).
+                if (measures.Length is double length)
+                {
+                    module.Radius = measures.Radius;
+                    module.Angle = measures.Angle;
+                    module.Straight = measures.Straight;
+                    module.Length = length;
+                    if (measures.Width is double width) module.Width = width;
+                }
                 if (measures.NumberOfSections > 0) module.NumberOfSections = (short)measures.NumberOfSections;
                 module.CorrectMeasures();
             }

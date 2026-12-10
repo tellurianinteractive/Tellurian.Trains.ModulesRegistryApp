@@ -30,6 +30,8 @@
 </head>
 <body>
     <Routes AntiforgeryFieldName="@AntiforgeryFieldName" AntiforgeryRequestToken="@AntiforgeryRequestToken" />
+    @* Shown by js/slow-notice.js when the next page takes more than 5 seconds (2026-12-10). Outside Routes, so enhanced navigation keeps it. *@
+    <div id="slow-notice" class="slow-notice" role="status" hidden><span class="fa fa-spinner fa-spin" aria-hidden="true"></span> @Localizer["StillWorking"]</div>
     <div id="blazor-error-ui">
         @if (Environment.IsDevelopment())
         {
@@ -50,6 +52,7 @@
     <script src="@Assets["js/form-validation.js"]"></script>
     <script src="@Assets["js/busy-form.js"]"></script>
     <script src="@Assets["js/leave-guard.js"]"></script>
+    <script src="@Assets["js/slow-notice.js"]"></script>
     <script src="@Assets["js/suggestion-filter.js"]"></script>
     <script src="@Assets["js/enabled-by.js"]"></script>
     <script src="@Assets["js/locked-by.js"]"></script>

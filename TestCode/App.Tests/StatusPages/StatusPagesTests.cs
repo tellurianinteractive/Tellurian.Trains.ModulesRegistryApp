@@ -1,18 +1,21 @@
+using System.ComponentModel;
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using ModulesRegistry.Diagnostics;
 using ModulesRegistry.Services.Implementations;
 using ModulesRegistry.StatusPages;
 
 namespace ModulesRegistry.AppTests.StatusPages;
 
 /// <summary>
-/// The error page, and the page the service worker shows when the server can't be reached (wwwroot/offline.html), must work
-/// when nothing else does: self-contained, in all fully supported languages.
+/// The error page, the page when the database didn't answer, and the page the service worker shows when the server can't be
+/// reached (wwwroot/offline.html), must work when nothing else does: self-contained, in all fully supported languages.
 /// </summary>
 [TestClass]
 public sealed partial class StatusPagesTests
@@ -46,7 +49,54 @@ public sealed partial class StatusPagesTests
     }
 
     [TestMethod]
+    public async Task ARequestTheDatabaseDidntAnswerGetsTheUnavailablePage()
+    {
+        await using var app = await StartAsync();
+        using var client = app.GetTestClient();
+
+        var response = await client.GetAsync("/unanswered");
+
+        Assert.AreEqual(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.AreEqual("text/html", response.Content.Headers.ContentType?.MediaType);
+        Assert.AreEqual(TimeSpan.FromSeconds(ErrorPage.RetryAfterSeconds), response.Headers.RetryAfter?.Delta);
+        var html = await response.Content.ReadAsStringAsync();
+        StringAssert.Contains(html, "data-page=\"unavailable\"");
+        Assert.DoesNotContain(ErrorPage.RequestIdPlaceholder, html, "The reference must be filled in.");
+    }
+
+    [TestMethod]
+    public async Task AnApiRequestTheDatabaseDidntAnswerGetsProblemDetails()
+    {
+        await using var app = await StartAsync();
+        using var client = app.GetTestClient();
+
+        var response = await client.GetAsync("/api/unanswered");
+
+        Assert.AreEqual(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.AreEqual("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.IsNotNull(response.Headers.RetryAfter);
+        StringAssert.Contains(await response.Content.ReadAsStringAsync(), $"\"key\":\"{ErrorPage.UnavailableKey}\"");
+    }
+
+    /// <summary>An app whose two endpoints fail as when the database doesn't answer, behind the exception handler.</summary>
+    private static async Task<WebApplication> StartAsync()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.Logging.ClearProviders();
+        builder.Services.AddExceptionHandler<UnhandledRequestExceptionHandler>();
+        builder.Services.AddProblemDetails();
+        var app = builder.Build();
+        app.UseExceptionHandler();
+        app.MapGet("/unanswered", (HttpContext _) => { throw new InvalidOperationException("Opening failed", new Win32Exception(258)); });
+        app.MapGet("/api/unanswered", (HttpContext _) => { throw new InvalidOperationException("Opening failed", new Win32Exception(258)); });
+        await app.StartAsync();
+        return app;
+    }
+
+    [TestMethod]
     [DataRow(ErrorPage.FileName)]
+    [DataRow(ErrorPage.UnavailableFileName)]
     [DataRow(OfflinePage)]
     public void PageHasAllFullySupportedLanguages(string fileName)
     {
@@ -60,6 +110,7 @@ public sealed partial class StatusPagesTests
 
     [TestMethod]
     [DataRow(ErrorPage.FileName)]
+    [DataRow(ErrorPage.UnavailableFileName)]
     [DataRow(OfflinePage)]
     public void PageLoadsNothingElse(string fileName)
     {

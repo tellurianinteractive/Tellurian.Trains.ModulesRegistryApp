@@ -357,6 +357,24 @@ blockquote {
 .flash-message-hidden {
     opacity: 0;
 }
+
+/* The notice that the next page takes more than 5 seconds (js/slow-notice.js), where the flash pop-up shows. */
+.slow-notice {
+    position: fixed;
+    top: 4rem;
+    right: 1rem;
+    z-index: 1050;
+    max-width: min(90vw, 30rem);
+    padding: 0.75rem 1rem;
+    background: #fff8e1;
+    border: 1px solid #f0c36d;
+    border-radius: 0.3rem;
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.2);
+}
+
+.slow-notice[hidden] {
+    display: none;
+}
 /* Colour swatches (AppInputColorSelect): radio buttons whose labels show the colours. */
 .color-swatches {
     border: 0;

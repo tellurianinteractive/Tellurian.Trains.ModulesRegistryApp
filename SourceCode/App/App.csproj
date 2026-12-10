@@ -37,6 +37,7 @@
 		<None Update="Shared/MainLayout.razor.css" CssScope="MainLayout" />
 		<!-- The error page is served by the exception handler. -->
 		<None Update="StatusPages\error.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		<None Update="StatusPages\unavailable.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 		<None Update="Shared/NavMenu.razor.css" CssScope="NavMenu" />
 		<Folder Include="wwwroot\css\fontawesome\" />
 	</ItemGroup>

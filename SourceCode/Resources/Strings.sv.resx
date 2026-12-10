@@ -3381,4 +3381,10 @@
   <data name="PriceMustBeGiven" xml:space="preserve">
     <value>Ange ett pris i minst en valuta.</value>
   </data>
+  <data name="DatabaseUnavailable" xml:space="preserve">
+    <value>Databasen svarade inte i tid. Försök igen om en minut.</value>
+  </data>
+  <data name="StillWorking" xml:space="preserve">
+    <value>Det här tar längre tid än vanligt. Modulregistret arbetar fortfarande med det, vänta.</value>
+  </data>
 </root>

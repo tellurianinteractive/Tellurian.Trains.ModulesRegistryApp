@@ -176,6 +176,33 @@ public sealed class ModuleDrawingTests
     }
 
     [TestMethod]
+    public void ADrawingWithoutAMainPathLeavesTheMeasures()
+    {
+        var module = new Module { Radius = 2000, Angle = 30, Straight = 120, Length = 1167.2, Width = 520 };
+        var shared = new ModuleRegistryData { Name = "Drawn name", Measures = new ModuleMeasures { NumberOfSections = 2 } };
+
+        module.TakeFromDrawing(shared);
+
+        Assert.AreEqual(2000, module.Radius);
+        Assert.AreEqual(30, module.Angle);
+        Assert.AreEqual(120, module.Straight);
+        Assert.AreEqual(1167.2, module.Length);
+        Assert.AreEqual(520, module.Width);
+        Assert.AreEqual((short)2, module.NumberOfSections, "Counted from the drawing, with or without a main path.");
+    }
+
+    [TestMethod]
+    public void AStraightDrawingClearsTheRadius()
+    {
+        var module = new Module { Radius = 2000, Angle = 30, Length = 1047 };
+
+        module.TakeFromDrawing(new ModuleRegistryData { Name = "Drawn name", Measures = new ModuleMeasures { Length = 1000, Straight = 1000, Angle = 0 } });
+
+        Assert.IsNull(module.Radius, "The drawing's main path is straight.");
+        Assert.AreEqual(1000, module.Straight);
+    }
+
+    [TestMethod]
     public void ADrawingWithoutEndProfilesLeavesTheRailSystems()
     {
         var module = new Module { Is2R = true, Is3R = true };

@@ -22,7 +22,7 @@ The workspace includes 5 GB per month for free; the whole workspace (also `fastc
 
 Steps 2C.2–2C.5 add these entries; until then the levels are as the code had them.
 
-**Unhandled exceptions** (event ids 9001–9004, `App/Diagnostics/UnhandledExceptionLog.cs`):
+**Unhandled exceptions** (event ids 9001–9005, `App/Diagnostics/UnhandledExceptionLog.cs`):
 
 | Event id | Where | Logged by |
 |---|---|---|
@@ -30,6 +30,7 @@ Steps 2C.2–2C.5 add these entries; until then the levels are as the code had t
 | 9002 | A page or one of its components (the Blazor circuit) | `AppErrorBoundary` in `MainLayout`, which shows a message in the page area |
 | 9003 | The process (`AppDomain.UnhandledException`) | `UnhandledExceptionLogging` |
 | 9004 | A background task nobody awaited (`TaskScheduler.UnobservedTaskException`) | `UnhandledExceptionLogging` |
+| 9005 | The database didn't answer in a request, after the retries of opening a connection (`Data/Resilience`); logged as **Error**, not Critical | `UnhandledRequestExceptionHandler`, which answers 503 with `unavailable.html` or, for `/api`, `/app` and `/mcp`, problem details |
 
 Only the path is logged, never the query string (it can hold an API key).
 

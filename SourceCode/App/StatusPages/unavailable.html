@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!--
+    Shown by the exception handler (StatusPages/ErrorPage.cs, status 503) when the database didn't answer in time,
+    after the retries of opening a connection (Data/Resilience/ConnectionRetryInterceptor.cs).
+    Self-contained on purpose: no stylesheets, scripts, fonts or Markdown content are loaded, since they may be what fails.
+    All fully supported languages are in this file; the script below shows the user's language (English without JavaScript).
+    {{RequestId}} is replaced when the page is served.
+-->
+<html lang="en" data-page="unavailable">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Module Registry</title>
+    <style>
+        :root { --green: #1d6605; --dark-green: #064616; --text: #212529; --muted: #6c757d; --bg: #f7f7f7; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--text); background: var(--bg); line-height: 1.5; }
+        header { background: linear-gradient(180deg, var(--green) 0%, var(--dark-green) 70%); color: #fff; padding: 1rem 1.5rem; font-size: 1.25rem; font-weight: 600; }
+        main { max-width: 42rem; margin: 3rem auto; padding: 0 1rem; }
+        .card { background: #fff; border: 1px solid #d6d5d5; border-left: 0.4rem solid #d68910; border-radius: 0.3rem; padding: 1.5rem 2rem; }
+        h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+        p { margin: 0 0 0.75rem; }
+        .reference { color: var(--muted); font-size: 0.875rem; }
+        a { color: var(--green); }
+        nav { margin-top: 1.5rem; font-size: 0.875rem; color: var(--muted); }
+        nav a { margin-right: 0.75rem; }
+        [data-lang] { display: none; }
+        [data-lang="en"] { display: block; }
+    </style>
+</head>
+<body>
+    <header>Module Registry</header>
+    <main>
+        <div class="card">
+            <section data-lang="en" lang="en">
+                <h1>The Module Registry is waiting for its database</h1>
+                <p>The database didn't answer in time, although we asked it several times. It is usually back within a minute.</p>
+                <p>Try again in a little while. If you were saving something, check afterwards that it was saved.</p>
+                <p><a href="">Try again</a> · <a href="/">Go to the start page</a></p>
+                <p class="reference">Reference: {{RequestId}}</p>
+            </section>
+            <section data-lang="de" lang="de">
+                <h1>Das Modulregister wartet auf seine Datenbank</h1>
+                <p>Die Datenbank hat nicht rechtzeitig geantwortet, obwohl wir sie mehrmals gefragt haben. Meistens ist sie innerhalb einer Minute wieder da.</p>
+                <p>Versuche es in einer kleinen Weile noch einmal. Wenn du etwas gespeichert hast, prüfe danach, ob es gespeichert wurde.</p>
+                <p><a href="">Noch einmal versuchen</a> · <a href="/">Zur Startseite</a></p>
+                <p class="reference">Referenz: {{RequestId}}</p>
+            </section>
+            <section data-lang="da" lang="da">
+                <h1>Modulregistret venter på sin database</h1>
+                <p>Databasen svarede ikke i tide, selv om vi spurgte den flere gange. Den er som regel tilbage inden for et minut.</p>
+                <p>Prøv igen om lidt. Hvis du var ved at gemme noget, så tjek bagefter, at det blev gemt.</p>
+                <p><a href="">Prøv igen</a> · <a href="/">Til forsiden</a></p>
+                <p class="reference">Reference: {{RequestId}}</p>
+            </section>
+            <section data-lang="sv" lang="sv">
+                <h1>Modulregistret väntar på sin databas</h1>
+                <p>Databasen svarade inte i tid, trots att vi frågade den flera gånger. Den brukar vara tillbaka inom en minut.</p>
+                <p>Försök igen om en liten stund. Om du höll på att spara något, kontrollera efteråt att det sparades.</p>
+                <p><a href="">Försök igen</a> · <a href="/">Till startsidan</a></p>
+                <p class="reference">Referens: {{RequestId}}</p>
+            </section>
+            <section data-lang="nb" lang="nb">
+                <h1>Modulregisteret venter på databasen sin</h1>
+                <p>Databasen svarte ikke i tide, selv om vi spurte den flere ganger. Den er som regel tilbake innen et minutt.</p>
+                <p>Prøv igjen om en liten stund. Hvis du holdt på å lagre noe, sjekk etterpå at det ble lagret.</p>
+                <p><a href="">Prøv igjen</a> · <a href="/">Til forsiden</a></p>
+                <p class="reference">Referanse: {{RequestId}}</p>
+            </section>
+            <nav>
+                <a href="#" data-select="en">English</a><a href="#" data-select="de">Deutsch</a><a href="#" data-select="da">Dansk</a><a href="#" data-select="sv">Svenska</a><a href="#" data-select="nb">Norsk</a>
+            </nav>
+        </div>
+    </main>
+    <script>
+        (function () {
+            var supported = ["en", "de", "da", "sv", "nb"];
+            function normalise(code) {
+                code = (code || "").toLowerCase().split(/[-_]/)[0];
+                return code === "no" || code === "nn" ? "nb" : code;
+            }
+            function fromCookie() {
+                var match = document.cookie.match(/(?:^|;\s*)\.AspNetCore\.Culture=([^;]*)/);
+                if (!match) return null;
+                var value = decodeURIComponent(match[1]).match(/uic=([^|]*)/);
+                return value ? normalise(value[1]) : null;
+            }
+            function show(language) {
+                var sections = document.querySelectorAll("[data-lang]");
+                for (var i = 0; i < sections.length; i++) {
+                    sections[i].style.display = sections[i].getAttribute("data-lang") === language ? "block" : "none";
+                }
+                document.documentElement.lang = language;
+            }
+            var candidates = [fromCookie()].concat((navigator.languages || [navigator.language]).map(normalise));
+            for (var i = 0; i < candidates.length; i++) {
+                if (supported.indexOf(candidates[i]) >= 0) { show(candidates[i]); break; }
+            }
+            var links = document.querySelectorAll("[data-select]");
+            for (var j = 0; j < links.length; j++) {
+                links[j].addEventListener("click", function (e) { e.preventDefault(); show(this.getAttribute("data-select")); });
+            }
+        })();
+    </script>
+</body>
+</html>

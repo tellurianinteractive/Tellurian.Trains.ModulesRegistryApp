@@ -3381,4 +3381,10 @@
   <data name="PriceMustBeGiven" xml:space="preserve">
     <value>Gib einen Preis in mindestens einer Währung an.</value>
   </data>
+  <data name="DatabaseUnavailable" xml:space="preserve">
+    <value>Die Datenbank hat nicht rechtzeitig geantwortet. Versuche es in einer Minute noch einmal.</value>
+  </data>
+  <data name="StillWorking" xml:space="preserve">
+    <value>Das dauert länger als üblich. Das Modulregister arbeitet noch daran, bitte warte.</value>
+  </data>
 </root>

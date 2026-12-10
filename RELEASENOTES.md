@@ -1,6 +1,11 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.14
+Released 2026-12-10
+- An uploaded module drawing without a main path, such as a converted SketchUp drawing, no longer clears the module's radius, angle and straight.
+- When the database is slow to answer, the Registry tries to connect again, and a page that takes more than 5 seconds tells you it is still working.
+- When the database doesn't answer at all, you get a page saying so and asking you to try again in a minute, instead of the page of an unexpected error. The API answers 503.
 ## Release 2.1.13
 Released 2026-12-09
 - Finland is added as a country, with its flag.

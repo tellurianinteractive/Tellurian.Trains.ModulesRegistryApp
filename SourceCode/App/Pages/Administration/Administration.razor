@@ -15,7 +15,7 @@
 <p>@Localizer["ModuleDrawCatalogueDownloadInfo"]</p>
 @if (Choices is not null)
 {
-    <form method="get" action="@CatalogueDownloadEndpoint.Url" class="row g-2 align-items-end">
+    <form method="get" action="@CatalogueDownloadEndpoint.Url" class="row g-2 align-items-end" data-slow-notice="off">
         <div class="col-md-3 col-xl-2">
             <label for="catalogue-scale" class="form-label small">@Localizer["Scale"]</label>
             <select id="catalogue-scale" name="scale" class="form-select form-select-sm">

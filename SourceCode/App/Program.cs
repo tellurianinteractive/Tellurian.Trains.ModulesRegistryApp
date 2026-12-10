@@ -9,6 +9,7 @@ using ModulesRegistry.Api.Mcp;
 using ModulesRegistry;
 using ModulesRegistry.Data;
 using ModulesRegistry.Data.ChangeTracking;
+using ModulesRegistry.Data.Resilience;
 using ModulesRegistry.Diagnostics;
 using ModulesRegistry.Endpoints;
 using ModulesRegistry.Scheduling;
@@ -116,7 +117,8 @@ builder.Services.AddDbContextFactory<ModulesDbContext>((sp, options) =>
             options.CommandTimeout(60);
             options.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery);
         })
-        .AddInterceptors(new SkipUnchangedValuesInterceptor(), sp.GetRequiredService<ChangeLogInterceptor>())
+        // Opening a connection is retried after a transient failure (2026-12-10); commands are not (ConnectionRetryInterceptor).
+        .AddInterceptors(new SkipUnchangedValuesInterceptor(), sp.GetRequiredService<ChangeLogInterceptor>(), new ConnectionRetryInterceptor())
         // Parameter values (personal data) in logs and exceptions: only on request while debugging (the setting
         // "EnableSensitiveDataLogging": true in user secrets), never by default, since development may use the production database.
         .EnableSensitiveDataLogging(builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("EnableSensitiveDataLogging"));

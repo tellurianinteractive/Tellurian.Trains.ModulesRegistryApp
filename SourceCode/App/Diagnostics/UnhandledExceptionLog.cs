@@ -2,7 +2,8 @@ namespace ModulesRegistry.Diagnostics;
 
 /// <summary>
 /// Log entries for unhandled exceptions, all <see cref="LogLevel.Critical"/> ("Fatal"), event ids 9000–9999
-/// (Migration step 2C.2, section 9.1). Each path logs its exception once.
+/// (Migration step 2C.2, section 9.1), except a database that didn't answer (9005, <see cref="LogLevel.Error"/>): not a
+/// fault of the app, and the user is told to try again. Each path logs its exception once.
 /// </summary>
 /// <remarks>
 /// Only the path is logged, never the query string: it can hold an API key.
@@ -13,6 +14,10 @@ public static partial class UnhandledExceptionLog
     public const int ComponentEventId = 9002;
     public const int ProcessEventId = 9003;
     public const int UnobservedTaskEventId = 9004;
+    public const int DatabaseUnavailableEventId = 9005;
+
+    [LoggerMessage(EventId = DatabaseUnavailableEventId, Level = LogLevel.Error, Message = "The database didn't answer in request {Method} {Path}")]
+    public static partial void DatabaseUnavailable(this ILogger logger, Exception exception, string method, string path);
 
     [LoggerMessage(EventId = RequestEventId, Level = LogLevel.Critical, Message = "Unhandled exception in request {Method} {Path}")]
     public static partial void UnhandledRequestException(this ILogger logger, Exception exception, string method, string path);
