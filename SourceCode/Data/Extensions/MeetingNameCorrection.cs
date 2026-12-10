@@ -62,7 +62,7 @@ public static partial class MeetingNameCorrection
                 LetterCount(Tidied(withoutDates)) > 0 ? Tidied(withoutDates) :
                 original;
             // An initial capital only on a letter: "10th" stays.
-            return new(corrected.Length > 0 && char.IsLetter(corrected[0]) ? corrected.Corrected(TextCase.InitialCapital) : corrected, [.. scales.Distinct()]);
+            return new(corrected.Length > 0 && char.IsLetter(corrected[0]) ? corrected.Corrected(TextCase.InitialCapital) ?? corrected : corrected, [.. scales.Distinct()]);
         }
     }
 

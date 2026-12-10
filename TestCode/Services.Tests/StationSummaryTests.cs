@@ -49,7 +49,7 @@ public sealed class StationSummaryTests
             new Station { Id = Fulda, FullName = "Fulda", Signature = "FFU", RegionId = Hessen, PrimaryModuleId = Fulda, IsTerminus = true },
             new Station { Id = Shadow, FullName = "Fiddle yard", Signature = "Fy", IsShadow = true });
         await _factory.SeedAsync(
-            new StationTrack { Id = 1, StationId = Ytterby, Designation = "1", DisplayOrder = 1, IsScheduled = true, DirectionId = (int)StationTrackDirection.Bidirectional, MaxTrainLength = 3.5, PlatformLength = 2.0, IsThroughTrack = true },
+            new StationTrack { Id = 1, StationId = Ytterby, Designation = "1", DisplayOrder = 1, DirectionId = (int)StationTrackDirection.Bidirectional, MaxTrainLength = 3.5, PlatformLength = 2.0, IsThroughTrack = true },
             new StationTrack { Id = 2, StationId = Ytterby, Designation = "2", DisplayOrder = 2, DirectionId = (int)StationTrackDirection.NotScheduled, MaxTrainLength = 1.2, IsSiding = true, UsageNote = "Loading" });
         await _factory.SeedAsync(
             new CargoDirection { Id = Receive, FullName = "Receive", ShortName = "In" },
@@ -213,6 +213,9 @@ public sealed class StationSummaryTests
         Assert.AreEqual(2.0, actual.Tracks[0].PlatformLength);
         Assert.IsNull(actual.Tracks[1].PlatformLength);
         Assert.AreEqual("Loading", actual.Tracks[1].UsageNote);
+        // Whether a track is scheduled follows its direction (the column IsScheduled is no longer kept up to date).
+        Assert.IsTrue(actual.Tracks[0].IsScheduled);
+        Assert.IsFalse(actual.Tracks[1].IsScheduled);
         CollectionAssert.AreEqual((string[])["Ytterby hamn", "Ytterby sågverk"], actual.FreightCustomers.Select(c => c.Name).ToArray());
         Assert.IsEmpty(actual.FreightCustomers[0].Cargo);
         CollectionAssert.AreEqual((string[])["Sawn wood", "Timber"], actual.FreightCustomers[1].Cargo.Select(f => f.CargoType).ToArray(), "Sent cargo first.");

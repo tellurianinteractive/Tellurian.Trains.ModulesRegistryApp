@@ -64,7 +64,7 @@
                 <AppInputCheck Label="MayManageEndProfiles" @bind-Value="Form!.MayManageEndProfiles" IsDisabled="@(!Principal.MayChangeEndProfileManager)" />
             </AppCheckGroup>
             <AppFormRow>
-                <AppInputText Width="6" Label="AdministratorAreaOfResposibility" @bind-Value="Form!.AdministratorAreaOfResposibility" IsDisabled="@(!Form.IsAdministrator)" EnabledBy="Form.IsGlobalAdministrator Form.IsCountryAdministrator" />
+                <AppInputText Width="6" Label="AdministratorAreaOfResposibility" @bind-Value="Form!.AdministratorAreaOfResposibility" IsDisabled="@(!Form!.IsAdministrator)" EnabledBy="Form.IsGlobalAdministrator Form.IsCountryAdministrator" />
                 <AppDisplay Width="3" Label="PasswordResetAttempts" Value="@Existing!.User!.PasswordResetAttempts.ToString()" BackColor="#e9ecef" />
                 <AppDisplay Width="3" Label="FailedLoginAttempts" Value="@Existing.User.FailedLoginAttempts.ToString()" BackColor="#e9ecef" />
                 @if (Existing.User.IsApiAccessPermitted)

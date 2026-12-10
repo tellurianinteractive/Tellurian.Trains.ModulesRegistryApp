@@ -146,7 +146,7 @@ public sealed class McpServerTests
     {
         await using var client = await CreateClientAsync();
 
-        Assert.AreEqual("module-registry", client.ServerInfo.Name);
+        Assert.AreEqual("module-registry", client.ServerInfo?.Name);
         Assert.Contains("FREMO", client.ServerInstructions ?? string.Empty);
     }
 

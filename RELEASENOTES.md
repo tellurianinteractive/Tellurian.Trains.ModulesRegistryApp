@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.15
+Released 2026-12-10
+- Security fix: a .NET library used for database connections is updated to fix a denial of service vulnerability (CVE-2026-128145).
 ## Release 2.1.14
 Released 2026-12-10
 - An uploaded module drawing without a main path, such as a converted SketchUp drawing, no longer clears the module's radius, angle and straight.

@@ -294,7 +294,7 @@ public sealed class StationSummaryService(IDbContextFactory<ModulesDbContext> fa
 
     private static StationTrackSummary Track(StationTrack track, CultureInfo culture) => new(
         track.Designation,
-        track.IsScheduled,
+        track.DirectionId != (int)StationTrackDirection.NotScheduled,
         Text(((StationTrackDirection)track.DirectionId).ToString(), culture),
         track.MaxTrainLength > 0 ? track.MaxTrainLength : (double?)null,
         track.PlatformLength > 0 ? track.PlatformLength : null,

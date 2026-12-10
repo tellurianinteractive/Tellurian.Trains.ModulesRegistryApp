@@ -5,15 +5,17 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="11.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Cryptography.KeyDerivation" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Cryptography.KeyDerivation" Version="11.0.1" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="11.0.0" />
+    <!-- Microsoft.Data.SqlClient 8.0.0 brings 10.0.15, which has CVE-2026-128145 (2026-12-10); remove when SqlClient brings a fixed version. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="11.0.1" />
     <PackageReference Include="Tellurian.Localization" Version="2.0.0" />
-    <PackageReference Include="Tellurian.Trains.Models.Drawings" Version="1.1.8" />
-    <PackageReference Include="Tellurian.Trains.Models.Layouts" Version="1.1.8" />
+    <PackageReference Include="Tellurian.Trains.Models.Drawings" Version="1.2.1" />
+    <PackageReference Include="Tellurian.Trains.Models.Layouts" Version="1.2.1" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Data.Api\Data.Api.csproj" />

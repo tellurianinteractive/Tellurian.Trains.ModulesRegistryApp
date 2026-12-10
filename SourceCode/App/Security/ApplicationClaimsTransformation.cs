@@ -27,7 +27,7 @@ public class ApplicationClaimsTransformation(IDbContextFactory<ModulesDbContext>
             .Select(u => new UserClaimsData(
                 u,
                 u.Person == null ? null : new PersonClaimsData(u.Person.Id, u.Person.FirstName, u.Person.LastName, u.Person.CountryId),
-                u.Person.GroupMembers.Where(gm => gm.Group.GroupDomainId != null).Select(gm => gm.Group.GroupDomainId!.Value).ToList()))
+                u.Person!.GroupMembers.Where(gm => gm.Group.GroupDomainId != null).Select(gm => gm.Group.GroupDomainId!.Value).ToList()))
             .SingleOrDefaultAsync().ConfigureAwait(false);
         if (data is null) return principal;
 

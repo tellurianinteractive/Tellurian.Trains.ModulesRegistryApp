@@ -131,7 +131,7 @@
     bool IsAccommodation => Form?.Category == (int)MeetingPurchaseableItemCategory.Accommodation;
 
     // The night after day N, as the weekdays it is between: Friday–Saturday. Night 0 is the night before the first day.
-    string NightText(int night) => $"{Meeting!.Day(night).AsLocalized()}–{Meeting.Day(night + 1).AsLocalized()}";
+    string NightText(int night) => $"{Meeting!.Day(night).AsLocalized()}–{Meeting!.Day(night + 1).AsLocalized()}";
 
     RenderFragment NightLabel(int night) => @<text>@NightText(night)</text>;
 
