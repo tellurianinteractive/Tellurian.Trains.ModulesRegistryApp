@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.18
+Released 2026-12-11
+- Maintenance update.
 ## Release 2.1.17
 Released 2026-12-11
 - Module Draw drawings with an internal end plate, where a module joins a particular other module without a standard end profile, such as the next part of a station built as several modules, can be uploaded. They were refused before.
