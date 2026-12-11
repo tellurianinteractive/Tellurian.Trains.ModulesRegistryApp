@@ -108,6 +108,13 @@
             <DocumentUploadForm FileExtension="dwg" DocumentedObject="Existing" Label="Drawing" MaxFileSizeKb="500" ReturnHref="@SelfHref" />
             @* A module file from Module Draw, checked when uploaded (DocumentService, ModuleDrawings). *@
             <DocumentUploadForm FileExtension="@ModuleDrawings.FileExtension" DocumentedObject="Existing" Label="ModuleDrawing" MaxFileSizeKb="500" ReturnHref="@SelfHref" />
+            @* Or one made from the module's measures, with chosen end profiles (CreateDrawing). *@
+            @if (Existing.ModuleDrawingId is null)
+            {
+                <div class="mb-2">
+                    <AppButton Label="CreateDrawing" Href="@($"Modules/{Existing.Id}/CreateDrawing".WithBack(SelfHref))" IconName="@FontAwesome.Drawing" AlwaysShowLabel="true" />
+                </div>
+            }
             @if (Principal.MayUploadSkpDrawing())
             {
                 <DocumentUploadForm FileExtension="skp" DocumentedObject="Existing" Label="Drawing" MaxFileSizeKb="500" ReturnHref="@SelfHref" />

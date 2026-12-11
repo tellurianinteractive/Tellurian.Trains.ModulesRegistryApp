@@ -3387,4 +3387,28 @@
   <data name="StillWorking" xml:space="preserve">
     <value>Det tager længere tid end normalt. Modulregistret arbejder stadig på det, vent venligst.</value>
   </data>
+  <data name="CreateDrawing" xml:space="preserve">
+    <value>Opret tegning</value>
+  </data>
+  <data name="CreateDrawingInfo" xml:space="preserve">
+    <value>Tegningen laves ud fra modulets mål i modulregistret, med de endeprofiler du vælger. Den kan bagefter ændres i Module Draw.</value>
+  </data>
+  <data name="ModuleHasDrawing" xml:space="preserve">
+    <value>Modulet har allerede en tegning.</value>
+  </data>
+  <data name="SelectEndProfileForEveryEnd" xml:space="preserve">
+    <value>Vælg en endeprofil for hver ende.</value>
+  </data>
+  <data name="ModuleDrawingNotCreated" xml:space="preserve">
+    <value>Tegningen kunne ikke laves ud fra modulets mål. Kontrollér målene og endeprofilerne, eller tegn modulet i Module Draw.</value>
+  </data>
+  <data name="ModuleEnd" xml:space="preserve">
+    <value>Ende {0}</value>
+  </data>
+  <data name="UploadDrawing" xml:space="preserve">
+    <value>Upload tegning</value>
+  </data>
+  <data name="FileIsEmpty" xml:space="preserve">
+    <value>Filen er tom. Gem den igen i den app, den kommer fra, og upload den igen.</value>
+  </data>
 </root>

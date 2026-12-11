@@ -189,7 +189,10 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
         if (target is Module drawnModule && fileExtension == ModuleDrawings.FileExtension)
         {
             if (ModuleDrawings.ErrorKey(content) is string moduleErrorKey) return (0, moduleErrorKey, null);
-            if (ModuleDrawings.IsOfAnotherModule(content, drawnModule.Id)) content = ModuleDrawings.WithModuleId(content, drawnModule.Id);
+            // Stored with what the Registry owns or shares, such as the owners, the owner's prefix, the name and the number (2026-12-11).
+            await LoadOwnersAsync(dbContext, drawnModule);
+            await TakeOwnerPrefixAsync(dbContext, drawnModule, content);
+            content = ModuleDrawings.WithRegistryData(content, drawnModule);
         }
         if (target is ModuleEndProfile drawnProfile)
         {
@@ -241,6 +244,30 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
                   _ => "application/octet-stream"
               };
     }
+
+    /// <summary>Loads the owners of a tracked module, with their person and group, for writing them into its drawing.</summary>
+    private static Task LoadOwnersAsync(ModulesDbContext dbContext, Module module) =>
+        dbContext.Entry(module).Collection(m => m.ModuleOwnerships).Query()
+            .Include(mo => mo.Person)
+            .Include(mo => mo.Group)
+            .LoadAsync();
+
+    /// <summary>
+    /// A person who owns the module, without a FREMO prefix in the Registry, gets the prefix of its drawing (2026-12-11), as a user
+    /// may set an empty prefix in the user settings. Not one that another person has: the drawing may be started from someone else's.
+    /// The owners must be loaded and tracked; saved with the upload.
+    /// </summary>
+    private static async Task TakeOwnerPrefixAsync(ModulesDbContext dbContext, Module module, byte[] content)
+    {
+        if (module.PrincipalOwner()?.Person is not { } owner || owner.FremoOwnerSignature.HasValue) return;
+        var prefix = ModuleDrawings.Prefix(content).Corrected(TextCase.AsTyped, TextCleanup.OrdinaryText | TextCleanup.NullIfEmpty);
+        if (prefix is null || prefix.Length > MaxFremoOwnerSignatureLength) return;
+        if (await dbContext.People.AnyAsync(p => p.Id != owner.Id && p.FremoOwnerSignature == prefix)) return;
+        owner.FremoOwnerSignature = prefix;
+    }
+
+    /// <summary>The length of <see cref="Person.FremoOwnerSignature"/> in the database.</summary>
+    private const int MaxFremoOwnerSignatureLength = 10;
 
     private static async Task<byte[]> GetContent(Stream stream, int size)
     {
@@ -328,7 +355,11 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
     public async Task<ModuleDrawingUpload> SaveModuleDrawingAsync(ClaimsPrincipal? principal, int moduleId, byte[] content)
     {
         using var dbContext = Factory.CreateDbContext();
-        var module = await dbContext.Modules.AsNoTracking().SingleOrDefaultAsync(m => m.Id == moduleId);
+        var module = await dbContext.Modules.AsNoTracking()
+            .Include(m => m.ModuleOwnerships).ThenInclude(mo => mo.Person)
+            .Include(m => m.ModuleOwnerships).ThenInclude(mo => mo.Group)
+            .AsSplitQuery()
+            .SingleOrDefaultAsync(m => m.Id == moduleId);
         if (module is null) return new(ModuleDrawingUploadStatus.NotFound);
         if (!await dbContext.MayEditModuleAsync(principal, moduleId))
         {
@@ -340,7 +371,8 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
         if (module.ModuleDrawingId is int drawingId)
         {
             var stored = await dbContext.Documents.AsNoTracking().Where(d => d.Id == drawingId).Select(d => d.Content).SingleOrDefaultAsync();
-            if (stored is not null && !stored.AsSpan().SequenceEqual(content) &&
+            // The drawing is stored with the Registry's data written into it, so the same drawing again is compared as it would be stored.
+            if (stored is not null && !stored.AsSpan().SequenceEqual(content) && !stored.AsSpan().SequenceEqual(ModuleDrawings.WithRegistryData(content, module)) &&
                 ModuleDrawings.Revision(stored) is int storedRevision && ModuleDrawings.Revision(content) <= storedRevision)
                 return new(ModuleDrawingUploadStatus.Conflict, "ModuleDrawingIsOlder");
         }

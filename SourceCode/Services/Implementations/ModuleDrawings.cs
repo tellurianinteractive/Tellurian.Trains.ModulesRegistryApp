@@ -9,9 +9,9 @@ namespace ModulesRegistry.Services.Implementations;
 
 /// <summary>
 /// The drawing of a module: a module file from Module Draw (<c>.module.json</c>), checked with the module importer when uploaded.
-/// It is stored as uploaded. What it shares with the module's row is stated once by <see cref="ModuleRegistryData"/> (Schedules,
-/// Documentation/ModelSurfaceAnalysis.md 4.2): on upload the module takes what comes from the drawing (<see cref="Extensions.ModuleExtensionsForDrawings"/>),
-/// and when it is read the drawing gets what the Registry owns or shares (<see cref="WithRegistryData"/>).
+/// What it shares with the module's row is stated once by <see cref="ModuleRegistryData"/> (Schedules, Documentation/ModelSurfaceAnalysis.md 4.2):
+/// on upload the module takes what comes from the drawing (<see cref="Extensions.ModuleExtensionsForDrawings"/>), and the drawing gets what the
+/// Registry owns or shares (<see cref="WithRegistryData"/>), before it is stored (2026-12-11) and again when it is read.
 /// </summary>
 public static class ModuleDrawings
 {
@@ -83,21 +83,33 @@ public static class ModuleDrawings
     }
 
     /// <summary>
-    /// The module file with what the Registry owns or shares written into it: the module's id in the Registry's external reference,
-    /// the names of its owners, its name, labels, note, period, speed limit, and its stand-alone, end profile switcher, functional
-    /// and landscape states. A shared value the Registry lacks keeps the drawing's. The drawing's geometry and what comes from it
-    /// are never changed. The content as stored, when it can't be read.
+    /// The names of the module's owners, as written into its drawing; null when it has none. The owners must be loaded with their
+    /// person and group.
+    /// </summary>
+    public static string? OwnerNames(Module module) =>
+        module.ModuleOwnerships?.Any(mo => mo.OwnedShare > 0) == true ? module.ModuleOwnerships.OwnerNames() : null;
+
+    /// <summary>
+    /// The module file with what the Registry owns or shares written into it, both when a drawing is uploaded (also again) and when it
+    /// is read. The Registry is authoritative for the module's identity (2026-12-11): its id in the Registry's external reference, its
+    /// name, the names of its owners, the owner's prefix, its number and whether that is a FREMO designation are always the Registry's,
+    /// also when the Registry has none. The owners must be loaded with their person and group. Of the other shared values (labels, note,
+    /// period, speed limit) one the Registry lacks keeps the drawing's; the stand-alone, end profile switcher, functional and landscape
+    /// states are the Registry's. The drawing's geometry and what comes from it are never changed. The content as stored, when it
+    /// can't be read.
     /// </summary>
     /// <remarks>
-    /// Left as the drawing has them, until the apps agree: the standard, which the drawing embeds with more than the Registry's id
-    /// gives, and the prefix and number, whose formats differ (Schedules, Documentation/CrossAppReview.md 3).
+    /// Left as the drawing has it, until the apps agree: the standard, which the drawing embeds with more than the Registry's id
+    /// gives (Schedules, Documentation/CrossAppReview.md 3).
     /// </remarks>
-    public static byte[] WithRegistryData(byte[] content, Module module, string? ownerNames)
+    public static byte[] WithRegistryData(byte[] content, Module module)
     {
         ArgumentNullException.ThrowIfNull(module);
         var result = new ModuleImporter().Import(Text(content));
         if (result.IsFailure) return content;
         var file = result.Item;
+        var prefix = module.OwnerPrefix();
+        var ownerNames = OwnerNames(module);
         if (SharedData(file) is { } shared)
         {
             file = ModuleRegistryDataWriting.WithRegistryData(file, shared with
@@ -109,19 +121,33 @@ public static class ModuleDrawings
                 RepresentsFromYear = module.RepresentsFromYear ?? shared.RepresentsFromYear,
                 RepresentsUptoYear = module.RepresentsUptoYear ?? shared.RepresentsUptoYear,
                 SpeedLimit = module.SpeedLimit ?? shared.SpeedLimit,
-                ModuleOwners = ownerNames ?? shared.ModuleOwners,
+                ModuleOwners = ownerNames,
+                Prefix = prefix,
+                Number = module.FremoNumber,
+                HasFremoDesignation = module.HasFremoDesignation(),
                 IsEndProfileSwitcher = module.IsEndProfileSwitcher,
                 IsStandAlone = module.IsStandAlone,
                 FunctionalState = module.FunctionalState,
                 LandscapeState = module.LandscapeState,
             });
         }
-        else if (ownerNames is not null)
+        else
         {
+            if (!string.IsNullOrWhiteSpace(module.FullName)) file.Module.Name = module.FullName;
             file.Module.ModuleOwners = ownerNames;
+            file.Module.Prefix = prefix;
+            file.Module.Number = module.FremoNumber;
+            file.Module.HasFremoDesignation = module.HasFremoDesignation();
         }
         file.Module.ExternalReferences = ExternalReferences.WithModuleRegistryId(file.Module.ExternalReferences, ExternalReferences.ModuleId, module.Id);
         return Encoding.UTF8.GetBytes(new ModuleExporter().Write(file, ExportOptions.Default));
+    }
+
+    /// <summary>The owner's prefix as the module file has it; null when it has none or can't be read.</summary>
+    public static string? Prefix(byte[] content)
+    {
+        var result = new ModuleImporter().Import(Text(content));
+        return result.IsFailure ? null : result.Item.Module.Prefix;
     }
 
     /// <summary>The module's revision, which Module Draw steps up when it is saved; none for a file that can't be read.</summary>

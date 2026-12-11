@@ -3387,4 +3387,28 @@
   <data name="StillWorking" xml:space="preserve">
     <value>Das dauert länger als üblich. Das Modulregister arbeitet noch daran, bitte warte.</value>
   </data>
+  <data name="CreateDrawing" xml:space="preserve">
+    <value>Zeichnung erstellen</value>
+  </data>
+  <data name="CreateDrawingInfo" xml:space="preserve">
+    <value>Die Zeichnung wird aus den Maßen des Moduls im Modulregister erstellt, mit den Endprofilen, die Sie wählen. Sie kann danach in Module Draw geändert werden.</value>
+  </data>
+  <data name="ModuleHasDrawing" xml:space="preserve">
+    <value>Das Modul hat bereits eine Zeichnung.</value>
+  </data>
+  <data name="SelectEndProfileForEveryEnd" xml:space="preserve">
+    <value>Wählen Sie für jedes Ende ein Endprofil.</value>
+  </data>
+  <data name="ModuleDrawingNotCreated" xml:space="preserve">
+    <value>Die Zeichnung konnte nicht aus den Maßen des Moduls erstellt werden. Prüfen Sie die Maße und die Endprofile, oder zeichnen Sie das Modul in Module Draw.</value>
+  </data>
+  <data name="ModuleEnd" xml:space="preserve">
+    <value>Ende {0}</value>
+  </data>
+  <data name="UploadDrawing" xml:space="preserve">
+    <value>Zeichnung hochladen</value>
+  </data>
+  <data name="FileIsEmpty" xml:space="preserve">
+    <value>Die Datei ist leer. Speichern Sie sie erneut in der App, aus der sie stammt, und laden Sie sie noch einmal hoch.</value>
+  </data>
 </root>

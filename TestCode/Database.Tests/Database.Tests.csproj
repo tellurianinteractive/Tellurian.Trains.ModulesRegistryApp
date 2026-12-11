@@ -8,8 +8,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.SqlServer.DacFx" Version="170.6.60" />
-    <!-- DacFx 170.6.60 needs 4.84.2 when it retries a step of the deployment, but its dependencies bring 4.83.1 (2026-12-10). -->
-    <PackageReference Include="Microsoft.Identity.Client" Version="4.84.2" />
+    <!-- DacFx 170.6.60 needs at least 4.84.2 when it retries a step of the deployment, but its dependencies bring 4.83.1 (2026-12-10). -->
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.93.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.1" />
   </ItemGroup>

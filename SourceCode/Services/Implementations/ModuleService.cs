@@ -366,6 +366,20 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
     }
 
     /// <summary>
+    /// Of the modules <paramref name="moduleIds"/>, those the user may edit, and so may add or replace their drawings
+    /// (<c>MayEditModuleAsync</c>, as <see cref="DocumentService"/> checks on upload).
+    /// </summary>
+    public async Task<IReadOnlySet<int>> UserMayEditAsync(ClaimsPrincipal? principal, IEnumerable<int> moduleIds)
+    {
+        HashSet<int> result = [];
+        if (!principal.IsAuthenticated() || principal.IsReadOnly()) return result;
+        using var dbContext = Factory.CreateDbContext();
+        foreach (var id in moduleIds.Distinct())
+            if (await dbContext.MayEditModuleAsync(principal, id)) result.Add(id);
+        return result;
+    }
+
+    /// <summary>
     /// The drawing of a module (<see cref="ModuleDrawings"/>), for every signed-in user, with what the Registry owns or shares written
     /// into it (<see cref="ModuleDrawings.WithRegistryData"/>); null when the module has none.
     /// </summary>
@@ -380,8 +394,7 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
         if (module?.ModuleDrawingId is not int documentId) return null;
         var content = await dbContext.Documents.Where(d => d.Id == documentId).Select(d => d.Content).SingleOrDefaultAsync();
         if (content is null) return null;
-        var ownerNames = module.ModuleOwnerships.Any(mo => mo.OwnedShare > 0) ? module.ModuleOwnerships.OwnerNames() : null;
-        return (module, ModuleDrawings.WithRegistryData(content, module, ownerNames));
+        return (module, ModuleDrawings.WithRegistryData(content, module));
     }
 
     /// <summary>

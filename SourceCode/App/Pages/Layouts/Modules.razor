@@ -9,6 +9,8 @@
 @inject MeetingService MeetingService
 @inject LayoutParticipantService LayoutParticipantService
 @inject LayoutService LayoutService
+@inject ModuleService ModuleService
+@inject NavigationManager Navigator
 
 <PageHeading Label="@PageHeadingText" IconClass="@FontAwesome.Module" PageAction="PageAction.List" BackHref="@BackHref" />
 @if (LayoutParticipants is null)
@@ -76,10 +78,11 @@ else
                 }
                 @foreach (var layoutModule in participant.LayoutModules.OrderBy(lm => lm.Module.FullName))
                 {
-                    <tr>
+                    <tr id="@RowId(layoutModule)">
                         <td>
                             @layoutModule.FullNameAndConfiguration()
                             <span>
+                                <ModuleDrawingLink Module="layoutModule.Module" />
                                 <DocumentLink DocumentId="layoutModule.Module.DwgDrawingId" FileExtension="dwg" />
                                 <DocumentLink DocumentId="layoutModule.Module.SkpDrawingId" FileExtension="skp" />
                             </span>
@@ -94,6 +97,15 @@ else
                             @if (layoutModule.HasCargoCustomers())
                             {
                                 <AppButton Label="InternalWaybills" IconName="@FontAwesome.Waybills" Href="@WaybillsHref(layoutModule)" />
+                            }
+                            @if (MayEditModule.Contains(layoutModule.ModuleId))
+                            {
+                                @* Add or replace the Module Draw drawing; one can also be made from the module's measures while it has none. *@
+                                @if (layoutModule.Module.ModuleDrawingId is null)
+                                {
+                                    <AppButton Label="CreateDrawing" Href="@($"Modules/{layoutModule.ModuleId}/CreateDrawing".WithBack(SelfHref))" IconName="@FontAwesome.Drawing" />
+                                }
+                                <DocumentUploadForm FileExtension="@ModuleDrawings.FileExtension" DocumentedObject="layoutModule.Module" Label="ModuleDrawing" MaxFileSizeKb="500" ReturnHref="@($"{SelfHref}#{RowId(layoutModule)}")" IsCompact="true" />
                             }
                         </td>
                     </tr>
@@ -139,6 +151,8 @@ else
     [SupplyParameterFromQuery(Name = "modules")] private bool OnlyThoseWithModules { get; set; }
     [SupplyParameterFromQuery(Name = "places")] private bool OnlyThoseWithOperationsPlaces { get; set; }
     bool HasParticipantsFromDifferentCountries;
+    // The modules the user may edit, and so add or replace their Module Draw drawings.
+    IReadOnlySet<int> MayEditModule = new HashSet<int>();
 
     protected override async Task OnInitializedAsync()
     {
@@ -157,12 +171,16 @@ else
                 {
                     layoutModule.LayoutStation = LayoutStations.SingleOrDefault(ls => ls.Station.PrimaryModuleId == layoutModule.ModuleId);
                 }
+                MayEditModule = await ModuleService.UserMayEditAsync(Principal, LayoutModules.Select(lm => lm.ModuleId));
             }
             HasParticipantsFromDifferentCountries = LayoutParticipants!.Select(lp => lp.Person.CountryId).Distinct().Count() > 1;
         }
     }
     // The meeting's layouts for its organisers, otherwise the meeting's page (both static).
     string BackHref => Layout is null ? "Meetings/Index" : IsOrganiser ? $"Meetings/{Layout.MeetingId}/Layouts/Edit" : $"Meetings/{Layout.MeetingId}";
+    // Back here after an upload, with the filters, and to the module's row (RowId).
+    string SelfHref => Navigator.ToBaseRelativePath(Navigator.Uri).Split('#')[0];
+    static string RowId(LayoutModule layoutModule) => $"layout-module-{layoutModule.Id}";
     string PageHeadingText => $"{Localizer["RegisteredModules"]} {Layout?.DescriptionWithMeetingAndLayoutName()}";
     IEnumerable<object> SubItems(LayoutParticipant participant) => participant.LayoutModules.OrderBy(lm => lm.Module.FullName);
 

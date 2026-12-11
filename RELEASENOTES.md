@@ -1,6 +1,14 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.16
+Released 2026-12-11
+- A module without a drawing can get one made from its measures, with the end profiles you choose: *Create drawing* on the module's edit page and in a layout's modules.
+- The modules in a layout can get their Module Draw drawings uploaded or replaced right in the layout's modules list.
+- An uploaded module drawing gets the module's name, owners, owner prefix and number from the Registry, also when uploaded again. An owner without a FREMO prefix gets the one in the drawing.
+- The Module Draw icon is shown first among a module's drawings in the module lists.
+- A straight module no longer shows an angle of 0º in its description.
+- An empty file is reported as empty when uploaded.
 ## Release 2.1.15
 Released 2026-12-10
 - Security fix: a .NET library used for database connections is updated to fix a denial of service vulnerability (CVE-2026-128145).

@@ -3387,4 +3387,28 @@
   <data name="StillWorking" xml:space="preserve">
     <value>Det här tar längre tid än vanligt. Modulregistret arbetar fortfarande med det, vänta.</value>
   </data>
+  <data name="CreateDrawing" xml:space="preserve">
+    <value>Skapa ritning</value>
+  </data>
+  <data name="CreateDrawingInfo" xml:space="preserve">
+    <value>Ritningen görs av modulens mått i Modulregistret, med de ändprofiler du väljer. Den kan sedan ändras i Module Draw.</value>
+  </data>
+  <data name="ModuleHasDrawing" xml:space="preserve">
+    <value>Modulen har redan en ritning.</value>
+  </data>
+  <data name="SelectEndProfileForEveryEnd" xml:space="preserve">
+    <value>Välj en ändprofil för varje gavel.</value>
+  </data>
+  <data name="ModuleDrawingNotCreated" xml:space="preserve">
+    <value>Ritningen kunde inte göras av modulens mått. Kontrollera måtten och ändprofilerna, eller rita modulen i Module Draw.</value>
+  </data>
+  <data name="ModuleEnd" xml:space="preserve">
+    <value>Gavel {0}</value>
+  </data>
+  <data name="UploadDrawing" xml:space="preserve">
+    <value>Ladda upp ritning</value>
+  </data>
+  <data name="FileIsEmpty" xml:space="preserve">
+    <value>Filen är tom. Spara den igen i appen den kommer från och ladda upp den på nytt.</value>
+  </data>
 </root>

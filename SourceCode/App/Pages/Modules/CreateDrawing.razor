@@ -1,0 +1,87 @@
+@page "/Modules/{Id:int}/CreateDrawing"
+
+@attribute [Authorize(Policy = "User")]
+@* Creates the drawing of a module that has none, from the module's measures and the end profiles chosen here for its ends, with
+   Module Draw's auto-draw (ModuleDrawingCreationService, decided 2026-12-11). Only for those who may edit the module. A static
+   POST form; saved, it goes back to ?back= (the module's edit page or a layout's modules) with a one-time message. *@
+
+@inject IStringLocalizer<Strings> Localizer
+@inject NavigationManager Navigator
+@inject ModuleDrawingCreationService CreationService
+
+<PageHeading Label="CreateDrawing" ObjectName="@Data?.Module.FullName" IconClass="@FontAwesome.Drawing" BackHref="@BackHref" />
+
+@if (Data is null)
+{
+    <ActionMessage Label="NoRecordsToDisplay" AlertType="warning" />
+}
+else
+{
+    <p>@Data.Module.Description()</p>
+    <p>@Localizer["CreateDrawingInfo"]</p>
+    <form method="post" @formname="create-drawing" @onsubmit="CreateAsync" data-enhance>
+        <AntiforgeryToken />
+        @for (var i = 0; i < Data.Ends.Count; i++)
+        {
+            var end = Data.Ends[i];
+            var selected = SelectedId(i) ?? end.EndProfileId;
+            var id = $"end-{i}";
+            <div class="row g-2 mb-2 align-items-center">
+                <label class="col-sm-2 col-form-label" for="@id">@string.Format(Localizer["ModuleEnd"], end.Label)</label>
+                <div class="col-sm-6 col-xl-4">
+                    <select id="@id" name="EndProfileIds" class="form-select" required>
+                        <option value="" selected="@(selected is null)">@Localizer["Select"]…</option>
+                        @foreach (var profile in Data.EndProfiles)
+                        {
+                            <option value="@profile.Id" selected="@(profile.Id == selected)">@profile.Designation</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        }
+        <AppButton Label="CreateDrawing" IsSubmit="true" IconName="@FontAwesome.Drawing" AlwaysShowLabel="true" />
+    </form>
+    @if (Result is { IsSaved: false })
+    {
+        <ActionMessage Label="@Result.MessageKey" AlertType="stop" />
+        @if (Result.Notes.Count > 0)
+        {
+            <ul>
+                @foreach (var note in Result.Notes)
+                {
+                    <li>@note</li>
+                }
+            </ul>
+        }
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    /// <summary>The page the user came from: the module's edit page or a layout's modules; only an address within the app.</summary>
+    [SupplyParameterFromQuery(Name = BackHrefExtensions.QueryName)] private string? Back { get; set; }
+    /// <summary>The end profile chosen for each end, in the order of the ends.</summary>
+    [SupplyParameterFromForm(FormName = "create-drawing")] private string[]? EndProfileIds { get; set; }
+
+    ModuleDrawingCreationData? Data;
+    ModuleDrawingCreationResult? Result;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Data = await CreationService.GetAsync(await AuthenticationStateTask.GetClaimsPrincipalAsync(), Id);
+    }
+
+    async Task CreateAsync()
+    {
+        var principal = await AuthenticationStateTask.GetClaimsPrincipalAsync();
+        Result = await CreationService.CreateAsync(principal, Id, [.. (EndProfileIds ?? []).Select(id => int.TryParse(id, out var value) ? value : (int?)null)]);
+        if (!Result.IsSaved) return;
+        HttpContext.SetFlashMessage("Saved", FlashMessageLevel.Success);
+        Navigator.NavigateTo(BackHref);
+    }
+
+    int? SelectedId(int index) => EndProfileIds?.ElementAtOrDefault(index) is { } text && int.TryParse(text, out var id) ? id : null;
+    string BackHref => Back.AsLocalHref ?? $"Modules/{Id}/View";
+}

@@ -14,8 +14,10 @@
     <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="11.0.1" />
     <PackageReference Include="Tellurian.Localization" Version="2.0.0" />
-    <PackageReference Include="Tellurian.Trains.Models.Drawings" Version="1.2.1" />
-    <PackageReference Include="Tellurian.Trains.Models.Layouts" Version="1.2.1" />
+    <!-- Module Draw's auto-draw, GPL-3.0: creating a module's drawing from its measures (ModuleDrawingCreationService). -->
+    <PackageReference Include="Tellurian.Trains.Drawing.Model" Version="0.16.3" />
+    <PackageReference Include="Tellurian.Trains.Models.Drawings" Version="1.2.2" />
+    <PackageReference Include="Tellurian.Trains.Models.Layouts" Version="1.2.2" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Data.Api\Data.Api.csproj" />

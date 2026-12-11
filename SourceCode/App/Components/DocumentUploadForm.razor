@@ -7,7 +7,25 @@
    extension), so several uploads can be on one page. The file is read from the posted form and saved by DocumentService, which
    checks the user's rights and the size. Success is a one-time message and a redirect to ReturnHref; a failure is shown here. *@
 
-@if (MayUpload)
+@if (MayUpload && IsCompact)
+{
+    @* Only an upload button, for a table row: it opens the file picker, and the chosen file is uploaded at once (upload-on-choose.js).
+       Without JavaScript, a Save button is shown after it. No delete. A plain post, not enhanced, so the browser sends the file itself;
+       ReturnHref can end with the row's #id to come back to it. *@
+    <form method="post" enctype="multipart/form-data" @formname="@UploadFormName" @onsubmit="UploadAsync" class="d-inline-block noprint" style="margin-left: 4px">
+        <AntiforgeryToken />
+        <label class="btn btn-sm btn-info upload-button mb-0" title="@Heading">
+            <span class="@FontAwesome.Upload" /><span class="sm-hide">&nbsp;@Localizer[CompactLabel]&nbsp;</span>
+            <input type="file" name="@FileFieldName" accept="@Accept" class="visually-hidden" required aria-label="@Heading" data-upload-on-choose />
+        </label>
+        <noscript><button type="submit" class="btn btn-secondary btn-sm">@Localizer["Save"]</button></noscript>
+    </form>
+    @if (FailureMessage is not null)
+    {
+        <ActionMessage Label="@FailureMessage" AlertType="stop" />
+    }
+}
+else if (MayUpload)
 {
     <div class="row g-2 align-items-center mb-2">
         <div class="col-md-3">
@@ -46,6 +64,10 @@
     [Parameter, EditorRequired] public string? FileExtension { get; set; }
     [Parameter] public string? Label { get; set; }
     [Parameter] public int? MaxFileSizeKb { get; set; }
+    /// <summary>True gives only an upload button, for a table row, without delete and size text.</summary>
+    [Parameter] public bool IsCompact { get; set; }
+    /// <summary>With <see cref="IsCompact"/>: the resource key of the button's label.</summary>
+    [Parameter] public string CompactLabel { get; set; } = "UploadDrawing";
     /// <summary>Where to go after a successful upload or delete, normally the page itself.</summary>
     [Parameter, EditorRequired] public string ReturnHref { get; set; } = string.Empty;
 
@@ -65,9 +87,15 @@
     async Task UploadAsync()
     {
         var file = HttpContext?.Request.HasFormContentType == true ? HttpContext.Request.Form.Files.GetFile(FileFieldName) : null;
-        if (file is null || file.Length == 0)
+        if (file is null)
         {
             FailureMessage = Localizer["SelectFile"];
+            return;
+        }
+        if (file.Length == 0)
+        {
+            // A chosen file without content, such as one an app failed to save; not the same as no file chosen.
+            FailureMessage = Localizer["FileIsEmpty"];
             return;
         }
         var principal = await AuthenticationStateTask.GetClaimsPrincipalAsync();

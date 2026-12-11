@@ -1,0 +1,11 @@
+@* Module Draw's icon, linking to the module's drawing page (Pages/Modules/Drawing.razor), when the module has a Module Draw drawing. *@
+@inject IStringLocalizer<Strings> Localizer
+
+@if (Module?.ModuleDrawingId is not null)
+{
+    <a href="@($"Modules/{Module.Id}/Drawing")" title="@Localizer["ModuleDrawing"]"><img src="images/moduledraw.svg" class="icon" alt="@Localizer["ModuleDrawing"]" /></a>
+}
+
+@code {
+    [Parameter] public Module? Module { get; set; }
+}

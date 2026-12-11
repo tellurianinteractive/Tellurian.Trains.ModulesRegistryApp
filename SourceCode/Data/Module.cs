@@ -173,8 +173,8 @@ public static class ModuleExtensions
         return new(text.ToString());
     }
 
-    private static bool IsCurve(this Module me) => me.Angle.HasValue;
-    private static bool IsStraight(this Module me) => !me.Angle.HasValue;
+    private static bool IsCurve(this Module me) => me.Angle is not null and not 0;
+    private static bool IsStraight(this Module me) => me.Angle is null or 0;
     private static bool IsOperationsPlace(this Module me) => me.Station is not null && me.Station.PrimaryModuleId == me.Id;
 
     public static Module Clone(this Module me) =>
@@ -321,6 +321,29 @@ public static class ModuleExtensionsForFremoName
         }
         return null;
     }
+
+    /// <summary>
+    /// The module's first owner with a share, the one whose prefix marks it: assistants, who have no share, are not. The owners must be
+    /// loaded.
+    /// </summary>
+    public static ModuleOwnership? PrincipalOwner(this Module me) =>
+        me.ModuleOwnerships?.Where(mo => mo.OwnedShare > 0).OrderBy(mo => mo.Id).FirstOrDefault();
+
+    /// <summary>
+    /// The letters the module's principal owner marks modules with: a person's FREMO owner signature, or a group's short name; null when
+    /// there is none. The owners must be loaded with their person and group.
+    /// </summary>
+    public static string? OwnerPrefix(this Module me) =>
+        me.PrincipalOwner() switch
+        {
+            { Person: { } person } => person.FremoOwnerSignature.OrNullIfEmpty,
+            { Group: { } group } => group.ShortName.OrNullIfEmpty,
+            _ => null,
+        };
+
+    /// <summary>True when the module's number and prefix are a FREMO module name: its principal owner is a person with a FREMO owner signature.</summary>
+    public static bool HasFremoDesignation(this Module me) =>
+        me.FremoNumber.HasValue && me.PrincipalOwner()?.Person?.FremoOwnerSignature.OrNullIfEmpty is not null;
 
     public static bool HasAnyFremoName(this IEnumerable<Module>? modules) =>
         modules?.Any(m => m.FremoNumber.HasValue && m.ModuleOwnerships.Any(mo => (mo.Person?.FremoOwnerSignature.HasValue == true) || (mo.Group?.ShortName.HasValue == true))) == true;

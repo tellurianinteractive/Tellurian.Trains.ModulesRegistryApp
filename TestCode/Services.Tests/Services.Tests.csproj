@@ -34,6 +34,10 @@
     <None Update="Test data\straight-1200.module.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!-- A single track FREMO end profile from Module Draw's end-profiles, with plate and track, for creating module drawings. -->
+    <None Update="Test data\FREMO-1A00.endprofile.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Using Include="Tellurian.Utilities" />

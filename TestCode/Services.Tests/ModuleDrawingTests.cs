@@ -61,12 +61,12 @@ public sealed class ModuleDrawingTests
         _factory = new SqliteDbContextFactory();
         await _factory.SeedAsync(new Country { Id = Sweden, EnglishName = "Sweden", DomainSuffix = "se", Languages = "sv" });
         await _factory.SeedAsync(
-            new Person { Id = OwnerId, CountryId = Sweden, FirstName = "Anna", LastName = "Ägare", CityName = "Växjö" },
+            new Person { Id = OwnerId, CountryId = Sweden, FirstName = "Anna", LastName = "Ägare", CityName = "Växjö", FremoOwnerSignature = "AÄ" },
             new Person { Id = OtherId, CountryId = Sweden, FirstName = "Bo", LastName = "Annan", CityName = "Växjö" });
         await _factory.SeedAsync(new Scale { Id = 1, ShortName = "H0", Denominator = 87 });
         await _factory.SeedAsync(new ModuleStandard { Id = 1, ShortName = "FREMO H0-RE", ScaleId = 1, TrackSystem = "Track", PreferredTheme = "Europe" });
         await _factory.SeedAsync(
-            new Module { Id = ModuleId, FullName = "Tellby", ScaleId = 1, StandardId = 1, ModuleOwnerships = [new ModuleOwnership { PersonId = OwnerId, OwnedShare = 1 }] },
+            new Module { Id = ModuleId, FullName = "Tellby", FremoNumber = 12, ScaleId = 1, StandardId = 1, ModuleOwnerships = [new ModuleOwnership { PersonId = OwnerId, OwnedShare = 1 }] },
             new Module { Id = OtherModuleId, FullName = "Other", ScaleId = 1, StandardId = 1, ModuleOwnerships = [new ModuleOwnership { PersonId = OtherId, OwnedShare = 1 }] });
     }
 
@@ -97,10 +97,20 @@ public sealed class ModuleDrawingTests
 
     private static Module Registered => new() { Id = ModuleId, FullName = "Tellby", SpeedLimit = 60, IsStandAlone = false, FunctionalState = 2 };
 
+    private static Module RegisteredWithOwner
+    {
+        get
+        {
+            var module = Registered;
+            module.ModuleOwnerships = [new ModuleOwnership { OwnedShare = 1, Module = module, Person = new Person { FirstName = "Anna", LastName = "Ägare" } }];
+            return module;
+        }
+    }
+
     [TestMethod]
     public void TheRegistrysDataIsWrittenIntoTheFile()
     {
-        var module = Read(ModuleDrawings.WithRegistryData(ModuleFile(), Registered, "Anna Ägare"));
+        var module = Read(ModuleDrawings.WithRegistryData(ModuleFile(), RegisteredWithOwner));
 
         Assert.AreEqual(ModuleId, ExternalReferences.ModuleRegistryId(module.ExternalReferences, ExternalReferences.ModuleId));
         Assert.AreEqual("Anna Ägare", module.ModuleOwners);
@@ -113,17 +123,16 @@ public sealed class ModuleDrawingTests
     [TestMethod]
     public void ASharedValueTheRegistryLacksKeepsTheDrawings()
     {
-        var module = Read(ModuleDrawings.WithRegistryData(ModuleFile(edit: m => { m.PackageLabel = "Tellby package"; m.ModuleOwners = "Drawn owner"; }), Registered, null));
+        var module = Read(ModuleDrawings.WithRegistryData(ModuleFile(edit: m => m.PackageLabel = "Tellby package"), Registered));
 
         Assert.AreEqual("Tellby package", module.PackageLabel);
-        Assert.AreEqual("Drawn owner", module.ModuleOwners);
     }
 
     [TestMethod]
     public void AFileThatCantBeReadIsGivenAsStored()
     {
         byte[] content = [1, 2, 3];
-        Assert.AreSequenceEqual(content, ModuleDrawings.WithRegistryData(content, Registered, "Anna Ägare"));
+        Assert.AreSequenceEqual(content, ModuleDrawings.WithRegistryData(content, RegisteredWithOwner));
     }
 
     [TestMethod]
@@ -239,6 +248,127 @@ public sealed class ModuleDrawingTests
         Assert.AreEqual(2, module.NumberOfThroughTracks);
         Assert.AreEqual("Tellby package", module.PackageLabel);
         Assert.AreEqual("Tellby", module.FullName, "The Registry's name stays.");
+    }
+
+    [TestMethod]
+    public async Task AnUploadedDrawingIsStoredWithTheRegistrysOwnersNameAndNumber()
+    {
+        var file = ModuleFile(edit: m => { m.Prefix = "XX"; m.Number = 99; m.ModuleOwners = "Drawn owner"; });
+        var (_, _, document) = await Documents.SaveAsync(Owner, new FakeFile(file), new Module { Id = ModuleId }, ModuleDrawings.FileExtension, 100_000);
+
+        var stored = Read((await _factory.FindAsync<Document>(document!.Id))!.Content);
+        Assert.AreEqual("AÄ", stored.Prefix);
+        Assert.AreEqual(12, stored.Number);
+        Assert.IsTrue(stored.HasFremoDesignation);
+        Assert.AreEqual("Anna Ägare", stored.ModuleOwners);
+        Assert.AreEqual("Tellby", stored.Name);
+        Assert.AreEqual(ModuleId, ExternalReferences.ModuleRegistryId(stored.ExternalReferences, ExternalReferences.ModuleId));
+    }
+
+    [TestMethod]
+    public void AGroupsShortNameIsThePrefix()
+    {
+        var module = Registered;
+        module.FremoNumber = 3;
+        module.ModuleOwnerships = [new ModuleOwnership { OwnedShare = 1, Module = module, Group = new Group { ShortName = "MC", FullName = "Module Club" } }];
+
+        var drawn = Read(ModuleDrawings.WithRegistryData(ModuleFile(edit: m => m.Prefix = "XX"), module));
+
+        Assert.AreEqual("MC", drawn.Prefix);
+        Assert.AreEqual(3, drawn.Number);
+        Assert.IsFalse(drawn.HasFremoDesignation, "Only a person's signature is a FREMO prefix.");
+    }
+
+    [TestMethod]
+    public void TheRegistryIsAuthoritativeForTheIdentityAlsoWhenItHasNone()
+    {
+        var drawn = Read(ModuleDrawings.WithRegistryData(ModuleFile(edit: m => { m.Prefix = "XX"; m.Number = 99; m.HasFremoDesignation = true; m.ModuleOwners = "Drawn owner"; }), Registered));
+
+        Assert.IsNull(drawn.Prefix);
+        Assert.IsNull(drawn.Number);
+        Assert.IsFalse(drawn.HasFremoDesignation);
+        Assert.IsNull(drawn.ModuleOwners);
+        Assert.AreEqual("Tellby", drawn.Name);
+    }
+
+    [TestMethod]
+    public async Task AReuploadedDrawingIsStoredWithTheRegistrysOwnersNameAndNumber()
+    {
+        await Documents.SaveAsync(Owner, new FakeFile(ModuleFile()), new Module { Id = ModuleId }, ModuleDrawings.FileExtension, 100_000);
+        var file = ModuleFile(edit: m => { m.Name = "Renamed"; m.Prefix = "XX"; m.Number = 99; m.ModuleOwners = "Drawn owner"; });
+
+        var (count, _, document) = await Documents.SaveAsync(Owner, new FakeFile(file), new Module { Id = ModuleId }, ModuleDrawings.FileExtension, 100_000);
+
+        Assert.AreEqual(1, Math.Sign(count));
+        var stored = Read((await _factory.FindAsync<Document>(document!.Id))!.Content);
+        Assert.AreEqual(("Tellby", "AÄ", (int?)12, "Anna Ägare"), (stored.Name, stored.Prefix, stored.Number, stored.ModuleOwners));
+    }
+
+    [TestMethod]
+    public async Task AReuploadThroughTheApiIsStoredWithTheRegistrysOwnersNameAndNumber()
+    {
+        Assert.AreEqual(ModuleDrawingUploadStatus.Saved, (await Documents.SaveModuleDrawingAsync(Owner, ModuleId, ModuleFile(edit: m => m.Revision = 1))).Status);
+        var file = ModuleFile(edit: m => { m.Revision = 2; m.Name = "Renamed"; m.Prefix = "XX"; m.Number = 99; m.ModuleOwners = "Drawn owner"; });
+
+        Assert.AreEqual(ModuleDrawingUploadStatus.Saved, (await Documents.SaveModuleDrawingAsync(Owner, ModuleId, file)).Status);
+
+        var documentId = (await _factory.FindAsync<Module>(ModuleId))!.ModuleDrawingId!.Value;
+        var stored = Read((await _factory.FindAsync<Document>(documentId))!.Content);
+        Assert.AreEqual(("Tellby", "AÄ", (int?)12, "Anna Ägare"), (stored.Name, stored.Prefix, stored.Number, stored.ModuleOwners));
+    }
+
+    private async Task SetPrefixAsync(int personId, string? prefix)
+    {
+        using var dbContext = _factory.CreateDbContext();
+        var person = (await dbContext.People.FindAsync(personId))!;
+        person.FremoOwnerSignature = prefix;
+        await dbContext.SaveChangesAsync();
+    }
+
+    private async Task<string?> PrefixAsync(int personId) => (await _factory.FindAsync<Person>(personId))!.FremoOwnerSignature;
+
+    [TestMethod]
+    public async Task AnOwnerWithoutPrefixGetsTheDrawings()
+    {
+        await SetPrefixAsync(OwnerId, null);
+
+        var (_, _, document) = await Documents.SaveAsync(Owner, new FakeFile(ModuleFile(edit: m => m.Prefix = " SF ")), new Module { Id = ModuleId }, ModuleDrawings.FileExtension, 100_000);
+
+        Assert.AreEqual("SF", await PrefixAsync(OwnerId));
+        Assert.AreEqual("SF", Read((await _factory.FindAsync<Document>(document!.Id))!.Content).Prefix);
+    }
+
+    [TestMethod]
+    public async Task AnOwnersPrefixIsNotChangedByTheDrawings()
+    {
+        await Documents.SaveAsync(Owner, new FakeFile(ModuleFile(edit: m => m.Prefix = "XX")), new Module { Id = ModuleId }, ModuleDrawings.FileExtension, 100_000);
+
+        Assert.AreEqual("AÄ", await PrefixAsync(OwnerId));
+    }
+
+    [TestMethod]
+    public async Task APrefixAnotherPersonHasIsNotTaken()
+    {
+        await SetPrefixAsync(OwnerId, null);
+        await SetPrefixAsync(OtherId, "BA");
+
+        var (_, _, document) = await Documents.SaveAsync(Owner, new FakeFile(ModuleFile(edit: m => m.Prefix = "BA")), new Module { Id = ModuleId }, ModuleDrawings.FileExtension, 100_000);
+
+        Assert.IsNull(await PrefixAsync(OwnerId));
+        Assert.IsNull(Read((await _factory.FindAsync<Document>(document!.Id))!.Content).Prefix);
+    }
+
+    [TestMethod]
+    public async Task DrawingsAreAddedAndReplacedOnlyForModulesTheUserMayEdit()
+    {
+        int[] ids = [ModuleId, OtherModuleId];
+        CollectionAssert.AreEquivalent(new[] { ModuleId }, (await Modules.UserMayEditAsync(Owner, ids)).ToArray());
+        CollectionAssert.AreEquivalent(new[] { OtherModuleId }, (await Modules.UserMayEditAsync(Other, ids)).ToArray());
+
+        await Documents.SaveAsync(Owner, new FakeFile(ModuleFile()), new Module { Id = ModuleId }, ModuleDrawings.FileExtension, 100_000);
+
+        CollectionAssert.AreEquivalent(new[] { ModuleId }, (await Modules.UserMayEditAsync(Owner, ids)).ToArray(), "Also with a drawing, to replace it.");
+        Assert.IsEmpty(await Modules.UserMayEditAsync(null, ids));
     }
 
     [TestMethod]

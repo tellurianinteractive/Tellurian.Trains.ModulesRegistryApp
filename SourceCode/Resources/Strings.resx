@@ -3387,4 +3387,28 @@
   <data name="StillWorking" xml:space="preserve">
     <value>This is taking longer than usual. The Module Registry is still working on it, please wait.</value>
   </data>
+  <data name="CreateDrawing" xml:space="preserve">
+    <value>Create drawing</value>
+  </data>
+  <data name="CreateDrawingInfo" xml:space="preserve">
+    <value>The drawing is made from the module's measures in the Module Registry, with the end profiles you choose. It can be changed in Module Draw afterwards.</value>
+  </data>
+  <data name="ModuleHasDrawing" xml:space="preserve">
+    <value>The module already has a drawing.</value>
+  </data>
+  <data name="SelectEndProfileForEveryEnd" xml:space="preserve">
+    <value>Select an end profile for every end.</value>
+  </data>
+  <data name="ModuleDrawingNotCreated" xml:space="preserve">
+    <value>The drawing could not be made from the module's measures. Check the measures and the end profiles, or draw the module in Module Draw.</value>
+  </data>
+  <data name="ModuleEnd" xml:space="preserve">
+    <value>End {0}</value>
+  </data>
+  <data name="UploadDrawing" xml:space="preserve">
+    <value>Upload drawing</value>
+  </data>
+  <data name="FileIsEmpty" xml:space="preserve">
+    <value>The file is empty. Save it again in the app it comes from and upload it once more.</value>
+  </data>
 </root>
