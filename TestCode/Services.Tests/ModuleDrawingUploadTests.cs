@@ -72,6 +72,19 @@ public sealed class ModuleDrawingUploadTests
     [TestCleanup]
     public void Cleanup() => _factory.Dispose();
 
+    // As a station built as several modules: an end joining the next module without an end profile (Models 1.3.0).
+    [TestMethod]
+    public async Task ADrawingWithAnExitWithoutEndProfileIsSaved()
+    {
+        var file = System.Text.Json.Nodes.JsonNode.Parse(ModuleFile())!;
+        var exits = file["content"]!["module"]!["drawing"]!["exits"]!.AsArray();
+        Assert.IsTrue(exits[1]!.AsObject().Remove("endProfile"));
+
+        var result = await Documents.SaveModuleDrawingAsync(Owner, ModuleId, Encoding.UTF8.GetBytes(file.ToJsonString()));
+
+        Assert.AreEqual(ModuleDrawingUploadStatus.Saved, result.Status, result.MessageKey);
+    }
+
     [TestMethod]
     public async Task ADrawingWithEndProfilesTheRegistryLacksIsSaved()
     {
