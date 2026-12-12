@@ -31,6 +31,28 @@ public partial class PublishedContentTests
         Assert.IsEmpty(missing, $"Add a CopyToOutputDirectory entry in App.csproj for: {string.Join(", ", missing)}");
     }
 
+    /// <summary>
+    /// Every content text exists in all fully supported languages and is copied to the output, except the Terms of Use, which
+    /// must not be translated.
+    /// </summary>
+    [TestMethod]
+    public void AllContentIsTranslated()
+    {
+        var markdownDirectory = Path.Combine(AppContext.BaseDirectory, "Content", "Markdown");
+        var masters = Directory.EnumerateFiles(Path.Combine(RepositoryRoot().FullName, "SourceCode", "App", "Content", "Markdown"), "*.md", SearchOption.AllDirectories)
+            .Where(file => !Path.GetFileNameWithoutExtension(file).Contains('.') && Path.GetFileName(file) != "TermsOfUse.md")
+            .Select(file => Path.GetRelativePath(Path.Combine(RepositoryRoot().FullName, "SourceCode", "App", "Content", "Markdown"), file)[..^3])
+            .ToList();
+        Assert.IsNotEmpty(masters);
+
+        var missing = masters
+            .SelectMany(name => (string[])[$"{name}.md", $"{name}.de.md", $"{name}.da.md", $"{name}.sv.md", $"{name}.nb.md"])
+            .Where(file => !File.Exists(Path.Combine(markdownDirectory, file)))
+            .ToList();
+
+        Assert.IsEmpty(missing, $"Not translated, or without a CopyToOutputDirectory entry in App.csproj: {string.Join(", ", missing)}");
+    }
+
     [GeneratedRegex(@"Content/(?<name>[A-Za-z0-9\-]+)")]
     private static partial Regex ContentLinkRegex();
 

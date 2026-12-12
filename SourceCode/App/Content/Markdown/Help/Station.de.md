@@ -8,7 +8,7 @@ Die Signatur sollte eine Station auf einer Anlage vollständig identifizieren.
 - **Ist Schattenbahnhof?** sollte angekreuzt werden, wenn ein Bahnhof die Außenwelt für die Anlage darstellt.
 #### Gleise
 Du musst lediglich alle Gleise hinzufügen, die für fahrplanmäßige Züge verfügbar sein sollen.
-Diese sollten als **Ist geplant?** markiert sein. Füge weitere Gleise nur für Deinen eigenen Bedarf hinzu, sie sind für die Fahrplanplanung nicht erforderlich.
+Wähle für sie eine andere **Richtung** als *Nicht geplant*. Füge weitere Gleise nur für Deinen eigenen Bedarf hinzu, sie sind für die Fahrplanplanung nicht erforderlich.
 Beachte auch, dass Frachtkunden **nicht** mit einem Gleis verknüpft sind, sodass Du zu diesem Zweck keine Gleise hinzufügen musst.
 - **Reihenfolge** wird verwendet, um die Gleise in verschiedenen Berichten zu sortieren,
 zum Beispiel im grafischen Fahrplan.

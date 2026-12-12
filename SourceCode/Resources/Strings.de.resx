@@ -1243,7 +1243,7 @@
     <value>Ist Durchgangsgleis?</value>
   </data>
   <data name="IsTurntable" xml:space="preserve">
-    <value>Ist Wendepunkt?</value>
+    <value>Ist Drehscheibe?</value>
   </data>
   <data name="IsUnavailable" xml:space="preserve">
     <value>Ist nicht verfügbar?</value>
@@ -1843,7 +1843,7 @@
     <value>Anderer Signatur</value>
   </data>
   <data name="OtherTrackOrArea" xml:space="preserve">
-    <value>Anderer Spür Nr. oder Ladefläche</value>
+    <value>Andere Spur Nr. oder Ladefläche</value>
   </data>
   <data name="OtherUptoYear" xml:space="preserve">
     <value>Sonst. zum Jahr</value>
@@ -1870,7 +1870,7 @@
     <value>Box</value>
   </data>
   <data name="PackageLabel" xml:space="preserve">
-    <value>Box Markirung</value>
+    <value>Box-Markierung</value>
   </data>
   <data name="PackagingUnit" xml:space="preserve">
     <value>Packungseinheit</value>
@@ -2098,7 +2098,7 @@
     <value>Angemeldete Module</value>
   </data>
   <data name="RegisterModules" xml:space="preserve">
-    <value>Module angemelden</value>
+    <value>Module anmelden</value>
   </data>
   <data name="RegisterOrModifyParticipation" xml:space="preserve">
     <value>Teilnahme anmelden oder ändern</value>

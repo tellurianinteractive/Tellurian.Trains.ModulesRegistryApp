@@ -53,13 +53,15 @@ You can control who can view your module and station data:
 >In all cases, only you and any *data administrator* in groups that you are a member of can modify data for your module/station. 
 >When you submit a module to a meeting, the organising group's *data administrator* can also modify data for your module/station. 
 
-#### Exits
-Each end plate of a module represents an *exit*.
-Most modules only have two *exits*, for example line-modules; you will have one in each direction: *east* and *west*.
-When the track ends on the module, you add only one exit.
+#### Drawings
+Under **Upload documents** on the module's edit page, you can add drawings of the module:
+- **Module drawing** is a drawing from *Module Draw*. If the module has none, **Create drawing** makes one from the module's measures,
+with the end profiles you choose. You can change it in *Module Draw* afterwards.
+- **Drawing** is a drawing in DWG-format. Users with special access can also upload one in SketchUp-format.
 
-When specifying exits for *station modules* you must imagine that you stand at the operation place and have the module to the north of you.
-Then *west* exits will be the ones to the *left* and the *east* exits will be the ones to the right.
-You may have several *exits* in each direction.
-These directions become extra important when you later specify *station track* directions.
+#### Exits and directions
+Each end plate of a module represents an *exit*. You don't enter exits in the form: they are those in the module's drawing from *Module Draw*.
 
+For the directions of *station modules*, imagine that you stand at the operation place and have the module to the north of you.
+Then *west* is to the *left* and *east* is to the *right*.
+These directions are important when you specify the directions of *station tracks*.

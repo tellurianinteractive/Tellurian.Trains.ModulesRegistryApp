@@ -20,7 +20,8 @@ public sealed class ContentTools(ContentSearchService contentSearch)
     [Description(
         "Searches the Module Registry's help texts and articles, for example about registering modules, stations, freight customers, " +
         "waybills or module meetings. Returns the matching sections, best first, with the page id, the section heading and an excerpt. " +
-        "Read the whole page with get_content_page.")]
+        "Use the few words that matter, such as 'register module meeting', and read the whole page with get_content_page before answering: the excerpt is only a part. " +
+        "When nothing fits, try other words, or English words with the language en.")]
     public Task<IReadOnlyList<ContentSearchHit>> SearchContentAsync(
         [Description("Words to search for, in the same language as the language parameter.")] string query,
         [Description(LanguageDescription)] string? language = null,

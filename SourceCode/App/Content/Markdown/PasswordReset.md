@@ -1,4 +1,4 @@
-﻿If you have forgotten your password, you can reset it here.
+﻿If you have forgotten your password, you can reset it under **User settings** in the menu, when you are not logged in.
 Enter your email address and click *Send*.
 We will send you an email with a link to reset your password.
 * Enter the **same email address** that you use to login.

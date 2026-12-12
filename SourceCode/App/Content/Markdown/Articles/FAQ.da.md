@@ -13,7 +13,7 @@ Hvis du af en eller anden grund ikke kan logge ind, er her nogle råd:
 1. Først og fremmest skal du inviteres til at kunne oprette en konto og logge ind.
 2. Du skal tillade cookies fra https://moduleregistry.azurewebsites.net/.
 3. Du skal indtaste adgangskoden nøjagtigt som du indtastede den, inklusive store og små bogstaver.
-4. Du kan prøve at oprette en ny adgangskode. Det finder du under **Indstillinger**.
+4. Hvis du har glemt din adgangskode, kan du nulstille den under **Brugerindstillinger** i menuen. Du behøver ikke at være logget ind.
 
 ### Jeg vil oprette fragtbreve mellem stationer
 Bare klik på *Opdater* for den fragtkunde, du ønsker fragtbreve for.

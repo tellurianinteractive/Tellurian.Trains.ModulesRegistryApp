@@ -59,7 +59,8 @@ Klikk på **?** øverst til høyre på siden for å se hjelpeinstruksjoner.
 Har du en stasjonsmodul eller en annen driftsplassmodul, også forgreninger, legger du først inn moduldelen, deretter lager du en *driftsplass* som
 refererer til den modulen. Enhver modul med en eller annen funksjon eller der tid registreres, blir vanligvis sett på som en *driftsplass*.
 
-Du kan laste opp tegninger i DWG-format for din modul, og et PDF-dokument med driftsdokumentasjon for stasjonen din.
+Du kan laste opp en tegning fra *Module Draw* eller i DWG-format for modulen din, og et PDF-dokument med driftsdokumentasjon for stasjonen din.
+Hvis modulen din ikke har en tegning fra *Module Draw*, lager **Lag tegning** på modulens redigeringsside en ut fra modulens mål.
 Dokumentasjonen skal være et supplement til dataene du legger inn, så unngå å skrive ting du kan legge inn som data.
 Under inntasting av moduler og stasjoner vil du lære om alle data som er mulig å legge inn.
 Mange elementer er rullegardiner med forhåndsdefinerte verdier, andre er avmerkingsbokser og noen få oppføringer er fritekst.

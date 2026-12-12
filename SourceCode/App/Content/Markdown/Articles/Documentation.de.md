@@ -5,6 +5,7 @@ Diese Seite gibt einen Überblick über die verschiedenen Arten der verfügbaren
 ## Einführungsartikel
 
 - [**Erste Schritte**](Content/Articles-GetStarted) ist eine kurze Anleitung zu den Schritten, um alle Funktionen des Modulregisters zu verwenden.
+- [**Wie mache ich...?**](Content/Articles-HowTo) gibt Schritt-für-Schritt-Anleitungen für häufige Aufgaben.
 - [**FAQ**](Content/Articles-FAQ) beantwortet einige Deiner Fragen zum Modulregister.
 
 ## Richtlinien für die Eingabe von Daten

@@ -1,4 +1,5 @@
-﻿- I øjeblikket har du kun tilladelse til at ændre din **e-mailadresse** og din **bopælsby**.
+﻿- Under **Brugerindstillinger** i menuen kan du ændre din **e-mailadresse**, din **bopælsby** og **særlig kost**.
+Du kan indtaste dit **FREMO-modulpræfiks**, hvis du ikke har et.
 Kontakt din *landeadministrator* for at ændre dine andre indstillinger.
 
 - Du kan indtaste mere end én **e-mailadresse**, hver adskilt af et semikolon.

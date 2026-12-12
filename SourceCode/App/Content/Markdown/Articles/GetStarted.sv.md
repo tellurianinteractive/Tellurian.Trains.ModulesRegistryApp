@@ -13,8 +13,8 @@ Applikationen integrerar nästan alla aspekter av modulhantering utom
 tidtabellsplaneringen:
 - **Moduler** kan specificeras i detalj och dokumentation och ritningar kan laddas upp.
 Moduler kan vara samägda av flera personer eller en grupp och äganderätten kan överlåtas.
-- **Stationer** kan specificeras med nästan alla driftsaspekter: spår, fraktkunder och lastflödet.
-Fraktsedlar kan hanteras för varje fraktkund.
+- **Stationer** kan specificeras med nästan alla driftsaspekter: spår, godskunder och lastflödet.
+Fraktsedlar kan hanteras för varje godskund.
 - **Samarbete** är inbyggt i applikationen. Moduler kan administreras av gruppmedlemmar på uppdrag av personer
 som av någon anledning inte vill göra det själva.
 Användare kan registrera sig för deltagande i modulträffar, välja bana och registrera moduler.
@@ -59,16 +59,17 @@ Klicka på **?** längst upp till höger på sidan för att se hjälpinstruktion
 Om du har en stations- eller driftplatsmodul, även förgreningar, lägger du först in moduldelen och skapar sedan en *driftplats* som
 hänvisar till den modulen. Varje modul med någon funktion eller där passertider behövs betraktas vanligtvis som en *driftplats*.
 
-Du kan ladda upp ritningar i DWG-format för din modul, och ett PDF-dokument med driftdokumentation för din station.
+Du kan ladda upp en ritning från *Module Draw* eller i DWG-format för din modul, och ett PDF-dokument med driftdokumentation för din station.
+Om din modul inte har någon ritning från *Module Draw* gör **Skapa ritning** på modulens redigeringssida en av modulens mått.
 Dokumentationen ska vara ett komplement till den data du anger, så undvik att skriva saker som du kan ange som data.
 Under inmatningen av dina moduler och stationer kommer du att lära dig om all data som är möjlig att mata in.
 Många objekt är rullgardinsmenyer med fördefinierade värden, andra är kryssrutor och några få poster är fritext.
 
-### Lägg till fraktkunder
+### Lägg till godskunder
 Gods är en viktig del av att köra tåg på en modulträff. Frakter beskrivs med fraktsedlar,
-och för att skapa fraktsedlar måste du lägga till fraktkunder på din station.
-För varje fraktkund kan du ange vilka varor de skickar och/eller tar emot och i vilka kvantiteter.
-Uppgifterna du anger används sedan för att skapa matchande fraktsedlar med fraktkunder på andra stationer.
+och för att skapa fraktsedlar måste du lägga till godskunder på din station.
+För varje godskund kan du ange vilka varor de skickar och/eller tar emot och i vilka kvantiteter.
+Uppgifterna du anger används sedan för att skapa matchande fraktsedlar med godskunder på andra stationer.
 
 ### Registrera dig till en modulträff
 Du kan välja en modulträff och anmäla ditt deltagande och valfritt även registrera några eller alla
