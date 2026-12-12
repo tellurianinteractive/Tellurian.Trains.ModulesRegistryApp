@@ -1,4 +1,5 @@
-﻿- Derzeit kannst Du nur Deine **E-Mail-Adresse** und Deinen **Wohnort** ändern.
+﻿- Unter **Benutzereinstellungen** im Menü kannst Du Deine **E-Mail-Adresse**, Deinen **Wohnort** und Deine **Ernährungseinschränkungen** ändern.
+Du kannst Dein **FREMO-Modulpräfix** eingeben, wenn Du noch keines hast.
 Wende Dich an Deinen *Landesadministrator*, um Deine anderen Einstellungen zu ändern.
 
 - Du kannst mehr als eine **E-Mail-Adresse** eingeben, die jeweils durch ein Semikolon getrennt sind.

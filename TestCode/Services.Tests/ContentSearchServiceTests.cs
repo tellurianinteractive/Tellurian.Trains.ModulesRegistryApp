@@ -136,6 +136,40 @@ public sealed class ContentSearchServiceTests
     }
 
     [TestMethod]
+    public async Task FillerWordsAreNotSearchedFor()
+    {
+        CreateFile("Help/Filler.md", "# Filler\nHow do I do it? How can I do it? I can do it.");
+
+        var actual = await Target().SearchAsync("How do I print waybills?", "en");
+
+        Assert.AreEqual("Waybills", actual[0].Section);
+        Assert.DoesNotContain("Help/Filler", actual.Select(h => h.PageId));
+    }
+
+    [TestMethod]
+    [DataRow("tracks", "en", "Help/Station")]
+    [DataRow("track", "en", "Help/Station")]
+    [DataRow("modulbyggaren", "sv", "Articles/FAQ")]
+    [DataRow("träffar", "sv", "About")]
+    public async Task OtherFormsAndCompoundsAreFound(string query, string language, string pageId)
+    {
+        var actual = await Target().SearchAsync(query, language);
+
+        Assert.Contains(pageId, actual.Select(h => h.PageId));
+    }
+
+    [TestMethod]
+    public async Task LongSectionDoesNotWinByItsLength()
+    {
+        CreateFile("Help/Long.md", "# Long\n" + string.Join(' ', Enumerable.Repeat("Some filler text about a turntable and other things in general.", 5)) + string.Join(' ', Enumerable.Repeat("filler", 500)));
+        CreateFile("Help/Turntable.md", "# Turntable\nHow the turntable is used.");
+
+        var actual = await Target().SearchAsync("turntable", "en");
+
+        Assert.AreEqual("Help/Turntable", actual[0].PageId);
+    }
+
+    [TestMethod]
     public async Task LongSectionIsShortenedAroundTheWord()
     {
         CreateFile("Help/Long.md", "# Long\n" + string.Join(' ', Enumerable.Repeat("filler", 100)) + " turntable " + string.Join(' ', Enumerable.Repeat("filler", 100)));

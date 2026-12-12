@@ -1,4 +1,5 @@
-﻿- Foreløpig har du kun lov til å endre **e-postadressen** og **poststedet din**.
+﻿- Under **Brukerinnstillinger** i menyen kan du endre **e-postadressen**, **poststedet** ditt og **spesialkost**.
+Du kan skrive inn ditt **FREMO moduleprefix** hvis du ikke har et.
 Kontakt din *landsadministrator* for å endre de andre innstillingene dine.
 
 - Du kan skrive inn mer enn én **e-postadresse**, hver atskilt med semikolon.

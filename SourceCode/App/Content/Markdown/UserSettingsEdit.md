@@ -1,4 +1,5 @@
-﻿- Currently, you are only permitted to change your **email address** and your **city of residence**.
+﻿- Under **User settings** in the menu, you can change your **email address**, your **city of residence** and your **food restrictions**.
+You can enter your **FREMO module prefix** if you have none.
 Contact your *country administrator* for changing your other settings.
 
 - You can enter more than one **email address**, each separated by a semicolon. 

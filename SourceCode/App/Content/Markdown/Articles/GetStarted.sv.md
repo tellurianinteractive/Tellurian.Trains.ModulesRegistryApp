@@ -59,7 +59,8 @@ Klicka på **?** längst upp till höger på sidan för att se hjälpinstruktion
 Om du har en stations- eller driftplatsmodul, även förgreningar, lägger du först in moduldelen och skapar sedan en *driftplats* som
 hänvisar till den modulen. Varje modul med någon funktion eller där passertider behövs betraktas vanligtvis som en *driftplats*.
 
-Du kan ladda upp ritningar i DWG-format för din modul, och ett PDF-dokument med driftdokumentation för din station.
+Du kan ladda upp en ritning från *Module Draw* eller i DWG-format för din modul, och ett PDF-dokument med driftdokumentation för din station.
+Om din modul inte har någon ritning från *Module Draw* gör **Skapa ritning** på modulens redigeringssida en av modulens mått.
 Dokumentationen ska vara ett komplement till den data du anger, så undvik att skriva saker som du kan ange som data.
 Under inmatningen av dina moduler och stationer kommer du att lära dig om all data som är möjlig att mata in.
 Många objekt är rullgardinsmenyer med fördefinierade värden, andra är kryssrutor och några få poster är fritext.

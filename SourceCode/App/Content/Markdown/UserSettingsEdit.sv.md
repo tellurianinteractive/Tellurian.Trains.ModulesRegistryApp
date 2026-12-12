@@ -1,4 +1,5 @@
-﻿- För närvarande har du endast rätt att ändra din **e-postadress** och ditt **ortsnamn**.
+﻿- Under **Användarinställningar** i menyn kan du ändra din **e-postadress**, ditt **ortsnamn** och **specialkost**.
+Du kan ange ditt **FREMO modulprefix** om du inte har något.
 Kontakta din *landsadministratör* för att ändra dina andra inställningar.
 
 - Du kan ange mer än en **e-postadress**, var och en avgränsad med ett semikolon.

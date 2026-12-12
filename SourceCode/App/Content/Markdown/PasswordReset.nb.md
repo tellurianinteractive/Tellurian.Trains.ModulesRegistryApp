@@ -1,4 +1,4 @@
-﻿Hvis du har glemt passordet ditt, kan du tilbakestille det her.
+﻿Hvis du har glemt passordet ditt, kan du tilbakestille det under **Brukerinnstillinger** i menyen, når du ikke er logget inn.
 Skriv inn e-postadressen din og klikk *Send*.
 Vi sender deg en e-post med en lenke for å tilbakestille passordet ditt.
 * Skriv inn **samme e-postadresse** som du bruker for å logge inn.

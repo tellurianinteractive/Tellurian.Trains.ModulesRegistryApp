@@ -59,7 +59,8 @@ Click on the **?** in top right of the page to see help instructions.
 If you have a station or operation location module, including junctions, you first enter the module part, then create an *operation location* that
 refers to that module. Any module with some function or where time is registered is usually regarded as an *operation location*.
 
-You can upload drawings in DWG-format for your module, and a PDF document with operations documentation of your station.
+You can upload a drawing from *Module Draw* or in DWG-format for your module, and a PDF document with operations documentation of your station.
+If your module has no drawing from *Module Draw*, **Create drawing** on the module's edit page makes one from the module's measures.
 The documentation should be a complement to the data you enter, so avoid writing things that you can enter as data.
 During entering of your modules and stations, you will learn about all the data that is possible to enter.
 Many items are drop-downs with predefined values, others are checkboxes and a few entries are free text. 

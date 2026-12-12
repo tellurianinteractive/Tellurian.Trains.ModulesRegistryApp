@@ -13,7 +13,7 @@ Hvis du av en eller annen grunn ikke kan logge på, er her noen råd:
 1. Først og fremst må du bli invitert for å kunne opprette en konto og logge inn.
 2. Du må tillate informasjonskapsler fra https://moduleregistry.azurewebsites.net/.
 3. Du må skrive inn passordet nøyaktig slik du skrev det, inkludert store og små bokstaver.
-4. Du kan prøve å opprette et nytt passord. Du finner det under **Innstillinger**.
+4. Hvis du har glemt passordet ditt, kan du tilbakestille det under **Brukerinnstillinger** i menyen. Du trenger ikke å være logget inn.
 
 ### Jeg vil lage fraktbrev mellom stasjoner
 Bare klikk *Oppdater* for fraktkunden du vil ha fraktbrev for.

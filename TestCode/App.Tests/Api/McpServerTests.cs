@@ -148,6 +148,7 @@ public sealed class McpServerTests
 
         Assert.AreEqual("module-registry", client.ServerInfo?.Name);
         Assert.Contains("FREMO", client.ServerInstructions ?? string.Empty);
+        Assert.Contains("get_content_page", client.ServerInstructions ?? string.Empty, "How to answer questions about using the Registry.");
     }
 
     [TestMethod]

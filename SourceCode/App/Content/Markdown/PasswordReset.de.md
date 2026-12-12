@@ -1,4 +1,4 @@
-﻿Wenn Du Dein Passwort vergessen hast, kannst Du es hier zurücksetzen.
+﻿Wenn Du Dein Passwort vergessen hast, kannst Du es unter **Benutzereinstellungen** im Menü zurücksetzen, wenn Du nicht angemeldet bist.
 Gib Deine E-Mail-Adresse ein und klicke auf *Senden*.
 Wir senden Dir eine E-Mail mit einem Link zum Zurücksetzen Deines Passworts.
 * Gib die **gleiche E-Mail-Adresse** ein, mit der Du Dich anmeldest.

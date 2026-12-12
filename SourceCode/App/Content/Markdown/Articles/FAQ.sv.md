@@ -13,7 +13,7 @@ Om du av någon anledning inte kan logga in, är här några råd:
 1. Först och främst måste du bli inbjuden för att kunna skapa ett konto och logga in.
 2. Du måste tillåta cookies från https://moduleregistry.azurewebsites.net/.
 3. Du måste ange lösenordet precis som du skrev in det, inklusive versaler.
-4. Du kan försöka skapa ett nytt lösenord. Du hittar det under **Inställningar**.
+4. Om du har glömt ditt lösenord kan du återställa det under **Användarinställningar** i menyn. Du behöver inte vara inloggad.
 
 ### Jag vill skapa fraktsedlar mellan stationer
 Klicka bara på *Uppdatera* för fraktkunden du vill ha fraktsedlar för.
