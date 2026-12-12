@@ -1,6 +1,16 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.19
+Released 2026-12-12
+- New article *How Do I...?* with step-by-step instructions for common tasks, in all five languages.
+- All help texts are now translated to German, Danish, Swedish and Norwegian, and several are corrected.
+- AI assistants find the right help texts more often.
+- *New meeting* in the groups list is shown to those who may save the group's meetings.
+- API for Module Draw: the modules of a layout with their drawings and station tracks, and download of a module's drawing to change it and save it again.
+- API for Module Draw: data administrators can choose the group's members, and country administrators everyone in their country who owns modules.
+- A module drawing uploaded for a station updates the station's track lengths and adds the tracks it lacks.
+- The API description tells that an API key is needed.
 ## Release 2.1.18
 Released 2026-12-11
 - Maintenance update.
