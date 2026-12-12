@@ -88,6 +88,18 @@ builder.Services.AddOpenApi(options =>
             Name = "MIT License",
             Url = new Uri("https://opensource.org/licenses/MIT")
         };
+        // Every documented endpoint needs the API key; this also gives Swagger UI its Authorize button.
+        const string apiKeyScheme = "ApiKey";
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        document.Components.SecuritySchemes[apiKeyScheme] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.ApiKey,
+            In = ParameterLocation.Header,
+            Name = ApiKeyFilter.HeaderName,
+            Description = "Your API key in the Module Registry. Two calls without a valid API key block your IP address for a week.",
+        };
+        document.Security = [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(apiKeyScheme, document)] = [] }];
         return Task.CompletedTask;
     });
 });

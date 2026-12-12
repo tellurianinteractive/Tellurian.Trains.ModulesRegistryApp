@@ -73,6 +73,30 @@ public sealed class OpenApiDocumentTests
     }
 
     [TestMethod]
+    public async Task DocumentTellsThatTheApiKeyIsNeededAndTheLicence()
+    {
+        using var client = _factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("openapi/v1/openapi.json"));
+
+        var scheme = document.RootElement.GetProperty("components").GetProperty("securitySchemes").GetProperty("ApiKey");
+        Assert.AreEqual(("apiKey", "header", "X-API-Key"), (scheme.GetProperty("type").GetString(), scheme.GetProperty("in").GetString(), scheme.GetProperty("name").GetString()));
+        Assert.IsTrue(document.RootElement.GetProperty("security")[0].TryGetProperty("ApiKey", out _), "It is needed for every endpoint.");
+        Assert.AreEqual("MIT License", document.RootElement.GetProperty("info").GetProperty("license").GetProperty("name").GetString());
+    }
+
+    [TestMethod]
+    public async Task AutoDrawIsDocumentedWithModuleDrawsSchema()
+    {
+        using var client = _factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("openapi/v1/openapi.json"));
+
+        var description = document.RootElement.GetProperty("paths").GetProperty("/api/modules/{id}/autodraw").GetProperty("get").GetProperty("description").GetString();
+        StringAssert.Contains(description, "schemas/module.v3.json");
+    }
+
+    [TestMethod]
     public async Task MeetingSchemaIsTheApiContractNotTheEntity()
     {
         using var client = _factory.CreateClient();

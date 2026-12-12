@@ -114,8 +114,7 @@ public static class ModuleDrawings
         ArgumentNullException.ThrowIfNull(module);
         var result = new ModuleImporter().Import(Text(content));
         if (result.IsFailure) return content;
-        var station = module.Station is { } own && own.PrimaryModuleId == module.Id ? own : null;
-        return Encoding.UTF8.GetBytes(WithRegistryData(result.Item, module, station));
+        return Encoding.UTF8.GetBytes(WithRegistryData(result.Item, module, OwnStation(module)));
     }
 
     /// <summary>
@@ -128,10 +127,26 @@ public static class ModuleDrawings
     internal static (string File, bool HasDrawing) InLayout(byte[]? content, Module module, LayoutStation? station)
     {
         ArgumentNullException.ThrowIfNull(module);
-        var file = new ModuleFileContent { Module = WithoutDrawing(module) };
-        if (content is not null && new ModuleImporter().Import(Text(content)) is { IsSuccess: true } result) file = result.Item;
+        var file = FileOf(content, module);
         return (WithRegistryData(file, module, station?.Station, station), file.Module.HasDrawing);
     }
+
+    /// <summary>
+    /// The module file to change in Module Draw and upload again, as <see cref="WithRegistryData(byte[], Module)"/> gives it. A module
+    /// without a drawing, or with one that can't be read, gives a module file without a drawing, to draw it in: the module with its
+    /// station and tracks only (2026-12-12). Its standard must be loaded, with the scale.
+    /// </summary>
+    internal static string ToEdit(byte[]? content, Module module)
+    {
+        ArgumentNullException.ThrowIfNull(module);
+        return WithRegistryData(FileOf(content, module), module, OwnStation(module));
+    }
+
+    private static ModuleFileContent FileOf(byte[]? content, Module module) =>
+        content is not null && new ModuleImporter().Import(Text(content)) is { IsSuccess: true } result ? result.Item : new() { Module = WithoutDrawing(module) };
+
+    /// <summary>The station that the module is the primary module of.</summary>
+    private static Station? OwnStation(Module module) => module.Station is { } station && station.PrimaryModuleId == module.Id ? station : null;
 
     private static DrawnModule WithoutDrawing(Module module) => new()
     {
