@@ -3411,4 +3411,10 @@
   <data name="FileIsEmpty" xml:space="preserve">
     <value>Filen är tom. Spara den igen i appen den kommer från och ladda upp den på nytt.</value>
   </data>
+  <data name="ShowMeasures" xml:space="preserve">
+    <value>Visa mått</value>
+  </data>
+  <data name="UserIsBlockedFromApi" xml:space="preserve">
+    <value>Spärrad från API:et!</value>
+  </data>
 </root>

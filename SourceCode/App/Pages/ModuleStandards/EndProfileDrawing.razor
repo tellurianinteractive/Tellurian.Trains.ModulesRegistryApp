@@ -3,7 +3,7 @@
 @attribute [Authorize(Policy = "User")]
 @* The end profile drawing from Module Draw, view only, for every signed-in user (ModuleEndProfileService.FindDrawingAsync). With its
    measures, as Module Draw prints it (Module Draw's EndProfileSheetView): a plain SVG, so it works on the static page and prints. The
-   edit page shows the drawing without measures. The download is the end profile file with the Registry's id written into it. *@
+   user can turn the measures off; then it is shown as on the edit page. The download is the end profile file with the Registry's id written into it. *@
 
 @using Tellurian.Trains.Models.Drawings.Components
 
@@ -27,15 +27,29 @@ else
     {
         <span class="me-3">@Localizer["Width"]: @width mm</span>
     }
-    <EndProfileSheetView Json="@Json" Label="@EndProfile.Designation" RailTopText="@Localizer["TopOfRail"]" Error="@Localizer["EndProfileDrawingCannotBeShown"]" />
+    <ShowMeasuresForm IsShown="ShowMeasures" />
+    @if (ShowMeasures)
+    {
+        <EndProfileSheetView Json="@Json" Label="@EndProfile.Designation" RailTopText="@Localizer["TopOfRail"]" Error="@Localizer["EndProfileDrawingCannotBeShown"]" />
+    }
+    else
+    {
+        <div class="end-profile-drawing">
+            <EndProfileView Json="@Json" Label="@EndProfile.Designation" RailTopText="@Localizer["TopOfRail"]" FitText="@Localizer["FitInView"]" Error="@Localizer["EndProfileDrawingCannotBeShown"]" />
+        </div>
+    }
 }
 
 @code {
     [Parameter] public int Id { get; set; }
+    [SupplyParameterFromQuery(Name = ShowMeasuresForm.MeasuresName)] private bool? Measures { get; set; }
+    [SupplyParameterFromQuery(Name = ShowMeasuresForm.ShowName)] private bool? Show { get; set; }
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
     ModuleEndProfile? EndProfile;
     string? Json;
+
+    bool ShowMeasures => ShowMeasuresForm.AreMeasuresShown(Measures, Show);
 
     protected override async Task OnInitializedAsync()
     {

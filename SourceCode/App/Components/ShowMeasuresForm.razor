@@ -1,0 +1,28 @@
+@* The choice whether a drawing is shown with its measures, on from the start. A static page, so it is a GET form: the choice is in
+   the address (measures=false, and show=true when checked), which can be linked to. An unchecked checkbox isn't sent, so the hidden
+   field tells that the form is. The two fields have different names, since filter-form.js finds a field by its name. *@
+
+@inject IStringLocalizer<Strings> Localizer
+
+<form id="show-measures-form" method="get" data-auto-submit data-enhance class="noprint">
+    <input type="hidden" name="@MeasuresName" value="false" />
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="show-measures" name="@ShowName" value="true" checked="@IsShown" />
+        <label class="form-check-label" for="show-measures">@Localizer["ShowMeasures"]</label>
+    </div>
+    <noscript><AppButton Label="Ok" IsSubmit="true" /></noscript>
+</form>
+
+@code {
+    /// <summary>The query parameter that is false when the drawing is asked for without measures.</summary>
+    public const string MeasuresName = "measures";
+
+    /// <summary>The query parameter that is true when the checkbox is checked.</summary>
+    public const string ShowName = "show";
+
+    /// <summary>Whether the measures are shown now.</summary>
+    [Parameter, EditorRequired] public bool IsShown { get; set; }
+
+    /// <summary>Whether the address asks for the measures: yes, unless it says no.</summary>
+    public static bool AreMeasuresShown(bool? measures, bool? show) => show ?? measures ?? true;
+}

@@ -3411,4 +3411,10 @@
   <data name="FileIsEmpty" xml:space="preserve">
     <value>The file is empty. Save it again in the app it comes from and upload it once more.</value>
   </data>
+  <data name="ShowMeasures" xml:space="preserve">
+    <value>Show measures</value>
+  </data>
+  <data name="UserIsBlockedFromApi" xml:space="preserve">
+    <value>Blocked from the API!</value>
+  </data>
 </root>
