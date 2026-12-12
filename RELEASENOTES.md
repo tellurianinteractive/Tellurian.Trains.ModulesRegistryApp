@@ -1,6 +1,12 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.20
+Released 2026-12-12
+- The drawing pages of modules and end profiles have *Show measures*, to show the drawing with or without its measures.
+- A valid API key always works, also from an address that is blocked after calls without a valid key, and lifts the block.
+- Older versions of Module Draw no longer get your address blocked when they check whether the Registry answers.
+- Global and country administrators can clear a user's block from the API with *Unlock*, as for a user who is locked out.
 ## Release 2.1.19
 Released 2026-12-12
 - New article *How Do I...?* with step-by-step instructions for common tasks, in all five languages.
