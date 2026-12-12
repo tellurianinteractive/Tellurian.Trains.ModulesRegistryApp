@@ -9,6 +9,7 @@ using ModulesRegistry.Api.Mcp;
 using ModulesRegistry;
 using ModulesRegistry.Data;
 using ModulesRegistry.Data.ChangeTracking;
+using ModulesRegistry.Data.Extensions;
 using ModulesRegistry.Data.Resilience;
 using ModulesRegistry.Diagnostics;
 using ModulesRegistry.Endpoints;
@@ -96,7 +97,7 @@ builder.Services.AddOpenApi(options =>
             Type = SecuritySchemeType.ApiKey,
             In = ParameterLocation.Header,
             Name = ApiKeyFilter.HeaderName,
-            Description = "Your API key in the Module Registry. Two calls without a valid API key block your IP address for a week.",
+            Description = "Your API key in the Module Registry. Two calls without a valid API key block your IP address for a week, or until you call with a valid one.",
         };
         document.Security = [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(apiKeyScheme, document)] = [] }];
         return Task.CompletedTask;
@@ -147,6 +148,7 @@ if (builder.Environment.IsDevelopment())
 
 // Lookup rows kept in memory by CargoService and OperatingDayService (ReferenceDataCache).
 builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<UserAddresses>();
 builder.Services.AddScoped<ApiCallerBlockService>();
 builder.Services.AddScoped<IApiCallerBlocks>(services => services.GetRequiredService<ApiCallerBlockService>());
 builder.Services.AddScoped<CargoService>();
@@ -265,6 +267,12 @@ app.UseCookiePolicy();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+// So administrators can see which users are blocked from the API (UserAddresses: only hashes, only in memory).
+app.Use((context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true) context.RequestServices.GetRequiredService<UserAddresses>().Record(context.User.UserId(), context.Connection.RemoteIpAddress);
+    return next(context);
+});
 app.UseAntiforgery();
 
 app.MapPublicApi();

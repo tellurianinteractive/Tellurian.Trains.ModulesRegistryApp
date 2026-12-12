@@ -17,25 +17,28 @@ public interface IApiCallerBlocks
 
     /// <summary>Counts a call without a valid API key (none or an invalid one) from the address; until when it is blocked now, null when it isn't.</summary>
     Task<DateTimeOffset?> RegisterInvalidKeyAsync(IPAddress? address);
+
+    /// <summary>Lifts the block of an address that calls with a valid API key (2026-12-12), and forgets its earlier calls without one.</summary>
+    Task LiftAsync(IPAddress? address);
 }
 
 /// <summary>
 /// After <see cref="InvalidKeysBeforeBlock"/> calls without a valid API key (none or an invalid one) within <see cref="BlockDuration"/>, an IP address is
 /// blocked for <see cref="BlockDuration"/> (decided 2026-12-02), kept in the database (<see cref="ApiCallerBlock"/>) so it lasts
-/// when the app restarts.
+/// when the app restarts. A call with a valid key lifts the block, and so can an administrator (2026-12-12).
 /// </summary>
 /// <remarks>
 /// Only a hash of the address is stored. Loopback, private, link-local and shared (carrier-grade NAT) addresses are never blocked:
 /// they can be a proxy in front of the app, or many users behind one address, and blocking one would block them all.
 /// <para>
 /// Whether an address is blocked is kept in memory, so a call with a key seldom reads the database: a blocked address until its block
-/// ends, since nothing changes it before that, and an address that isn't blocked for <see cref="NotBlockedCacheDuration"/>. The app runs
+/// ends, since only <see cref="LiftAsync"/> and <see cref="LiftForUserAsync"/> change it before that, here, and an address that isn't blocked for <see cref="NotBlockedCacheDuration"/>. The app runs
 /// as one instance and every block is made here, where it is also put in memory at once, so the memory is never behind the database;
-/// after a restart the database is read again. A blocked address's calls don't read or write the database at all.
+/// after a restart the database is read again. A blocked address's calls without a key don't read or write the database at all.
 /// </para>
 /// Expired rows are deleted when an invalid key is counted.
 /// </remarks>
-public sealed class ApiCallerBlockService(IDbContextFactory<ModulesDbContext> factory, TimeProvider timeProvider, IMemoryCache cache) : IApiCallerBlocks
+public sealed class ApiCallerBlockService(IDbContextFactory<ModulesDbContext> factory, TimeProvider timeProvider, IMemoryCache cache, UserAddresses userAddresses) : IApiCallerBlocks
 {
     public const int InvalidKeysBeforeBlock = 2;
     public static readonly TimeSpan BlockDuration = TimeSpan.FromDays(7);
@@ -45,6 +48,7 @@ public sealed class ApiCallerBlockService(IDbContextFactory<ModulesDbContext> fa
     private readonly IDbContextFactory<ModulesDbContext> Factory = factory;
     private readonly TimeProvider Time = timeProvider;
     private readonly IMemoryCache Cache = cache;
+    private readonly UserAddresses UserAddresses = userAddresses;
 
     public async Task<DateTimeOffset?> BlockedUntilAsync(IPAddress? address)
     {
@@ -92,6 +96,48 @@ public sealed class ApiCallerBlockService(IDbContextFactory<ModulesDbContext> fa
         }
         Cache.Set(CacheKeyPrefix + hash, block.BlockedUntil, CacheDuration(block.BlockedUntil));
         return block.BlockedUntil;
+    }
+
+    public Task LiftAsync(IPAddress? address) => AddressHash(address) is { } hash ? LiftAsync([hash]) : Task.CompletedTask;
+
+    /// <summary>Which of the users are blocked from the API: those who have called from an address that is blocked now (<see cref="UserAddresses"/>).</summary>
+    public async Task<IReadOnlySet<int>> BlockedUserIdsAsync(IEnumerable<int> userIds)
+    {
+        var now = Time.GetUtcNow();
+        await using var dbContext = await Factory.CreateDbContextAsync().ConfigureAwait(false);
+        // A small table; SQLite can't compare times in a query.
+        var blocks = await dbContext.ApiCallerBlocks.AsNoTracking().Where(b => b.BlockedUntil != null).ToListAsync().ConfigureAwait(false);
+        var blocked = blocks.Where(b => b.BlockedUntil > now).Select(b => b.AddressHash).ToHashSet();
+        return blocked.Count == 0 ? new HashSet<int>() : userIds.Where(id => UserAddresses.HashesOf(id).Any(blocked.Contains)).ToHashSet();
+    }
+
+    /// <summary>
+    /// Lifts the blocks of the addresses the person's user has called from, by a global administrator or a country administrator in the
+    /// person's country, as when unlocking a user who is locked out.
+    /// </summary>
+    /// <returns>Whether there was anything to lift, and the administrator may.</returns>
+    public async Task<bool> LiftForUserAsync(ClaimsPrincipal? principal, Person? person)
+    {
+        if (person?.User is null || principal.IsReadOnly() || !principal.IsCountryAdministratorInCountry(person.CountryId)) return false;
+        return await LiftAsync(UserAddresses.HashesOf(person.User.Id)).ConfigureAwait(false);
+    }
+
+    private async Task<bool> LiftAsync(IReadOnlyList<string> hashes)
+    {
+        if (hashes.Count == 0) return false;
+        await using var dbContext = await Factory.CreateDbContextAsync().ConfigureAwait(false);
+        var blocks = await dbContext.ApiCallerBlocks.Where(b => hashes.Contains(b.AddressHash)).ToListAsync().ConfigureAwait(false);
+        dbContext.ApiCallerBlocks.RemoveRange(blocks);
+        try
+        {
+            await dbContext.SaveChangesAsync().ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Expected, not logged: another call with a valid key from the same address removed the row at the same time.
+        }
+        foreach (var hash in hashes) Cache.Remove(CacheKeyPrefix + hash);
+        return blocks.Count > 0;
     }
 
     // A blocked address until its block ends, others for a while (see the remarks of the class).

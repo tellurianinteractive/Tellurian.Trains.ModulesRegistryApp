@@ -57,7 +57,7 @@ public sealed class SecurityLogTests
     {
         int[] ids = [SecurityLog.SignedInEventId, SecurityLog.SignInFailedEventId, SecurityLog.SignInFailedUnknownUserEventId, SecurityLog.SignedOutEventId,
             SecurityLog.LockedOutEventId, SecurityLog.PasswordResetRequestedEventId, SecurityLog.PasswordResetUnknownUserEventId, SecurityLog.DocumentChangeDeniedEventId,
-            SecurityLog.ApiCallerBlockedEventId, SecurityLog.McpRateLimitedEventId, SecurityLog.ApiKeyAuthenticatedEventId, SecurityLog.McpAuthenticatedEventId];
+            SecurityLog.ApiCallerBlockedEventId, SecurityLog.McpRateLimitedEventId, SecurityLog.ApiKeyAuthenticatedEventId, SecurityLog.McpAuthenticatedEventId, SecurityLog.ApiCallerBlockLiftedEventId];
         Assert.HasCount(ids.Length, ids.Distinct());
         Assert.IsTrue(ids.All(id => id is >= 1000 and <= 1999));
     }

@@ -119,9 +119,9 @@ public sealed class PublicApiEndpointsTests
         Assert.AreEqual(HttpStatusCode.Unauthorized, (await GetAsync("/api/cargoes", "wrong-key")).StatusCode);
         Assert.AreEqual(HttpStatusCode.Unauthorized, (await GetAsync("/api/cargoes", "another-wrong-key")).StatusCode);
 
-        var response = await GetAsync("/api/cargoes");
+        var response = await GetAsync("/api/cargoes", "a-third-wrong-key");
 
-        Assert.AreEqual(HttpStatusCode.Forbidden, response.StatusCode, "Also with a valid key: the address is blocked.");
+        Assert.AreEqual(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Contains("Blocked until 2026-12-09 12:00 UTC", await response.Content.ReadAsStringAsync());
         Assert.IsFalse(_source.WasCalled);
         Assert.AreEqual(1, _logs.GetSnapshot().Count(r => r.Id.Id == SecurityLog.ApiCallerBlockedEventId), "Logged once, when the address became blocked.");
@@ -134,8 +134,28 @@ public sealed class PublicApiEndpointsTests
         Assert.AreEqual(HttpStatusCode.Unauthorized, (await _client.GetAsync("/api/meetings")).StatusCode);
 
         Assert.AreEqual(HttpStatusCode.Forbidden, (await _client.GetAsync("/api/cargoes")).StatusCode);
-        Assert.AreEqual(HttpStatusCode.Forbidden, (await GetAsync("/api/cargoes")).StatusCode, "Also with a valid key.");
         Assert.IsFalse(_source.WasCalled);
+    }
+
+    [TestMethod]
+    public async Task AValidKeyWorksFromABlockedAddressAndLiftsTheBlock()
+    {
+        for (var i = 0; i < 2; i++) await _client.GetAsync("/api/cargoes");
+        Assert.AreEqual(HttpStatusCode.Forbidden, (await _client.GetAsync("/api/cargoes")).StatusCode);
+
+        Assert.AreEqual(HttpStatusCode.OK, (await GetAsync("/api/cargoes")).StatusCode);
+
+        Assert.AreEqual(HttpStatusCode.Unauthorized, (await _client.GetAsync("/api/cargoes")).StatusCode, "Not blocked, and counted from the start.");
+        Assert.AreEqual(1, _logs.GetSnapshot().Count(r => r.Id.Id == SecurityLog.ApiCallerBlockLiftedEventId));
+    }
+
+    [TestMethod]
+    public async Task AHeadRequestWithoutKeyIsNotCounted()
+    {
+        for (var i = 0; i < 3; i++)
+            Assert.AreEqual(HttpStatusCode.Unauthorized, (await _client.SendAsync(new HttpRequestMessage(HttpMethod.Head, "/api/catalogue"))).StatusCode);
+
+        Assert.AreEqual(0, _blocks.InvalidKeys);
     }
 
     [TestMethod]
