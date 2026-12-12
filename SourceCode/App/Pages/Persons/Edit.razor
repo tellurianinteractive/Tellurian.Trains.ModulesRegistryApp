@@ -8,13 +8,17 @@
    administrators in the person's country, the person themselves, and those who administer the group's members, for a member of the
    group. Only global and country administrators add persons (2026-11-24); from a group's page, the new person is added to the group. Fields the user may not change are disabled, and the page sets their stored
    values before the posted form is validated, since a disabled field isn't posted; the service checks the same rules. Unlock is a
-   POST form for administrators. After saving, a redirect to the form's own address. *@
+   POST form for administrators, for a user who is locked out or blocked from the API. After saving, a redirect to the form's own address. *@
 
 @using ModulesRegistry.Forms.Persons
+
+@using ModulesRegistry.Services.Diagnostics
 
 @inject NavigationManager Navigator
 @inject PersonService PersonService
 @inject UserService UserService
+@inject ApiCallerBlockService ApiBlocks
+@inject ILogger<ApiCallerBlockService> Logger
 @inject CountryService CountryService
 @inject GroupService GroupService
 @inject IStringLocalizer<Strings> Localizer
@@ -77,10 +81,17 @@
     </Inputs>
 </EditTemplate>
 
-@if (ShowsUserRights && Existing!.User!.IsLockedOut())
+@if (ShowsUserRights && (Existing!.User!.IsLockedOut() || IsBlockedFromApi))
 {
     <br />
-    <h3>@Localizer["UserIsLockedOut"]</h3>
+    @if (Existing.User!.IsLockedOut())
+    {
+        <h3>@Localizer["UserIsLockedOut"]</h3>
+    }
+    @if (IsBlockedFromApi)
+    {
+        <h3>@Localizer["UserIsBlockedFromApi"]</h3>
+    }
     <form method="post" @formname="unlock" @onsubmit="UnlockAsync" data-enhance>
         <AntiforgeryToken />
         <input type="hidden" name="Unlock" value="true" />
@@ -101,6 +112,7 @@
     Person? Existing;
     IEnumerable<ListboxItem>? CountryItems;
     string? FailureMessage;
+    bool IsBlockedFromApi;
 
     // Only a global administrator selects a person's country; a country administrator adds persons in their own country.
     bool MaySelectCountry => Principal.IsGlobalAdministrator();
@@ -142,6 +154,7 @@
             // Only an administrator's area of responsibility is edited; the field is disabled otherwise.
             if (!Form.IsAdministrator) Form.AdministratorAreaOfResposibility = user.AdministratorAreaOfResposibility;
         }
+        if (ShowsUserRights) IsBlockedFromApi = (await ApiBlocks.BlockedUserIdsAsync([Existing!.User!.Id])).Count > 0;
         CountryItems = await CountryService.ListboxItemsAsync(Principal);
     }
 
@@ -177,6 +190,7 @@
     {
         if (!Unlock || !ShowsUserRights || Principal.IsReadOnly()) return;
         await UserService.UnlockUser(Existing!.User);
+        if (await ApiBlocks.LiftForUserAsync(Principal, Existing)) Logger.ApiCallerBlockLifted(Existing.User!.Id, Principal.UserId());
         HttpContext.SetFlashMessage("Unlock", FlashMessageLevel.Success);
         Navigator.NavigateTo(FormHref(Existing.Id));
     }

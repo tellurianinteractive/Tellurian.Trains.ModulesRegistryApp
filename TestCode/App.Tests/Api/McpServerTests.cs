@@ -225,9 +225,9 @@ public sealed class McpServerTests
         Assert.AreEqual(HttpStatusCode.Unauthorized, (await SendInitializeAsync("wrong-key")).StatusCode);
         Assert.AreEqual(HttpStatusCode.Unauthorized, (await SendInitializeAsync("another-wrong-key")).StatusCode);
 
-        var response = await SendInitializeAsync(ValidKey);
+        var response = await SendInitializeAsync("a-third-wrong-key");
 
-        Assert.AreEqual(HttpStatusCode.Forbidden, response.StatusCode, "Also with a valid key: the address is blocked.");
+        Assert.AreEqual(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Contains("Blocked until 2026-12-09 12:00 UTC", await response.Content.ReadAsStringAsync());
         var record = _logs.GetSnapshot().Single(r => r.Id.Id == SecurityLog.ApiCallerBlockedEventId);
         Assert.AreEqual(LogLevel.Warning, record.Level);
@@ -241,7 +241,8 @@ public sealed class McpServerTests
         Assert.AreEqual(HttpStatusCode.Unauthorized, (await SendInitializeAsync(null)).StatusCode);
 
         Assert.AreEqual(HttpStatusCode.Forbidden, (await SendInitializeAsync(null)).StatusCode);
-        Assert.AreEqual(HttpStatusCode.Forbidden, (await SendInitializeAsync(ValidKey)).StatusCode, "Also with a valid key.");
+        Assert.AreEqual(HttpStatusCode.OK, (await SendInitializeAsync(ValidKey)).StatusCode, "A valid key always works.");
+        Assert.AreEqual(HttpStatusCode.Unauthorized, (await SendInitializeAsync(null)).StatusCode, "And lifts the block.");
     }
 
     [TestMethod]

@@ -50,6 +50,7 @@ Only the path is logged, never the query string (it can hold an API key).
 | 1010 | Warning | An MCP request rejected by the rate limit (per API key or per IP address; neither is logged) |
 | 1011 | Information | A call to `/api` with a valid API key (user id; never the key, which is the user's object id) |
 | 1012 | Information | A request to `/mcp` with a valid API key (user id) |
+| 1013 | Warning | The block of an address (1009) lifted: by the user's own call with a valid API key, or by an administrator (both user ids; no address) |
 
 **Document events** (event ids 3000–3999, `Services/Diagnostics/DocumentLog.cs`):
 

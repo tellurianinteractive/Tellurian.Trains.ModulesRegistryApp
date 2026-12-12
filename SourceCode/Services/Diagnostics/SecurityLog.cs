@@ -24,6 +24,7 @@ public static partial class SecurityLog
     public const int McpRateLimitedEventId = 1010;
     public const int ApiKeyAuthenticatedEventId = 1011;
     public const int McpAuthenticatedEventId = 1012;
+    public const int ApiCallerBlockLiftedEventId = 1013;
 
     [LoggerMessage(EventId = SignedInEventId, Level = LogLevel.Information, Message = "User {UserId} signed in")]
     public static partial void SignedIn(this ILogger logger, int userId);
@@ -52,6 +53,10 @@ public static partial class SecurityLog
     /// <summary>An IP address was blocked from <c>/api</c> and <c>/mcp</c> after calls without a valid API key; the address isn't logged.</summary>
     [LoggerMessage(EventId = ApiCallerBlockedEventId, Level = LogLevel.Warning, Message = "An address was blocked from the API key endpoints until {BlockedUntil} after calls without a valid API key")]
     public static partial void ApiCallerBlocked(this ILogger logger, DateTimeOffset blockedUntil);
+
+    /// <summary>The block of an address was lifted: by the user's own call with a valid API key, or by an administrator; the address isn't logged.</summary>
+    [LoggerMessage(EventId = ApiCallerBlockLiftedEventId, Level = LogLevel.Warning, Message = "The block from the API key endpoints of an address used by user {UserId} was lifted by user {LiftedByUserId}")]
+    public static partial void ApiCallerBlockLifted(this ILogger logger, int userId, int liftedByUserId);
 
     /// <summary>A request to the MCP server was over the rate limit per API key or per IP address (<paramref name="partition"/>); neither is logged.</summary>
     [LoggerMessage(EventId = McpRateLimitedEventId, Level = LogLevel.Warning, Message = "An MCP request was rejected by the rate limit per {Partition}")]

@@ -1,5 +1,8 @@
 using System.Net;
+using System.Security.Claims;
 using Microsoft.Extensions.Caching.Memory;
+using ModulesRegistry.Data;
+using ModulesRegistry.Data.Extensions;
 using ModulesRegistry.Services.Implementations;
 
 namespace ModulesRegistry.Services.Tests;
@@ -15,8 +18,9 @@ public sealed class ApiCallerBlockTests
     private static readonly IPAddress OtherCaller = IPAddress.Parse("198.51.100.20");
     private SqliteDbContextFactory _factory = null!;
     private MemoryCache _cache = null!;
+    private readonly UserAddresses _addresses = new();
 
-    private ApiCallerBlockService Service => new(_factory, _factory.Time, _cache);
+    private ApiCallerBlockService Service => new(_factory, _factory.Time, _cache, _addresses);
 
     [TestInitialize]
     public void Initialize()
@@ -74,7 +78,7 @@ public sealed class ApiCallerBlockTests
 
         // A new cache, as after a restart of the app.
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var actual = await new ApiCallerBlockService(_factory, _factory.Time, cache).BlockedUntilAsync(Caller);
+        var actual = await new ApiCallerBlockService(_factory, _factory.Time, cache, _addresses).BlockedUntilAsync(Caller);
 
         Assert.IsNotNull(actual);
     }
@@ -150,5 +154,69 @@ public sealed class ApiCallerBlockTests
         Assert.IsNull(await Service.RegisterInvalidKeyAsync(null));
         Assert.IsNull(await Service.RegisterInvalidKeyAsync(null));
         Assert.IsNull(await Service.BlockedUntilAsync(null));
+    }
+
+    private static readonly Person Member = new() { Id = 5, CountryId = 1, User = new User { Id = 50 } };
+
+    private static ClaimsPrincipal Administrator(string claim, int countryId, bool isReadOnly = false) => new(new ClaimsIdentity(
+        [new Claim(AppClaimTypes.UserId, "1"), new Claim(claim, "true"), new Claim(AppClaimTypes.CountryId, countryId.ToString()), .. isReadOnly ? [new Claim(AppClaimTypes.ReadOnly, "true")] : Array.Empty<Claim>()], "Test"));
+
+    private async Task BlockAsync(IPAddress address)
+    {
+        for (var i = 0; i < 2; i++) await Service.RegisterInvalidKeyAsync(address);
+    }
+
+    [TestMethod]
+    public async Task LiftingEndsTheBlockAndForgetsTheCalls()
+    {
+        await BlockAsync(Caller);
+        await BlockAsync(OtherCaller);
+
+        await Service.LiftAsync(Caller);
+
+        Assert.IsNull(await Service.BlockedUntilAsync(Caller));
+        Assert.IsNotNull(await Service.BlockedUntilAsync(OtherCaller));
+        Assert.IsNull(await Service.RegisterInvalidKeyAsync(Caller), "Counted from the start.");
+    }
+
+    [TestMethod]
+    public async Task AUserIsBlockedWhenAnAddressTheyCallFromIs()
+    {
+        _addresses.Record(50, Caller);
+        _addresses.Record(50, IPAddress.Parse("192.0.2.1"));
+        _addresses.Record(51, OtherCaller);
+        await BlockAsync(Caller);
+
+        CollectionAssert.AreEqual(new[] { 50 }, (await Service.BlockedUserIdsAsync([50, 51, 52])).ToArray());
+
+        _factory.Time.Advance(TimeSpan.FromDays(8));
+        Assert.IsEmpty(await Service.BlockedUserIdsAsync([50]));
+    }
+
+    [TestMethod]
+    [DataRow(AppClaimTypes.GlobalAdministrator, 2, false, true)]
+    [DataRow(AppClaimTypes.CountryAdministrator, 1, false, true)]
+    [DataRow(AppClaimTypes.CountryAdministrator, 2, false, false, DisplayName = "Administrator in another country")]
+    [DataRow(AppClaimTypes.GlobalAdministrator, 1, true, false, DisplayName = "Read only")]
+    [DataRow(AppClaimTypes.PersonId, 1, false, false, DisplayName = "Not an administrator")]
+    public async Task OnlyAdministratorsInTheCountryLiftAUsersBlock(string claim, int countryId, bool isReadOnly, bool isLifted)
+    {
+        _addresses.Record(50, Caller);
+        await BlockAsync(Caller);
+
+        Assert.AreEqual(isLifted, await Service.LiftForUserAsync(Administrator(claim, countryId, isReadOnly), Member));
+
+        Assert.AreEqual(isLifted, await Service.BlockedUntilAsync(Caller) is null);
+    }
+
+    [TestMethod]
+    public void OnlyAUsersLastAddressesAreRemembered()
+    {
+        for (var i = 1; i <= 7; i++) _addresses.Record(50, IPAddress.Parse($"203.0.113.{i}"));
+        _addresses.Record(50, IPAddress.Loopback);
+
+        Assert.HasCount(UserAddresses.MaximumPerUser, _addresses.HashesOf(50));
+        Assert.AreEqual(ApiCallerBlockService.AddressHash(IPAddress.Parse("203.0.113.7")), _addresses.HashesOf(50)[0]);
+        Assert.IsEmpty(_addresses.HashesOf(51));
     }
 }

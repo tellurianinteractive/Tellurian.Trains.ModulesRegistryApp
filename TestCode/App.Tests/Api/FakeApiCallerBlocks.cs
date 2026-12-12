@@ -23,5 +23,11 @@ internal sealed class FakeApiCallerBlocks : IApiCallerBlocks
         return BlockedUntilAsync(address);
     }
 
+    public Task LiftAsync(IPAddress? address)
+    {
+        _invalidKeys.Remove(Key(address));
+        return Task.CompletedTask;
+    }
+
     private static string Key(IPAddress? address) => address?.ToString() ?? string.Empty;
 }

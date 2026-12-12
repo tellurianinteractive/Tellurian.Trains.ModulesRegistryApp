@@ -3411,4 +3411,10 @@
   <data name="FileIsEmpty" xml:space="preserve">
     <value>Die Datei ist leer. Speichern Sie sie erneut in der App, aus der sie stammt, und laden Sie sie noch einmal hoch.</value>
   </data>
+  <data name="ShowMeasures" xml:space="preserve">
+    <value>Maße anzeigen</value>
+  </data>
+  <data name="UserIsBlockedFromApi" xml:space="preserve">
+    <value>Für die API gesperrt!</value>
+  </data>
 </root>

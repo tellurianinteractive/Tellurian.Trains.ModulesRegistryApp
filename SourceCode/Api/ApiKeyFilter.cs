@@ -50,7 +50,8 @@ internal sealed class ApiKeyValidator(UserService userService, IClaimsTransforma
 /// Requires a valid API key on every <c>/api</c> endpoint: in the <c>X-API-Key</c> header, or in the <c>apiKey</c> query parameter.
 /// Without one the response is <c>401 Unauthorized</c> with an empty body. With one, the request's user is the key's user
 /// (<see cref="IApiKeyValidator.FindPrincipalAsync"/>), also when the request has a sign-in cookie. An address blocked after calls
-/// without a valid key gets <c>403 Forbidden</c> (<see cref="ApiCallerBlocking"/>).
+/// without a valid key gets <c>403 Forbidden</c> until it calls with a valid one (<see cref="ApiCallerBlocking"/>). A HEAD request without
+/// a key isn't counted: it gets nothing, and Module Draw before 0.18.0 sent one to find out whether the Registry answers (2026-12-12).
 /// </summary>
 public sealed class ApiKeyFilter(IApiKeyValidator validator, IApiCallerBlocks blocks, UserActivityRecorder activity, ILogger<ApiKeyFilter> logger) : IEndpointFilter
 {
@@ -61,12 +62,16 @@ public sealed class ApiKeyFilter(IApiKeyValidator validator, IApiCallerBlocks bl
     {
         var apiKey = ReadApiKey(context.HttpContext.Request);
         var address = context.HttpContext.Connection.RemoteIpAddress;
-        if (await blocks.BlockedUntilAsync(address) is { } blockedUntil) return ApiCallerBlocking.BlockedResult(blockedUntil);
-        if (await validator.FindPrincipalAsync(apiKey) is not { } principal)
+        var blockedUntil = await blocks.BlockedUntilAsync(address);
+        var principal = apiKey is null ? null : await validator.FindPrincipalAsync(apiKey);
+        if (principal is null)
         {
+            if (blockedUntil is { } until) return ApiCallerBlocking.BlockedResult(until);
+            if (apiKey is null && HttpMethods.IsHead(context.HttpContext.Request.Method)) return TypedResults.Unauthorized();
             await ApiCallerBlocking.RegisterInvalidKeyAsync(blocks, address, logger);
             return TypedResults.Unauthorized();
         }
+        if (blockedUntil.HasValue) await ApiCallerBlocking.LiftAsync(blocks, address, principal.UserId(), logger);
         context.HttpContext.User = principal;
         logger.ApiKeyAuthenticated(principal.UserId());
         activity.Record(principal.UserId(), UserActivityKind.Api);

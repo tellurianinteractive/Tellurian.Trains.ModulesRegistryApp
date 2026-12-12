@@ -19,7 +19,7 @@ namespace ModulesRegistry.Api;
 /// <remarks>
 /// Without a key, or with one that isn't valid, an endpoint that requires the scheme answers <c>401 Unauthorized</c>, and the call is
 /// counted (<see cref="IApiCallerBlocks"/>). An address blocked after such calls gets <c>403 Forbidden</c> (<see cref="ApiCallerBlocking"/>),
-/// before its key is checked.
+/// until it calls with a valid key.
 /// </remarks>
 internal sealed class ApiKeyAuthenticationHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory loggerFactory, UrlEncoder encoder, IApiKeyValidator validator, IApiCallerBlocks blocks, UserActivityRecorder activity)
@@ -33,17 +33,19 @@ internal sealed class ApiKeyAuthenticationHandler(
     {
         var apiKey = ReadApiKey(Request);
         var address = Context.Connection.RemoteIpAddress;
-        if (await blocks.BlockedUntilAsync(address) is { } blockedUntil)
-        {
-            Context.Items[BlockedUntilItem] = blockedUntil;
-            return AuthenticateResult.Fail("The address is blocked after calls without a valid API key.");
-        }
+        var blockedUntil = await blocks.BlockedUntilAsync(address);
         var hasKey = !string.IsNullOrWhiteSpace(apiKey);
         if (hasKey && await validator.FindIdentityAsync(apiKey) is { } principal)
         {
+            if (blockedUntil.HasValue) await ApiCallerBlocking.LiftAsync(blocks, address, principal.UserId(), Logger);
             Logger.McpAuthenticated(principal.UserId());
             activity.Record(principal.UserId(), UserActivityKind.Mcp);
             return AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));
+        }
+        if (blockedUntil.HasValue)
+        {
+            Context.Items[BlockedUntilItem] = blockedUntil.Value;
+            return AuthenticateResult.Fail("The address is blocked after calls without a valid API key.");
         }
         await ApiCallerBlocking.RegisterInvalidKeyAsync(blocks, address, Logger);
         return hasKey ? AuthenticateResult.Fail("The API key is not valid.") : AuthenticateResult.NoResult();
