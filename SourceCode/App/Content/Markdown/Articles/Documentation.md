@@ -4,6 +4,7 @@ This page is an overview of the different types of available documentation.**
 
 ## Introductory Articles
 - [**Get Started**](Content/Articles-GetStarted) is a short guide to the steps to use all features of the Module Registry.
+- [**How Do I...?**](Content/Articles-HowTo) gives step-by-step instructions for common tasks.
 - [**FAQ**](Content/Articles-FAQ) answers some of your questions regarding the Module Registry.
 
 ## Guidelines for Entering Data

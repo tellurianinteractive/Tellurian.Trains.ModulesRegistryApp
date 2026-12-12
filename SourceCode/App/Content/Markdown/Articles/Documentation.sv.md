@@ -5,6 +5,7 @@ Den här sidan är en översikt över de olika typerna av tillgänglig dokumenta
 ## Inledande artiklar
 
 - [**Kom igång**](Content/Articles-GetStarted) är en kort guide till stegen för att använda alla funktioner i Modulregistret.
+- [**Hur gör jag...?**](Content/Articles-HowTo) ger steg för steg-instruktioner för vanliga uppgifter.
 - [**FAQ**](Content/Articles-FAQ) svarar på några av dina frågor angående Modulregistret.
 
 ## Riktlinjer för inmatning av data

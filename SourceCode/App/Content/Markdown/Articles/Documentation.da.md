@@ -5,6 +5,7 @@ Denne side er en oversigt over de forskellige typer tilgængelig dokumentation.*
 ## Indledende artikler
 
 - [**Kom godt i gang**](Content/Articles-GetStarted) er en kort guide til trinene til at bruge alle funktionerne i modulregistret.
+- [**Hvordan gør jeg...?**](Content/Articles-HowTo) giver trin for trin-vejledninger til almindelige opgaver.
 - [**FAQ**](Content/Articles-FAQ) besvarer nogle af dine spørgsmål vedrørende modulregistret.
 
 ## Retningslinjer for indtastning af data
