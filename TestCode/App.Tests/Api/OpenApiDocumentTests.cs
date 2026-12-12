@@ -86,6 +86,18 @@ public sealed class OpenApiDocumentTests
     }
 
     [TestMethod]
+    public async Task ContactIsAGitHubProfileWithoutAnEmailAddress()
+    {
+        using var client = _factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("openapi/v1/openapi.json"));
+
+        var contact = document.RootElement.GetProperty("info").GetProperty("contact");
+        Assert.AreEqual("https://github.com/fjallemark", contact.GetProperty("url").GetString());
+        Assert.IsFalse(contact.TryGetProperty("email", out _));
+    }
+
+    [TestMethod]
     public async Task AutoDrawIsDocumentedWithModuleDrawsSchema()
     {
         using var client = _factory.CreateClient();

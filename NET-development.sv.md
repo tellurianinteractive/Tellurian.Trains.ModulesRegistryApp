@@ -1,5 +1,5 @@
 ﻿# .NET-utveckling
-*Av [Stefan Fjällemark](https://github.com/fjallemark), Tellurian Interactive AB, Sverige, december 2024*
+*Av [Stefan Fjällemark](https://github.com/fjallemark), Sverige, december 2024*
 
 Den här artikeln syftar till att beskriva teknikval vid utveckling av mjukvara i modernt .NET. 
 I skrivande stund bör all ny .NET-utveckling använda .NET 9 eller senare.

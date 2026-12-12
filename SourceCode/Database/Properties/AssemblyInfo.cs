@@ -6,9 +6,9 @@
 [assembly: AssemblyTitle("Tellurian.Trains.Database")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Tellurian Interactive AB")]
+[assembly: AssemblyCompany("Stefan Fjällemark")]
 [assembly: AssemblyProduct("Module registry App")]
-[assembly: AssemblyCopyright("Copyright ©  2021")]
+[assembly: AssemblyCopyright("Copyright © 2021-2026 Stefan Fjällemark")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

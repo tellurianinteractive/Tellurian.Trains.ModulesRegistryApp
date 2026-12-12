@@ -80,8 +80,7 @@ builder.Services.AddOpenApi(options =>
         document.Info.Contact = new OpenApiContact
         {
             Name = "Stefan Fjällemark",
-            Email = "stefan@tellurian.se",
-            Url = new Uri("https://github.com/tellurianinteractive/Tellurian.Trains.ModulesRegistryApp")
+            Url = new Uri("https://github.com/fjallemark")
         };
         document.Info.License = new OpenApiLicense
         {

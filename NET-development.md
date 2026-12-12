@@ -1,5 +1,5 @@
 # .NET Development
-*By [Stefan Fjällemark](https://github.com/fjallemark), Tellurian Interactive AB, Sweden, December 2024*
+*By [Stefan Fjällemark](https://github.com/fjallemark), Sweden, December 2024*
 
 This article aim to describe technology choices, when developing software in modern .NET.
 At the time of writing, all new .NET development should use .NET 9.
