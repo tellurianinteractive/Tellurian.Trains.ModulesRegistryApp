@@ -13,8 +13,8 @@ Applikationen integrerar nästan alla aspekter av modulhantering utom
 tidtabellsplaneringen:
 - **Moduler** kan specificeras i detalj och dokumentation och ritningar kan laddas upp.
 Moduler kan vara samägda av flera personer eller en grupp och äganderätten kan överlåtas.
-- **Stationer** kan specificeras med nästan alla driftsaspekter: spår, fraktkunder och lastflödet.
-Fraktsedlar kan hanteras för varje fraktkund.
+- **Stationer** kan specificeras med nästan alla driftsaspekter: spår, godskunder och lastflödet.
+Fraktsedlar kan hanteras för varje godskund.
 - **Samarbete** är inbyggt i applikationen. Moduler kan administreras av gruppmedlemmar på uppdrag av personer
 som av någon anledning inte vill göra det själva.
 Användare kan registrera sig för deltagande i modulträffar, välja bana och registrera moduler.
@@ -65,11 +65,11 @@ Dokumentationen ska vara ett komplement till den data du anger, så undvik att s
 Under inmatningen av dina moduler och stationer kommer du att lära dig om all data som är möjlig att mata in.
 Många objekt är rullgardinsmenyer med fördefinierade värden, andra är kryssrutor och några få poster är fritext.
 
-### Lägg till fraktkunder
+### Lägg till godskunder
 Gods är en viktig del av att köra tåg på en modulträff. Frakter beskrivs med fraktsedlar,
-och för att skapa fraktsedlar måste du lägga till fraktkunder på din station.
-För varje fraktkund kan du ange vilka varor de skickar och/eller tar emot och i vilka kvantiteter.
-Uppgifterna du anger används sedan för att skapa matchande fraktsedlar med fraktkunder på andra stationer.
+och för att skapa fraktsedlar måste du lägga till godskunder på din station.
+För varje godskund kan du ange vilka varor de skickar och/eller tar emot och i vilka kvantiteter.
+Uppgifterna du anger används sedan för att skapa matchande fraktsedlar med godskunder på andra stationer.
 
 ### Registrera dig till en modulträff
 Du kan välja en modulträff och anmäla ditt deltagande och valfritt även registrera några eller alla

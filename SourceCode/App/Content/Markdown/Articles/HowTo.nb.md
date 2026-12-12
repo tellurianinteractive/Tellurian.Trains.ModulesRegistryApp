@@ -89,7 +89,7 @@ Det krever at du er *gruppeadministrator* i gruppen. Andre ber en *landsadminist
 2. Fyll inn navn, treffsted og datoer og klikk på **Lagre**.
 3. Klikk på **Baner** og deretter på **Legg til** for hver bane. Merk av **Er registrering tillatt?** for å la deltakere melde seg på.
 
-Du må være *treffadministrator* i gruppen for å lagre treffet. Knappen **Ny treff** vises bare for gruppens *gruppeadministratorer* og *dataadministratorer*.
+Knappen vises hvis du er *treffadministrator* i gruppen.
 
 ### Hvordan skriver jeg ut navneskilt til et treff?
 Velg **Treff** i menyen, klikk på **Rediger** på treffets rad og deretter på **Navneskilt**. Skriv ut siden med nettleseren din.

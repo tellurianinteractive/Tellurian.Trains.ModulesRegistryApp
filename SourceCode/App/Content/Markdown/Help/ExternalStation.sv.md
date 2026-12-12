@@ -1,7 +1,7 @@
 ﻿## Hjälp - Extern station
 > **OBS**: **En extern station måste anges med historiskt korrekta data
 om stationen och dess kunder.**
-**Data används i all godsmatchning för dina stationers fraktkunder,
+**Data används i all godsmatchning för dina stationers godskunder,
 och felaktig data kommer felaktigt att matcha kunder eller last från olika perioder**.
 
 - **Namn** måste vara ett namn på en riktig station, aktuell eller historisk.

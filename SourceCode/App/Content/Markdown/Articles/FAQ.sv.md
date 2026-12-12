@@ -16,8 +16,8 @@ Om du av någon anledning inte kan logga in, är här några råd:
 4. Om du har glömt ditt lösenord kan du återställa det under **Användarinställningar** i menyn. Du behöver inte vara inloggad.
 
 ### Jag vill skapa fraktsedlar mellan stationer
-Klicka bara på *Uppdatera* för fraktkunden du vill ha fraktsedlar för.
-Fraktsedlarna skapas genom att matcha avsändande och mottagande godskunder med andra moduler i samma skala och tema samt fraktkunder vid externa stationer,
+Klicka bara på *Uppdatera* för godskunden du vill ha fraktsedlar för.
+Fraktsedlarna skapas genom att matcha avsändande och mottagande godskunder med andra moduler i samma skala och tema samt godskunder vid externa stationer,
 med tanke på:
 1) Det är samma typ av last,
 1) Godskunderna finns under samma år,

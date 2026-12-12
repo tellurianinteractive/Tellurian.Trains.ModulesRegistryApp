@@ -89,7 +89,7 @@ Dafür musst Du *Gruppenadministrator* der Gruppe sein. Andere wenden sich an ei
 2. Gib den Namen, den Veranstaltungsort und die Daten ein und klicke auf **Speichern**.
 3. Klicke auf **Anlagen** und dann auf **Neu** für jede Anlage. Markiere **Ist eine Registrierung zulässig?**, damit sich Teilnehmer anmelden können.
 
-Du musst *Treffenadministrator* der Gruppe sein, um das Treffen zu speichern. Die Schaltfläche **Neues Treffen** wird nur den *Gruppenadministratoren* und *Datenadministratoren* der Gruppe angezeigt.
+Die Schaltfläche wird angezeigt, wenn Du *Treffenadministrator* der Gruppe bist.
 
 ### Wie drucke ich Namensschilder für ein Treffen?
 Wähle **Treffen** im Menü, klicke auf **Bearbeiten** in der Zeile des Treffens und dann auf **Namensschilder**. Drucke die Seite mit Deinem Browser.

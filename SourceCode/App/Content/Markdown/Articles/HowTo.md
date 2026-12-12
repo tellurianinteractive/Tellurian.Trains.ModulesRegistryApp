@@ -89,7 +89,7 @@ This requires that you are a *group administrator* in the group. Others ask a *c
 2. Fill in the name, the venue and the dates, and click **Save**.
 3. Click **Layouts** and then **Add** for each layout. Check **Is registration permitted?** to let participants register.
 
-You must be a *meeting administrator* in the group to save the meeting. The button **New meeting** is only shown to the group's *group administrators* and *data administrators*.
+The button is shown if you are a *meeting administrator* in the group.
 
 ### How do I print name badges for a meeting?
 Select **Meetings** in the menu, click **Edit** on the meeting's row and then **Name badges**. Print the page with your browser.

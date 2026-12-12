@@ -8,7 +8,7 @@ Signaturen skal fullt ut identifisere en driftsplass i en bane.
 - **Er skyggestasjon** bør krysses av hvis en driftsplass representerer den ytre verden for oppsettet.
 #### Spor
 Du er kun pålagt å legge til alle spor som skal være tilgjengelige for tog i ruteplanen.
-Disse bør krysses av som **Er trafikkspor**. Legg til andre spor kun for ditt eget behov, de er ikke nødvendige for planlegging.
+Velg en annen **Retning** enn *Ikke planlagt* for dem. Legg til andre spor kun for ditt eget behov, de er ikke nødvendige for planlegging.
 Merk også at fraktkunder **ikke** er knyttet til et spor, så du trenger ikke legge til spor for det formålet.
 - **Viste rekkefølge** brukes til å sortere sporene i ulike rapporter,
 for eksempel i den grafiske timeplanen.

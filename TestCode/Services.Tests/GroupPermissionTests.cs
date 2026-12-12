@@ -30,6 +30,25 @@ public sealed class GroupPermissionTests
     private static ClaimsPrincipal GlobalAdministrator => Principal(Stranger, Sweden, new Claim(AppClaimTypes.GlobalAdministrator, "true"));
     private static ClaimsPrincipal CountryAdministrator(int countryId = Sweden) => Principal(Stranger, countryId, new Claim(AppClaimTypes.CountryAdministrator, "true"));
 
+    /// <summary>The button New meeting is for those who may save the group's meetings, not for its other administrators.</summary>
+    [TestMethod]
+    public void OnlyThoseWhoMaySaveTheGroupsMeetingsMayOrganiseThem()
+    {
+        const int meetingAdministrator = 10;
+        var group = new Group { Id = Group, CountryId = Sweden };
+        group.GroupMembers.Add(new GroupMember { PersonId = meetingAdministrator, IsMeetingAdministrator = true });
+        group.GroupMembers.Add(new GroupMember { PersonId = GroupAdministrator, IsGroupAdministrator = true });
+        group.GroupMembers.Add(new GroupMember { PersonId = DataAdministrator, IsDataAdministrator = true });
+
+        Assert.IsTrue(GroupService.MayOrganiseMeetings(Principal(meetingAdministrator), group));
+        Assert.IsTrue(GroupService.MayOrganiseMeetings(GlobalAdministrator, group));
+        Assert.IsTrue(GroupService.MayOrganiseMeetings(CountryAdministrator(), group));
+        Assert.IsFalse(GroupService.MayOrganiseMeetings(CountryAdministrator(Norway), group));
+        Assert.IsFalse(GroupService.MayOrganiseMeetings(Principal(GroupAdministrator), group));
+        Assert.IsFalse(GroupService.MayOrganiseMeetings(Principal(DataAdministrator), group));
+        Assert.IsFalse(GroupService.MayOrganiseMeetings(null, group));
+    }
+
     [TestInitialize]
     public async Task InitializeAsync()
     {

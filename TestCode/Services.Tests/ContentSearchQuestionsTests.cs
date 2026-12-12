@@ -47,6 +47,11 @@ public sealed class ContentSearchQuestionsTests
     [DataRow("de", "Wie lösche ich ein Modul?", "Articles/HowTo")]
     [DataRow("da", "Hvordan tilføjer jeg et nyt modul?", "Articles/HowTo")]
     [DataRow("nb", "Hvordan sletter jeg en modul?", "Articles/HowTo")]
+    [DataRow("sv", "Vem kan se mina moduler?", "Help/Module")]
+    [DataRow("sv", "Vad är skillnaden mellan variant och lådetikett?", "Help/Module")]
+    [DataRow("de", "Wer kann meine Module sehen?", "Help/Module")]
+    [DataRow("da", "Hvad er en region?", "Help/Regions")]
+    [DataRow("nb", "Hva betyr maks togsett lengde?", "Help/StationCustomer")]
     public async Task PageThatAnswersIsAmongTheFirstThree(string language, string question, params string[] pageIds)
     {
         var target = new ContentSearchService(new ContentService(new NoHttpClientFactory(), Path.Combine(AppContext.BaseDirectory, "Content", "Markdown")));

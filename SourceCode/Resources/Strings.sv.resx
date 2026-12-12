@@ -316,7 +316,7 @@
     <value>Gods</value>
   </data>
   <data name="CargoCustomers" xml:space="preserve">
-    <value>Fraktkunder</value>
+    <value>Godskunder</value>
   </data>
   <data name="CargoFlow" xml:space="preserve">
     <value>Godsflöde</value>
@@ -997,7 +997,7 @@
     <value>Grupper</value>
   </data>
   <data name="HasCargoCustomers" xml:space="preserve">
-    <value>Har fraktkunder?</value>
+    <value>Har godskunder?</value>
   </data>
   <data name="HasEmptyReturn" xml:space="preserve">
     <value>Har tom retur?</value>
@@ -1354,7 +1354,7 @@
     <value>Huvudspår</value>
   </data>
   <data name="MakeAsOperationsLocation" xml:space="preserve">
-    <value>Gör till driftsplats</value>
+    <value>Gör till driftplats</value>
   </data>
   <data name="MakeStation" xml:space="preserve">
     <value>Gör till station</value>

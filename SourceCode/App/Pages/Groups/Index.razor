@@ -75,6 +75,9 @@
                 @if (context.MayEdit)
                 {
                     <AppButton Label="Edit" Href="@EditHref(context.Value.Id)"></AppButton>
+                }
+                @if (GroupService.MayOrganiseMeetings(Principal, context.Value))
+                {
                     <AppButton Label="NewMeeting" Href="@CreateMeetingHref(context.Value.Id)" IconName="@FontAwesome.Meeting"></AppButton>
                 }
                 @if (DeletableIds.Contains(context.Value.Id))

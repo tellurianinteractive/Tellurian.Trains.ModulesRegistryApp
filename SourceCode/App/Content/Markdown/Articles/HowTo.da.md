@@ -89,7 +89,7 @@ Det kræver, at du er *gruppeadministrator* i gruppen. Andre beder en *landeadmi
 2. Udfyld navn, træfsted og datoer, og klik på **Gem**.
 3. Klik på **Baner** og derefter på **Tilføj** for hver bane. Markér **Er registrering tilladt?** for at lade deltagere tilmelde sig.
 
-Du skal være *træfadministrator* i gruppen for at gemme træffet. Knappen **Ny træf** vises kun for gruppens *gruppeadministratorer* og *dataadministratorer*.
+Knappen vises, hvis du er *træfadministrator* i gruppen.
 
 ### Hvordan udskriver jeg navneskilte til et træf?
 Vælg **Træf** i menuen, klik på **Redigér** på træffets række og derefter på **Navneskilte**. Udskriv siden med din browser.

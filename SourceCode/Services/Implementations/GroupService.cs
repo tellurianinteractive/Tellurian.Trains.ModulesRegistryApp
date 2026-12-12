@@ -186,6 +186,14 @@ public sealed class GroupService(IDbContextFactory<ModulesDbContext> factory)
         (principal.IsCountryAdministratorInCountry(group.CountryId) || principal.IsAnyGroupAdministrator(group));
 
     /// <summary>
+    /// Whether New meeting is shown for the group: to those who may save its meetings, the same rule as
+    /// <c>MayOrganiseForGroupAsync</c>. The group's members must be loaded.
+    /// </summary>
+    public static bool MayOrganiseMeetings(ClaimsPrincipal? principal, Group group) =>
+        principal is not null && !principal.IsReadOnly() &&
+        (principal.IsCountryAdministratorInCountry(group.CountryId) || group.GroupMembers.Any(gm => gm.IsMeetingAdministrator && gm.PersonId == principal.PersonId()));
+
+    /// <summary>
     /// The localities the group's layout can be at: those the group uses (<see cref="Locality.UsedByGroupId"/>), for those who
     /// <see cref="MayEdit"/> the group. A group doesn't need one; without one, it has no layout.
     /// </summary>

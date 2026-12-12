@@ -8,7 +8,7 @@ The signature should fully identify a station on a layout.
 - **Is Shadow Station** should be checked if a station represents the outer world for the layout. 
 #### Tracks
 You are only required to add all tracks that should be available for scheduled trains.
-These should be checked as **Is Scheduled**. Add other tracks for only your own need, they are not required for schedule planning.
+Give them another **Direction** than *Not scheduled*. Add other tracks for only your own need, they are not required for schedule planning.
 Note also that freight customers are **not** associated with a track, so you don't need to add tracks for that purpose. 
 - **Display order** is used to sort the tracks in various reports, 
 for instance in the graphical schedule.

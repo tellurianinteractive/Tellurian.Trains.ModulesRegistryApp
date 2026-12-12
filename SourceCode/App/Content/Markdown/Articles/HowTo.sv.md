@@ -11,9 +11,9 @@ En grupps modul läggs till från **Grupper**, **Moduler** på gruppens rad. Det
 
 ### Hur gör jag en modul till driftplats eller station?
 1. Välj **Mina moduler** i menyn och klicka på **Ändra** på modulens rad.
-2. Klicka på **Gör till driftsplats**.
+2. Klicka på **Gör till driftplats**.
 3. Fyll i fullständigt namn, signatur och region. Utan region blir det inga fraktsedlar.
-4. Markera **Har fraktkunder?** om gods skickas eller tas emot där.
+4. Markera **Har godskunder?** om gods skickas eller tas emot där.
 5. Klicka på **Spara**. Lägg sedan till spåren med **Lägg till** under **Spår**.
 
 ### Hur laddar jag upp eller skapar en ritning av en modul?
@@ -22,7 +22,7 @@ En grupps modul läggs till från **Grupper**, **Moduler** på gruppens rad. Det
 3. Om modulen inte har någon ritning från Module Draw kan du i stället klicka på **Skapa ritning**, välja ändprofiler och spara. Ritningen görs av modulens mått.
 
 ### Hur lägger jag till godskunder och deras gods?
-1. Välj **Mina driftplatser** i menyn och klicka på **Godskunder** på stationens rad. Knappen visas bara om **Har fraktkunder?** är markerad för stationen.
+1. Välj **Mina driftplatser** i menyn och klicka på **Godskunder** på stationens rad. Knappen visas bara om **Har godskunder?** är markerad för stationen.
 2. Klicka på **Lägg till**, fyll i godskundens namn och klicka på **Spara**.
 3. Klicka på **Lägg till** under **Godsflöde** för varje godsslag som kunden skickar eller tar emot.
 
@@ -89,7 +89,7 @@ Det kräver att du är *gruppadministratör* i gruppen. Andra ber en *landsadmin
 2. Fyll i namn, träfflokal och datum och klicka på **Spara**.
 3. Klicka på **Banor** och sedan på **Lägg till** för varje bana. Markera **Är registrering tillåten?** för att låta deltagare anmäla sig.
 
-Du måste vara *träffadministratör* i gruppen för att spara träffen. Knappen **Ny träff** visas bara för gruppens *gruppadministratörer* och *dataadministratörer*.
+Knappen visas om du är *träffadministratör* i gruppen.
 
 ### Hur skriver jag ut namnskyltar till en träff?
 Välj **Träffar** i menyn, klicka på **Ändra** på träffens rad och sedan på **Namnskyltar**. Skriv ut sidan med din webbläsare.

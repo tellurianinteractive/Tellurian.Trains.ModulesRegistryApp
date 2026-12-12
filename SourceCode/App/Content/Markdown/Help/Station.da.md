@@ -8,7 +8,7 @@ Signaturen skal fuldt ud identificere en station på et layout.
 - **Er skyggestation** skal afkrydses, hvis en station repræsenterer den ydre verden for layoutet.
 #### Spor
 Du er kun forpligtet til at tilføje alle spor, der skal være tilgængelige for tog i køreplanen.
-Disse skal afkrydses som **Er trafikspor**. Tilføj yderligere spor kun til dit eget behov, de er ikke nødvendige for planlægning.
+Vælg en anden **Retning** end *Ikke planlagt* for dem. Tilføj yderligere spor kun til dit eget behov, de er ikke nødvendige for planlægning.
 Bemærk også, at fragtkunder **ikke** er knyttet til et spor, så du behøver ikke tilføje spor til det formål.
 - **Viste rækkefølge** bruges til at sortere sporene i forskellige rapporter,
 for eksempel i det grafiske skema.

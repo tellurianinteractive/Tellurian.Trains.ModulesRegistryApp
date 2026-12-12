@@ -19,7 +19,7 @@ Kanske kan ordningen på de interna sektionerna ändras, eller så kan vissa sek
 Modulregistret stöder modulvarianter. Du kan använda samma modulnamn för alla varianter,
 men ange separata data, dokumentation och ritningar för varje variant.
 
-När det gäller fraktkunder, registrera endast dessa i den största eller fullständiga varianten av din modul. 
+När det gäller godskunder, registrera endast dessa i den största eller fullständiga varianten av din modul. 
 När du använder en mindre variant, använd helt enkelt inte fraktsedlar som inte passar.
 
 ### När är en modul också en driftplats?
@@ -33,7 +33,7 @@ Exempel på operativa funktioner är:
 #### Dokumentation av en driftplats
 Du bör tillhandahålla följande dokumentation för din driftplats:
 - Hur man startar, använder och stänger av styrsystemet.
-- En skiss med plats för varje fraktkund och platser att ställa godsvagnar för lastning eller lossning.
+- En skiss med plats för varje godskund och platser att ställa godsvagnar för lastning eller lossning.
 
 I Modulregistret kan du dokumentera platsen för lastnings- eller lossningsplatserna
 med text och en bakgrundsfärg.
@@ -44,10 +44,10 @@ att veta var godsvagnarna ska placeras.
 #### Varianter av en driftplats
 En variant av en driftplats är i allt väsentligt en variant av modulen.
 Det finns dock några ytterligare saker att tänka på:
-- *Fraktkunder*: Du ska ange alla fraktkunder och deras lastflöde på
+- *Godskunder*: Du ska ange alla godskunder och deras lastflöde på
 den största varianten, och inget på de andra varianterna.
 När du sedan skapar och skriver ut fraktsedlar får du en komplett uppsättning.
 Om du sedan deltar på en modulträff med en mindre variant använder du helt enkelt inte
-fraktsedlar för de fraktkunder som inte finns i den varianten.
+fraktsedlar för de godskunder som inte finns i den varianten.
 - *Instruktioner*: Du kan behöva anpassa dokumentation för varje variant.
 
