@@ -192,6 +192,10 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
             // Stored with what the Registry owns or shares, such as the owners, the owner's prefix, the name and the number (2026-12-11).
             await LoadOwnersAsync(dbContext, drawnModule);
             await TakeOwnerPrefixAsync(dbContext, drawnModule, content);
+            // The station takes the drawing's track lengths and the tracks it lacks before its tracks are written into the drawing (2026-12-12).
+            // Not from a drawing started from another module's: its tracks are another station's.
+            await LoadStationAsync(dbContext, drawnModule);
+            if (drawnModule.Station is { } station && station.PrimaryModuleId == drawnModule.Id && !ModuleDrawings.IsOfAnotherModule(content, drawnModule.Id)) ModuleDrawings.TakeTracks(content, station);
             content = ModuleDrawings.WithRegistryData(content, drawnModule);
         }
         if (target is ModuleEndProfile drawnProfile)
@@ -248,8 +252,15 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
     /// <summary>Loads the owners of a tracked module, with their person and group, for writing them into its drawing.</summary>
     private static Task LoadOwnersAsync(ModulesDbContext dbContext, Module module) =>
         dbContext.Entry(module).Collection(m => m.ModuleOwnerships).Query()
-            .Include(mo => mo.Person)
-            .Include(mo => mo.Group)
+            .Include(mo => mo.Person).ThenInclude(p => p.Country)
+            .Include(mo => mo.Group).ThenInclude(g => g.Country)
+            .LoadAsync();
+
+    /// <summary>Loads the station of a tracked module, with its tracks and country, for its drawing.</summary>
+    private static Task LoadStationAsync(ModulesDbContext dbContext, Module module) =>
+        dbContext.Entry(module).Reference(m => m.Station).Query()
+            .Include(s => s.StationTracks)
+            .Include(s => s.Region).ThenInclude(r => r.Country)
             .LoadAsync();
 
     /// <summary>
@@ -356,9 +367,7 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
     {
         using var dbContext = Factory.CreateDbContext();
         var module = await dbContext.Modules.AsNoTracking()
-            .Include(m => m.ModuleOwnerships).ThenInclude(mo => mo.Person)
-            .Include(m => m.ModuleOwnerships).ThenInclude(mo => mo.Group)
-            .AsSplitQuery()
+            .IncludeForDrawing()
             .SingleOrDefaultAsync(m => m.Id == moduleId);
         if (module is null) return new(ModuleDrawingUploadStatus.NotFound);
         if (!await dbContext.MayEditModuleAsync(principal, moduleId))
@@ -371,8 +380,9 @@ public sealed class DocumentService(IDbContextFactory<ModulesDbContext> factory,
         if (module.ModuleDrawingId is int drawingId)
         {
             var stored = await dbContext.Documents.AsNoTracking().Where(d => d.Id == drawingId).Select(d => d.Content).SingleOrDefaultAsync();
-            // The drawing is stored with the Registry's data written into it, so the same drawing again is compared as it would be stored.
-            if (stored is not null && !stored.AsSpan().SequenceEqual(content) && !stored.AsSpan().SequenceEqual(ModuleDrawings.WithRegistryData(content, module)) &&
+            // A drawing is stored and given with the Registry's data written into it, so the same drawing again is compared as it is given now.
+            if (stored is not null && !stored.AsSpan().SequenceEqual(content) &&
+                !ModuleDrawings.WithRegistryData(stored, module).AsSpan().SequenceEqual(ModuleDrawings.WithRegistryData(content, module)) &&
                 ModuleDrawings.Revision(stored) is int storedRevision && ModuleDrawings.Revision(content) <= storedRevision)
                 return new(ModuleDrawingUploadStatus.Conflict, "ModuleDrawingIsOlder");
         }

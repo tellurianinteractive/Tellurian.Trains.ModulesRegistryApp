@@ -80,14 +80,25 @@ builder.Services.AddOpenApi(options =>
         document.Info.Contact = new OpenApiContact
         {
             Name = "Stefan Fjällemark",
-            Email = "stefan@tellurian.se",
-            Url = new Uri("https://github.com/tellurianinteractive/Tellurian.Trains.ModulesRegistryApp")
+            Url = new Uri("https://github.com/fjallemark")
         };
         document.Info.License = new OpenApiLicense
         {
             Name = "MIT License",
             Url = new Uri("https://opensource.org/licenses/MIT")
         };
+        // Every documented endpoint needs the API key; this also gives Swagger UI its Authorize button.
+        const string apiKeyScheme = "ApiKey";
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        document.Components.SecuritySchemes[apiKeyScheme] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.ApiKey,
+            In = ParameterLocation.Header,
+            Name = ApiKeyFilter.HeaderName,
+            Description = "Your API key in the Module Registry. Two calls without a valid API key block your IP address for a week.",
+        };
+        document.Security = [new OpenApiSecurityRequirement { [new OpenApiSecuritySchemeReference(apiKeyScheme, document)] = [] }];
         return Task.CompletedTask;
     });
 });
@@ -168,6 +179,7 @@ builder.Services.AddScoped<ModuleEndProfileService>();
 builder.Services.AddScoped<ModuleStandardService>();
 builder.Services.AddScoped<ModuleStandardSummaryService>();
 builder.Services.AddScoped<ModuleSummaryService>();
+builder.Services.AddScoped<LayoutForDrawingService>();
 builder.Services.AddScoped<ModuleForDrawingService>();
 builder.Services.AddScoped<ModuleDrawingCreationService>();
 builder.Services.AddScoped<OperatingDayService>();

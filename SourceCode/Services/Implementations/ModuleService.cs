@@ -388,8 +388,7 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
         if (!principal.IsAuthenticated()) return null;
         using var dbContext = Factory.CreateDbContext();
         var module = await dbContext.Modules.AsNoTracking()
-            .Include(m => m.ModuleOwnerships).ThenInclude(mo => mo.Person)
-            .Include(m => m.ModuleOwnerships).ThenInclude(mo => mo.Group)
+            .IncludeForDrawing()
             .SingleOrDefaultAsync(m => m.Id == moduleId);
         if (module?.ModuleDrawingId is not int documentId) return null;
         var content = await dbContext.Documents.Where(d => d.Id == documentId).Select(d => d.Content).SingleOrDefaultAsync();

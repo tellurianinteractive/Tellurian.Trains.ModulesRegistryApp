@@ -5,6 +5,9 @@
 		<Version>2.1.18</Version>
 		<UserSecretsId>ModulesRegistryDevelopmentSecrets</UserSecretsId>
 		<NeutralLanguage>en-150</NeutralLanguage>
+		<Authors>Stefan Fjällemark</Authors>
+		<Company>Stefan Fjällemark</Company>
+		<Copyright>© 2021-2026 Stefan Fjällemark</Copyright>
 	</PropertyGroup>
 
 	<PropertyGroup>

@@ -19,19 +19,25 @@ public interface IPublicApiSource
     Task<EndProfileDrawingUpload> SaveEndProfileDrawingAsync(ClaimsPrincipal principal, int endProfileId, byte[] content);
     /// <summary>Saves the drawing of an existing meeting venue from Module Draw, for the API key's user.</summary>
     Task<LocalityDrawingUpload> SaveLocalityDrawingAsync(ClaimsPrincipal principal, int localityId, byte[] content);
-    /// <summary>Whose modules the API key's user may draw: the user, administered groups, and found persons and groups for administrators.</summary>
-    Task<IReadOnlyList<ModuleOwnerChoice>> ModuleOwnersAsync(ClaimsPrincipal principal, string? query);
-    /// <summary>The modules of a person (the user when none is given) or a group that the API key's user may edit.</summary>
-    Task<IReadOnlyList<ModuleForDrawing>> ModulesForDrawingAsync(ClaimsPrincipal principal, int? personId, int? groupId);
+    /// <summary>Whose modules the API key's user may draw: the user, administered groups and their members, and others for administrators; limited to a country and a scale when given.</summary>
+    Task<IReadOnlyList<ModuleOwnerChoice>> ModuleOwnersAsync(ClaimsPrincipal principal, string? query, string? country, string? scale);
+    /// <summary>The modules of a person (the user when none is given) or a group that the API key's user may edit, limited to a scale when given.</summary>
+    Task<IReadOnlyList<ModuleForDrawing>> ModulesForDrawingAsync(ClaimsPrincipal principal, int? personId, int? groupId, string? scale);
+    /// <summary>A module's drawing as a module file in Module Draw's format.</summary>
+    Task<(ModuleApiStatus Status, string? Json)> ModuleDrawingAsync(ClaimsPrincipal principal, int moduleId);
     /// <summary>The data a module is auto-drawn from in Module Draw, as JSON in Module Draw's format.</summary>
     Task<(ModuleApiStatus Status, string? Json)> AutoDrawParametersAsync(ClaimsPrincipal principal, int moduleId);
     /// <summary>A module's SketchUp drawing, with a file name.</summary>
     Task<(ModuleApiStatus Status, byte[]? Content, string? FileName)> SkpDrawingAsync(ClaimsPrincipal principal, int moduleId);
     /// <summary>Saves the drawing of an existing module from Module Draw, for the API key's user.</summary>
     Task<ModuleDrawingUpload> SaveModuleDrawingAsync(ClaimsPrincipal principal, int moduleId, byte[] content);
+    /// <summary>The layouts with registered modules to plan in Module Draw, limited to a country and a scale when given.</summary>
+    Task<IReadOnlyList<LayoutForDrawing>> LayoutsForDrawingAsync(ClaimsPrincipal principal, string? country, string? scale);
+    /// <summary>All modules registered for a layout, with their module files; null when there is no such layout to plan.</summary>
+    Task<LayoutModulesForDrawing?> LayoutModulesForDrawingAsync(ClaimsPrincipal principal, int layoutId);
 }
 
-internal sealed class PublicApiSource(CargoService cargoService, ILanguageService languageService, MeetingService meetingService, ModuleCatalogueService catalogueService, DocumentService documentService, ModuleForDrawingService moduleForDrawingService) : IPublicApiSource
+internal sealed class PublicApiSource(CargoService cargoService, ILanguageService languageService, MeetingService meetingService, ModuleCatalogueService catalogueService, DocumentService documentService, ModuleForDrawingService moduleForDrawingService, LayoutForDrawingService layoutForDrawingService) : IPublicApiSource
 {
     public Task<IEnumerable<CargoType>> CargoTypesAsync() => cargoService.CargoTypesAsync();
 
@@ -49,11 +55,14 @@ internal sealed class PublicApiSource(CargoService cargoService, ILanguageServic
     public Task<LocalityDrawingUpload> SaveLocalityDrawingAsync(ClaimsPrincipal principal, int localityId, byte[] content) =>
         documentService.SaveLocalityDrawingAsync(principal, localityId, content);
 
-    public Task<IReadOnlyList<ModuleOwnerChoice>> ModuleOwnersAsync(ClaimsPrincipal principal, string? query) =>
-        moduleForDrawingService.OwnersAsync(principal, query);
+    public Task<IReadOnlyList<ModuleOwnerChoice>> ModuleOwnersAsync(ClaimsPrincipal principal, string? query, string? country, string? scale) =>
+        moduleForDrawingService.OwnersAsync(principal, query, country, scale);
 
-    public Task<IReadOnlyList<ModuleForDrawing>> ModulesForDrawingAsync(ClaimsPrincipal principal, int? personId, int? groupId) =>
-        moduleForDrawingService.ModulesAsync(principal, personId, groupId);
+    public Task<IReadOnlyList<ModuleForDrawing>> ModulesForDrawingAsync(ClaimsPrincipal principal, int? personId, int? groupId, string? scale) =>
+        moduleForDrawingService.ModulesAsync(principal, personId, groupId, scale);
+
+    public Task<(ModuleApiStatus Status, string? Json)> ModuleDrawingAsync(ClaimsPrincipal principal, int moduleId) =>
+        moduleForDrawingService.DrawingAsync(principal, moduleId);
 
     public Task<(ModuleApiStatus Status, string? Json)> AutoDrawParametersAsync(ClaimsPrincipal principal, int moduleId) =>
         moduleForDrawingService.AutoDrawParametersAsync(principal, moduleId);
@@ -63,4 +72,10 @@ internal sealed class PublicApiSource(CargoService cargoService, ILanguageServic
 
     public Task<ModuleDrawingUpload> SaveModuleDrawingAsync(ClaimsPrincipal principal, int moduleId, byte[] content) =>
         documentService.SaveModuleDrawingAsync(principal, moduleId, content);
+
+    public Task<IReadOnlyList<LayoutForDrawing>> LayoutsForDrawingAsync(ClaimsPrincipal principal, string? country, string? scale) =>
+        layoutForDrawingService.LayoutsAsync(principal, country, scale);
+
+    public Task<LayoutModulesForDrawing?> LayoutModulesForDrawingAsync(ClaimsPrincipal principal, int layoutId) =>
+        layoutForDrawingService.ModulesAsync(principal, layoutId);
 }

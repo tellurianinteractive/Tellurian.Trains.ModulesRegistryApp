@@ -20,7 +20,7 @@ Du kannst auf verschiedene Weise zur Verbesserung des *Modulregisters* beitragen
 - Gib Feedback und schlage Verbesserungen oder neue Funktionen vor.
 - Verbessere vorhandene Übersetzungen oder füge neue hinzu.
 - Als Entwickler.
-- Als Sponsor. Derzeit wird die App von der schwedischen Firma *Tellurian Interactive AB* gesponsert.
+- Als Sponsor.
 Detaillierte Beitragsrichtlinien findest Du in den folgenden Links.
 
 #### Technische Übersicht

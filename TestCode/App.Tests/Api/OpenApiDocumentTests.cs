@@ -34,7 +34,7 @@ public sealed class OpenApiDocumentTests
         CollectionAssert.AreEquivalent(
             new[]
             {
-                "/api/catalogue", "/api/cargoes", "/api/endprofiles/{id}/drawing", "/api/languages/all/supported", "/api/localities/{id}/drawing", "/api/meetings/{countryId}",
+                "/api/catalogue", "/api/cargoes", "/api/endprofiles/{id}/drawing", "/api/languages/all/supported", "/api/layouts", "/api/layouts/{id}/modules", "/api/localities/{id}/drawing", "/api/meetings/{countryId}",
                 "/api/modules", "/api/modules/owners", "/api/modules/{id}/autodraw", "/api/modules/{id}/skp", "/api/modules/{id}/drawing",
             },
             paths);
@@ -70,6 +70,42 @@ public sealed class OpenApiDocumentTests
         StringAssert.Contains(get.GetProperty("description").GetString(), "schemas/catalogue.v2.json");
         var parameters = get.GetProperty("parameters").EnumerateArray().Select(p => p.GetProperty("name").GetString()).ToList();
         CollectionAssert.AreEquivalent(new[] { "scale", "country" }, parameters);
+    }
+
+    [TestMethod]
+    public async Task DocumentTellsThatTheApiKeyIsNeededAndTheLicence()
+    {
+        using var client = _factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("openapi/v1/openapi.json"));
+
+        var scheme = document.RootElement.GetProperty("components").GetProperty("securitySchemes").GetProperty("ApiKey");
+        Assert.AreEqual(("apiKey", "header", "X-API-Key"), (scheme.GetProperty("type").GetString(), scheme.GetProperty("in").GetString(), scheme.GetProperty("name").GetString()));
+        Assert.IsTrue(document.RootElement.GetProperty("security")[0].TryGetProperty("ApiKey", out _), "It is needed for every endpoint.");
+        Assert.AreEqual("MIT License", document.RootElement.GetProperty("info").GetProperty("license").GetProperty("name").GetString());
+    }
+
+    [TestMethod]
+    public async Task ContactIsAGitHubProfileWithoutAnEmailAddress()
+    {
+        using var client = _factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("openapi/v1/openapi.json"));
+
+        var contact = document.RootElement.GetProperty("info").GetProperty("contact");
+        Assert.AreEqual("https://github.com/fjallemark", contact.GetProperty("url").GetString());
+        Assert.IsFalse(contact.TryGetProperty("email", out _));
+    }
+
+    [TestMethod]
+    public async Task AutoDrawIsDocumentedWithModuleDrawsSchema()
+    {
+        using var client = _factory.CreateClient();
+
+        using var document = JsonDocument.Parse(await client.GetStringAsync("openapi/v1/openapi.json"));
+
+        var description = document.RootElement.GetProperty("paths").GetProperty("/api/modules/{id}/autodraw").GetProperty("get").GetProperty("description").GetString();
+        StringAssert.Contains(description, "schemas/module.v3.json");
     }
 
     [TestMethod]

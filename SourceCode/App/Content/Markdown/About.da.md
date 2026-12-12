@@ -19,7 +19,7 @@ Du kan bidrage til at forbedre *Modulregistret* på flere måder:
 - Giv feedback og foreslå forbedringer eller nye funktioner.
 - Forbedre eksisterende oversættelser eller tilføj nye.
 - Som udvikler.
-- Som sponsor. I øjeblikket er appen sponsoreret af det svenske firma *Tellurian Interactive AB*.
+- Som sponsor.
 Du finder detaljerede retningslinjer for bidrag i nedenstående links.
 
 #### Teknisk oversigt

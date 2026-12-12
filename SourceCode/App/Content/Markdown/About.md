@@ -20,7 +20,7 @@ You can contribute to improve the *Module Registry* in several ways:
 - Give feedback and suggest improvements or new features.
 - Improve existing translations or add new ones.
 - As a developer.
-- As a sponsor. Currently the app is sponsored by the Swedish company *Tellurian Interactive AB*.
+- As a sponsor.
 You find detailed contribution guidelines in the links below.
 
 #### Technical Overview

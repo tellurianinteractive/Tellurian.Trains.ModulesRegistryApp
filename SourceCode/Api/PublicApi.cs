@@ -26,8 +26,11 @@ namespace ModulesRegistry.Api;
 /// in the default JSON format, and its errors are problem details whose <c>key</c> is the resource key of the reason and whose title
 /// is its English text.</item>
 /// <item><b>Module Draw's module endpoints</b> (<c>/api/modules...</c>, decided 2026-12-05) give only the modules the API key's user may
-/// edit, for drawing them in Module Draw: the lists in the default JSON format, a module's auto-draw parameters in Module Draw's format,
+/// edit, for drawing them in Module Draw: the lists in the default JSON format, a module's drawing and auto-draw parameters in Module Draw's format,
 /// and its SketchUp drawing as a file. Exits aren't kept in the Registry for drawn modules: a module's exits are those of its drawing.</item>
+/// <item><b>Module Draw's layout endpoints</b> (<c>/api/layouts...</c>, decided 2026-12-12) give any API key's user the layouts with
+/// registered modules, until the meeting has ended, and all modules of one, in the default JSON format with the module files in Module
+/// Draw's format.</item>
 /// </list>
 /// The catalogue (<see cref="CataloguePath"/>), a Module Draw catalogue file with the module standards and end profiles, needs an
 /// API key too (since 2026-11-30). The browser app Module Draw on another origin calls it, so it has a CORS policy
@@ -65,24 +68,50 @@ public static class PublicApi
         "With a country, the catalogue also has the meeting venues in that country as localities, those with a drawing with it.";
 
     private const string ModuleOwnersDescription =
-        "For Module Draw, in the default JSON format: the API key's user, the groups the user is a data administrator of, " +
-        "and for country and global administrators the persons and groups whose name contains query (at least 3 characters), in the administrator's country or anywhere.";
+        "For Module Draw, in the default JSON format: the API key's user, and the persons and groups owning modules that the user may edit: " +
+        "the groups the user is a data administrator of and their members, and for country and global administrators those in the administrator's country or anywhere. " +
+        "Optional filters: country, the two-letter code of the owner's country, and scale, the short name of a scale such as H0 that the owner has modules in; the user is always given. " +
+        "Administrators can search with query (at least 3 characters): groups by name, persons by name or city. " +
+        "A global administrator gets only themselves and what their own groups give without a country or a query.";
 
     private const string ModulesForDrawingDescription =
         "For Module Draw, in the default JSON format: the modules of the person personId, or of the group groupId, or else of the API key's user, " +
-        "that the user may edit, with what tells how they can be drawn: measures, number of exits, station, flags and whether they have a Module Draw drawing or a SketchUp drawing.";
+        "that the user may edit, limited to a scale (a short name such as H0) when given, with what tells how they can be drawn: measures, number of exits, station, flags and whether they have a Module Draw drawing or a SketchUp drawing.";
+
+    private const string GetModuleDrawingDescription =
+        "The module's drawing as a module file in Module Draw's format (format tellurian-drawing, kind Module), described by its JSON Schema: " +
+        "https://github.com/tellurianinteractive/Tellurian.Trains.Drawing/blob/master/schemas/module.v3.json. " +
+        "It has the Registry's name, owners, prefix, number and module id, and a station's tracks. " +
+        "Its revision is the stored drawing's: step it up before saving the changed drawing with POST to the same address. " +
+        "A module without a drawing (hasDrawing false in /api/modules) gives a module file without one, with the module's standard and a station's tracks, to draw the module in and save with POST; " +
+        "its measures to auto-draw from are in /api/modules/{id}/autodraw.";
 
     private const string AutoDrawDescription =
-        "The module's data as Module Draw's auto-draw parameters (AutoDrawParameters in the package Tellurian.Trains.Models.Drawings), in Module Draw's format: " +
+        "The module's data as Module Draw's auto-draw parameters (AutoDrawParameters in the package Tellurian.Trains.Models.Drawings), in Module Draw's format, described by $defs/AutoDrawParameters in its JSON Schema: " +
+        "https://github.com/tellurianinteractive/Tellurian.Trains.Drawing/blob/master/schemas/module.v3.json. It has " +
         "the standard by short name, measures, number of through tracks and sections, flags, and the exits with their end profiles by designation and by the catalogue's GUID (as in /api/catalogue). " +
         "The exits registered earlier are given without a side.";
+
+    private const string LayoutsDescription =
+        "For Module Draw, in the default JSON format: the layouts that have at least one registered module, from when their registration opens until the meeting has ended, " +
+        "not those of cancelled meetings, and those of meetings internal to the organising group only for its members and the participants. " +
+        "Optional filters: country, the two-letter code of the venue's or the organiser's country, and scale, a scale's short name such as H0.";
+
+    private const string LayoutModulesDescription =
+        "For Module Draw, in the default JSON format: every module registered for the layout, each with file, its module file in Module Draw's format " +
+        "(https://github.com/tellurianinteractive/Tellurian.Trains.Drawing/blob/master/schemas/module.v3.json), also for a module without a drawing (hasDrawing false), " +
+        "which then also has autoDraw, the data it can be auto-drawn from. " +
+        "A module that is a station has it as its operationLocation, called as in the layout, with the station's tracks. " +
+        "A track that no track element of the drawing refers to with stationTrackId is to be assigned in Module Draw; several elements can refer to the same track. " +
+        "The Registry's track length is an entered length (isLengthEntered), since it can be shorter than the drawn track for clearance or a signal. It is given as it is, also when the track's elements so far are shorter: warn the user, who assigns more elements or enters a shorter length. " +
+        "Tracks are the same as the Registry's when they have the same designation, ignoring case. 404 when the layout isn't among those of /api/layouts.";
 
     private const string ModuleDrawingDescription =
         "The body is a module file from Module Draw (format tellurian-drawing, kind Module, at most 500 kB), described by its JSON Schema: " +
         "https://github.com/tellurianinteractive/Tellurian.Trains.Drawing/blob/master/schemas/module.v3.json. " +
         "The module must exist in the Registry, and the file must not name another module in externalReferences.moduleRegistry.moduleId. " +
         "Its revision must be higher than the stored drawing's, unless the content is the same; otherwise 409, since someone else may have saved a newer drawing. " +
-        "The module takes the drawing's measures and features. Any end profiles may be used: a module's exits are those of its drawing.";
+        "The module takes the drawing's measures and features, and its station the length of each track that has track elements, the speed limits and the tracks it lacks. Any end profiles may be used: a module's exits are those of its drawing.";
 
     extension(IServiceCollection services)
     {
@@ -143,6 +172,17 @@ public static class PublicApi
                 .ProducesProblem(StatusCodes.Status409Conflict)
                 .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
                 .RequireCors(UploadCorsPolicy);
+            api.MapGet("layouts", GetLayoutsForDrawingAsync)
+                .WithTags("Layout")
+                .WithSummary("The layouts with registered modules, to plan in Module Draw.")
+                .WithDescription(LayoutsDescription)
+                .RequireCors(CatalogueCorsPolicy);
+            api.MapGet("layouts/{id:int}/modules", GetLayoutModulesForDrawingAsync)
+                .WithTags("Layout")
+                .WithSummary("All modules registered for a layout, with their drawings and stations, to plan it in Module Draw.")
+                .WithDescription(LayoutModulesDescription)
+                .ProducesProblem(StatusCodes.Status404NotFound)
+                .RequireCors(CatalogueCorsPolicy);
             api.MapGet("modules/owners", GetModuleOwnersAsync)
                 .WithTags("Module")
                 .WithSummary("Whose modules the API key's user may draw in Module Draw.")
@@ -152,6 +192,14 @@ public static class PublicApi
                 .WithTags("Module")
                 .WithSummary("The modules of a person or a group that the API key's user may edit, for drawing them in Module Draw.")
                 .WithDescription(ModulesForDrawingDescription)
+                .RequireCors(CatalogueCorsPolicy);
+            api.MapGet("modules/{id:int}/drawing", GetModuleDrawingAsync)
+                .WithTags("Module")
+                .WithSummary("A module's drawing, or a module file to draw it in, to change in Module Draw. For users who may edit the module.")
+                .WithDescription(GetModuleDrawingDescription)
+                .Produces<System.Text.Json.JsonElement>(StatusCodes.Status200OK, "application/json") // Module Draw's format.
+                .ProducesProblem(StatusCodes.Status403Forbidden)
+                .ProducesProblem(StatusCodes.Status404NotFound)
                 .RequireCors(CatalogueCorsPolicy);
             api.MapGet("modules/{id:int}/autodraw", GetAutoDrawParametersAsync)
                 .WithTags("Module")
@@ -229,23 +277,32 @@ public static class PublicApi
         };
     }
 
-    private static async Task<Ok<IReadOnlyList<ModuleOwnerChoice>>> GetModuleOwnersAsync(string? query, HttpContext context, IPublicApiSource source) =>
-        TypedResults.Ok(await source.ModuleOwnersAsync(context.User, query));
+    private static async Task<Ok<IReadOnlyList<LayoutForDrawing>>> GetLayoutsForDrawingAsync(string? country, string? scale, HttpContext context, IPublicApiSource source) =>
+        TypedResults.Ok(await source.LayoutsForDrawingAsync(context.User, country, scale));
 
-    private static async Task<Ok<IReadOnlyList<ModuleForDrawing>>> GetModulesForDrawingAsync(int? personId, int? groupId, HttpContext context, IPublicApiSource source) =>
-        TypedResults.Ok(await source.ModulesForDrawingAsync(context.User, personId, groupId));
+    private static async Task<Results<Ok<LayoutModulesForDrawing>, ProblemHttpResult>> GetLayoutModulesForDrawingAsync(int id, HttpContext context, IPublicApiSource source) =>
+        await source.LayoutModulesForDrawingAsync(context.User, id) is { } modules ? TypedResults.Ok(modules) : Problem(StatusCodes.Status404NotFound, "NotFound");
+
+    private static async Task<Ok<IReadOnlyList<ModuleOwnerChoice>>> GetModuleOwnersAsync(string? query, string? country, string? scale, HttpContext context, IPublicApiSource source) =>
+        TypedResults.Ok(await source.ModuleOwnersAsync(context.User, query, country, scale));
+
+    private static async Task<Ok<IReadOnlyList<ModuleForDrawing>>> GetModulesForDrawingAsync(int? personId, int? groupId, string? scale, HttpContext context, IPublicApiSource source) =>
+        TypedResults.Ok(await source.ModulesForDrawingAsync(context.User, personId, groupId, scale));
 
     /// <summary>A module's auto-draw parameters (<see cref="ModuleForDrawingService.AutoDrawParametersAsync"/>), in Module Draw's format.</summary>
-    private static async Task<Results<ContentHttpResult, ProblemHttpResult>> GetAutoDrawParametersAsync(int id, HttpContext context, IPublicApiSource source)
+    private static async Task<Results<ContentHttpResult, ProblemHttpResult>> GetAutoDrawParametersAsync(int id, HttpContext context, IPublicApiSource source) =>
+        ModuleDrawJson(await source.AutoDrawParametersAsync(context.User, id));
+
+    /// <summary>A module's drawing (<see cref="ModuleForDrawingService.DrawingAsync"/>), in Module Draw's format.</summary>
+    private static async Task<Results<ContentHttpResult, ProblemHttpResult>> GetModuleDrawingAsync(int id, HttpContext context, IPublicApiSource source) =>
+        ModuleDrawJson(await source.ModuleDrawingAsync(context.User, id));
+
+    private static Results<ContentHttpResult, ProblemHttpResult> ModuleDrawJson((ModuleApiStatus Status, string? Json) result) => result.Status switch
     {
-        var (status, json) = await source.AutoDrawParametersAsync(context.User, id);
-        return status switch
-        {
-            ModuleApiStatus.Found when json is not null => TypedResults.Text(json, "application/json", Encoding.UTF8),
-            ModuleApiStatus.NotAuthorised => Problem(StatusCodes.Status403Forbidden, "NotAuthorized"),
-            _ => Problem(StatusCodes.Status404NotFound, "NotFound"),
-        };
-    }
+        ModuleApiStatus.Found when result.Json is not null => TypedResults.Text(result.Json, "application/json", Encoding.UTF8),
+        ModuleApiStatus.NotAuthorised => Problem(StatusCodes.Status403Forbidden, "NotAuthorized"),
+        _ => Problem(StatusCodes.Status404NotFound, "NotFound"),
+    };
 
     /// <summary>A module's SketchUp drawing (<see cref="ModuleForDrawingService.SkpDrawingAsync"/>).</summary>
     private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> GetSkpDrawingAsync(int id, HttpContext context, IPublicApiSource source)

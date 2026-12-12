@@ -40,3 +40,7 @@ All functions for managing modules are now in place, including:
 #### Forthcoming work
 You can now see the planned work under [Projects](https://github.com/orgs/tellurianinteractive/projects/2/views/1). 
 You are welcome to contribute, there is a [guide](https://github.com/tellurianinteractive/Tellurian.Trains.ModulesRegistryApp/blob/master/CONTRIBUTING.md) describing different ways to to that.
+
+#### Licence
+Copyright © 2021-2026 [Stefan Fjällemark](https://github.com/fjallemark).
+The source code of the Module Registry App is licensed under the [MIT License](LICENSE.md). Packages it uses have their own licences.
