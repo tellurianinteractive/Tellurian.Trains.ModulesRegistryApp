@@ -103,31 +103,11 @@ public sealed class PersonFormTests
         Assert.AreEqual("XY", new UserSettingsFormData { EmailAddresses = "a@b.se", CityName = "Malmö", FremoOwnerSignature = "XY" }.AsEntity(Existing().With(p => p.FremoOwnerSignature = null)).FremoOwnerSignature);
 
     [TestMethod]
-    public void UserSettingsShowAndSaveTheFoodRestrictions()
+    public void UserSettingsKeepTheStoredFoodRestrictions()
     {
         const int glutenFreeVegan = (int)(FoodRestrictions.GlutenFree | FoodRestrictions.Vegan);
-        var form = Existing().With(p => p.FoodRestrictions = glutenFreeVegan).AsUserSettingsFormData();
-        Assert.AreEqual(glutenFreeVegan, form.FoodRestrictions);
-        form.FoodRestrictions = (int)FoodRestrictions.Diabetic;
-        Assert.AreEqual((int)FoodRestrictions.Diabetic, form.AsEntity(Existing().With(p => p.FoodRestrictions = glutenFreeVegan)).FoodRestrictions);
-    }
-
-    [TestMethod]
-    public void UserSettingsReadThePostedFoodRestrictions()
-    {
-        var form = new UserSettingsFormData { FoodRestrictions = (int)FoodRestrictions.Halal };
-        form.SetFoodRestrictions([$"{(int)FoodRestrictions.EggFree}", $"{(int)FoodRestrictions.Kosher}", $"{(int)FoodRestrictions.Kosher}"]);
-        Assert.AreEqual((int)(FoodRestrictions.EggFree | FoodRestrictions.Kosher), form.FoodRestrictions, "The posted values replace the earlier ones.");
-    }
-
-    [TestMethod]
-    public void UserSettingsIgnorePostedValuesThatAreNoFoodRestriction()
-    {
-        var form = new UserSettingsFormData();
-        form.SetFoodRestrictions(["x", null, "0", "3", $"{1 << 15}", "-1", $"{(int)FoodRestrictions.Vegan}"]);
-        Assert.AreEqual((int)FoodRestrictions.Vegan, form.FoodRestrictions);
-        form.SetFoodRestrictions([]);
-        Assert.AreEqual(0, form.FoodRestrictions, "No checked box clears them.");
+        var existing = Existing().With(p => p.FoodRestrictions = glutenFreeVegan);
+        Assert.AreEqual(glutenFreeVegan, existing.AsUserSettingsFormData().AsEntity(existing).FoodRestrictions);
     }
 
     [TestMethod]

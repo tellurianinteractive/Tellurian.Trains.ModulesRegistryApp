@@ -48,7 +48,7 @@ else
             <th class="tilted" style="@TiltedStyle"><span>@Localizer["IsMeetingAdministrator"]</span></th>
             <th class="tilted" style="@TiltedStyle"><span>@Localizer["MayBorrowGroupsModules"]</span></th>
             <th class="tilted" style="@TiltedStyle"><span>@Localizer["MemberMayBorrowMyModules"]</span></th>
-            <th class="tilted" style="@TiltedStyle"><span>@Localizer["IsModulesExcluded"]</span></th>
+            <th class="tilted" style="@TiltedStyle"><span>@Localizer["AreModulesAccessible"]</span></th>
             <th align="center">@Localizer["Status"]</th>
             <th>@Localizer["Actions"]</th>
         </TableHeader>
@@ -60,7 +60,7 @@ else
             <td align="center">@member.IsMeetingAdministrator.AsYesOrNo()</td>
             <td align="center">@member.MayBorrowGroupsModules.AsYesOrNo()</td>
             <td align="center">@member.MemberMayBorrowMyModules.AsYesOrNo()</td>
-            <td align="center">@member.IsModulesExcluded.AsYesOrNo()</td>
+            <td align="center">@((!member.IsModulesExcluded).AsYesOrNo())</td>
             <td align="center"><PersonStatusIcon Person="member.Person" /></td>
             <td style="white-space: nowrap !important;">
                 <AppButton Label="Modules" Href="@($"Persons/{member.PersonId}/Modules/InGroup/{member.GroupId}")" />
@@ -90,7 +90,7 @@ else
     Group? Group;
     bool IsGroupAdministrator;
 
-    static readonly string[] TiltedLabels = ["IsGroupAdministrator", "IsDataAdministrator", "IsMeetingAdministrator", "MayBorrowGroupsModules", "MemberMayBorrowMyModules", "IsModulesExcluded"];
+    static readonly string[] TiltedLabels = ["IsGroupAdministrator", "IsDataAdministrator", "IsMeetingAdministrator", "MayBorrowGroupsModules", "MemberMayBorrowMyModules", "AreModulesAccessible"];
     // The tilted titles don't take space in the layout, so the header gets the height of the longest one in the current language.
     string TiltedStyle => FormattableString.Invariant($"height: {TiltedLabels.Max(l => Localizer[l].Value.Length) * 0.27 + 1.5:0.0}em");
 

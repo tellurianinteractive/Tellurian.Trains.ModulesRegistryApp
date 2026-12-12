@@ -12,3 +12,4 @@ Jede *Person* kann als *Gruppenmitglied* hinzugefügt werden. Nur Administratore
 - **Ist Datenadministrator?** erlaubt dem Mitglied, die Daten der Module der Gruppe und aller Mitglieder zu verwalten.
 - **Ist Treffenadministrator** erlaubt dem Mitglied, die Modultreffen zu verwalten, die die Gruppe organisiert.
 - **Darf die Module der Gruppe ausleihen?** erlaubt dem Mitglied, die Module der Gruppe zu Treffen anzumelden.
+- **Module in der Gruppe zugänglich?** nimmt die eigenen Module des Mitglieds unter die Module der Gruppe auf, und Mitglieder dürfen sie dann ausleihen, wenn das Mitglied es erlaubt. Datenadministratoren können die Module eines Mitglieds auch verwalten, wenn dies nicht markiert ist.

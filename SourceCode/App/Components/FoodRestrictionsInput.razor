@@ -1,0 +1,24 @@
+@* A person's food restrictions as checkboxes in a static SSR form. Each checked box posts its number as a FoodRestrictions value, so
+   there are several values with the same name; the page reads them with ToFoodRestrictionsValue(). *@
+
+@inject IStringLocalizer<Strings> Localizer
+
+<div class="col-12"><span class="form-control-label">@Localizer["FoodRestrictions"]</span></div>
+<AppCheckGroup>
+    @foreach (var restriction in Choices)
+    {
+        <span class="form-check">
+            <input type="checkbox" class="form-check-input" id="food-@restriction" name="@FieldName" value="@((int)restriction)" checked="@((Value & (int)restriction) != 0)" />
+            <label class="form-check-label" for="food-@restriction">@Localizer[restriction.ToString()]</label>
+        </span>
+    }
+</AppCheckGroup>
+
+@code {
+    public const string FieldName = "FoodRestrictions";
+
+    /// <summary>The stored <see cref="FoodRestrictions"/> as flags.</summary>
+    [Parameter, EditorRequired] public int Value { get; set; }
+
+    static readonly FoodRestrictions[] Choices = [.. Enum.GetValues<FoodRestrictions>().Where(r => r != default)];
+}

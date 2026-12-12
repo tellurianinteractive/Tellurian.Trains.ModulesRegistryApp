@@ -15,7 +15,7 @@ namespace ModulesRegistry.Services.Implementations;
 public sealed partial class ContentSearchService(ContentService contentService)
 {
     public static readonly IReadOnlyList<string> PublicRootPages =
-        ["About", "AttendToMeeting", "Contact", "ExternalStationNote", "LocoPreparationGuide", "NoWaybills", "PasswordReset", "ReasonsForNotAuthorised", "TermsOfUse", "ToolsInfo", "UICWagonNumbering", "UserSettingsEdit"];
+        ["About", "AttendToMeeting", "Contact", "ExternalStationNote", "LocoPreparationGuide", "NoWaybills", "PasswordReset", "ReasonsForNotAuthorised", "TermsOfUse", "ToolsInfo", "UICWagonNumbering", "UserSettingsEdit", "UserSettingsGroups", "UserSettingsRights"];
     public static readonly IReadOnlyList<string> PublicFolders = ["Articles", "Help"];
 
     private const int ExcerptLength = 300;

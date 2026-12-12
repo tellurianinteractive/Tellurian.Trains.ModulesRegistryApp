@@ -12,3 +12,4 @@ Any *person* can be added as a *group member*. Only administrators can add perso
 - **Is data admin?** enables the member to administer data about the group's and all members' modules.
 - **Is meeting administrator** enables the member to manage the module meetings that the group organises.
 - **May borrow the group's modules?** enables the member to register the group's modules for meetings.
+- **Modules accessible in the group?** includes the member's own modules among the group's modules, and members may then borrow them if the member permits it. Data administrators can manage a member's modules even when this isn't checked.

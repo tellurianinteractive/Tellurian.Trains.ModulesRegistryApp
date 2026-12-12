@@ -6,7 +6,7 @@ Das Modulregister hat einen *MCP-Server*, damit Dein KI-Assistent, zum Beispiel 
 Hilfetexte, Module, Modulnormen und Endprofile, Güterarten, Bahnhöfe, externe Bahnhöfe und Güterkunden, Modultreffen und ihre Veranstaltungsorte,
 zum Beispiel wer ein bestimmtes Gut versendet oder empfängt. Er kann für Dich auch eine neue Güterart anlegen, nachdem er geprüft hat, dass es keine ähnliche gibt, die Namen auf die Frachtbriefe passen und ein NHM-Code passt. Sonst liest er nur, und er gibt nie personenbezogene Daten heraus.
 
-Um ihn in Deinem KI-Assistenten hinzuzufügen, brauchst Du Deinen API-Schlüssel, den Du in Deinen [Benutzereinstellungen](/Users/Settings) findest. Füge einen MCP-Server hinzu mit:
+Um ihn in Deinem KI-Assistenten hinzuzufügen, brauchst Du Deinen API-Schlüssel, den Du in Deinen [Benutzereinstellungen](/Users/Settings?tab=rights) findest. Füge einen MCP-Server hinzu mit:
 - **Adresse:** `https://moduleregistry.azurewebsites.net/mcp`
 - **Transport:** Streamable HTTP
 - **Header:** `X-API-Key` mit Deinem API-Schlüssel, oder `Authorization: Bearer` mit Deinem API-Schlüssel, wenn der Assistent nur ein Bearer-Token senden kann

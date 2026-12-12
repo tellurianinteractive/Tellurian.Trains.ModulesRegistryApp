@@ -1437,8 +1437,8 @@
   <data name="Member" xml:space="preserve">
     <value>Mitglieder</value>
   </data>
-  <data name="IsModulesExcluded" xml:space="preserve">
-    <value>Module von der Gruppe ausgenommen?</value>
+  <data name="AreModulesAccessible" xml:space="preserve">
+    <value>Module in der Gruppe zugänglich?</value>
   </data>
   <data name="MemberMayBorrowMyModules" xml:space="preserve">
     <value>Mitglied darf meine Module ausleihen?</value>
@@ -3204,8 +3204,8 @@
   <data name="EasternEurope" xml:space="preserve">
     <value>Osteuropa</value>
   </data>
-  <data name="GroupSettings" xml:space="preserve">
-    <value>Gruppeneinstellungen</value>
+  <data name="GroupMemberships" xml:space="preserve">
+    <value>Gruppenmitgliedschaften</value>
   </data>
   <data name="LeaveGroup" xml:space="preserve">
     <value>Gruppe verlassen</value>
@@ -3416,5 +3416,11 @@
   </data>
   <data name="UserIsBlockedFromApi" xml:space="preserve">
     <value>Für die API gesperrt!</value>
+  </data>
+  <data name="Personal" xml:space="preserve">
+    <value>Persönlich</value>
+  </data>
+  <data name="RightsApiAndMcp" xml:space="preserve">
+    <value>Rechte, API und MCP</value>
   </data>
 </root>

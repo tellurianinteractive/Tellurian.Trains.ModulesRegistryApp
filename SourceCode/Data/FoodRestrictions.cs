@@ -49,6 +49,19 @@ public static class FoodRestrictionsExtensions
             value.ToFoodRestrictions().ToLocalizedText();
     }
 
+    extension(IEnumerable<string?> postedValues)
+    {
+        /// <summary>
+        /// The value to store from the posted values of the checked checkboxes, each the number of one restriction; other values
+        /// are ignored.
+        /// </summary>
+        public int ToFoodRestrictionsValue() =>
+            postedValues
+                .Select(value => int.TryParse(value, out var number) ? number : 0)
+                .Where(number => number != 0 && Enum.IsDefined((FoodRestrictions)number))
+                .Aggregate(0, (flags, number) => flags | number);
+    }
+
     extension(IEnumerable<FoodRestrictions> restrictions)
     {
         /// <summary>The food restrictions translated to the current UI language and separated by commas.</summary>

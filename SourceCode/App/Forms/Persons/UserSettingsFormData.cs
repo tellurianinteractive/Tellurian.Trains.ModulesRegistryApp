@@ -8,7 +8,7 @@ namespace ModulesRegistry.Forms.Persons;
 /// <summary>
 /// What users change about themselves on the user settings page (Migration step 3.6): email addresses, city and, until it is set,
 /// the FREMO prefix. The names and the country are shown but changed by an administrator. The first email address is the sign-in
-/// address, so it is required. The food restrictions are remembered for the next meeting.
+/// address, so it is required.
 /// </summary>
 [ValidatableType]
 public class UserSettingsFormData
@@ -29,12 +29,6 @@ public class UserSettingsFormData
     [StringLength(10)]
     [OrdinaryText]
     public string? FremoOwnerSignature { get; set; }
-
-    /// <summary>
-    /// The <see cref="Data.FoodRestrictions"/> as flags. The checkboxes post one value each, so the page reads them with
-    /// <see cref="UserSettingsFormExtensions.SetFoodRestrictions"/>: the form model has no binding for them.
-    /// </summary>
-    public int FoodRestrictions { get; set; }
 }
 
 public static class UserSettingsFormExtensions
@@ -47,7 +41,6 @@ public static class UserSettingsFormExtensions
             EmailAddresses = entity.EmailAddresses.OrEmpty,
             CityName = entity.CityName.OrEmpty,
             FremoOwnerSignature = entity.FremoOwnerSignature,
-            FoodRestrictions = entity.FoodRestrictions,
         };
     }
 
@@ -62,18 +55,7 @@ public static class UserSettingsFormExtensions
             existing.EmailAddresses = form.EmailAddresses;
             existing.CityName = form.CityName;
             if (existing.FremoOwnerSignature.IsEmpty) existing.FremoOwnerSignature = form.FremoOwnerSignature;
-            existing.FoodRestrictions = form.FoodRestrictions;
             return existing;
         }
-
-        /// <summary>
-        /// The food restrictions from the posted values of the checked checkboxes, each the number of one restriction; other values
-        /// are ignored.
-        /// </summary>
-        public void SetFoodRestrictions(IEnumerable<string?> postedValues) =>
-            form.FoodRestrictions = postedValues
-                .Select(value => int.TryParse(value, out var number) ? number : 0)
-                .Where(number => number != 0 && Enum.IsDefined((FoodRestrictions)number))
-                .Aggregate(0, (flags, number) => flags | number);
     }
 }

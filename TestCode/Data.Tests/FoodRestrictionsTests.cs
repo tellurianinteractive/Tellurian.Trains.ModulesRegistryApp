@@ -33,6 +33,19 @@ public sealed class FoodRestrictionsTests
     }
 
     [TestMethod]
+    public void ThePostedValuesAreCombined() =>
+        Assert.AreEqual(
+            (int)(FoodRestrictions.EggFree | FoodRestrictions.Kosher),
+            new[] { $"{(int)FoodRestrictions.EggFree}", $"{(int)FoodRestrictions.Kosher}", $"{(int)FoodRestrictions.Kosher}" }.ToFoodRestrictionsValue());
+
+    [TestMethod]
+    public void PostedValuesThatAreNoRestrictionAreIgnored()
+    {
+        Assert.AreEqual((int)FoodRestrictions.Vegan, new[] { "x", null, "0", "3", $"{1 << 15}", "-1", $"{(int)FoodRestrictions.Vegan}" }.ToFoodRestrictionsValue());
+        Assert.AreEqual(0, Array.Empty<string?>().ToFoodRestrictionsValue(), "No checked box gives no restrictions.");
+    }
+
+    [TestMethod]
     [DataRow("en-GB", "Gluten-free, Vegan, Diabetic")]
     [DataRow("sv-SE", "Glutenfri, Vegansk, Diabetiker")]
     [DataRow("de-DE", "Glutenfrei, Vegan, Diabetiker")]

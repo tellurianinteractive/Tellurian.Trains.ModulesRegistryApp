@@ -1437,8 +1437,8 @@
   <data name="Member" xml:space="preserve">
     <value>Medlem</value>
   </data>
-  <data name="IsModulesExcluded" xml:space="preserve">
-    <value>Moduler undantagna från gruppen?</value>
+  <data name="AreModulesAccessible" xml:space="preserve">
+    <value>Moduler tillgängliga i gruppen?</value>
   </data>
   <data name="MemberMayBorrowMyModules" xml:space="preserve">
     <value>Får medlem låna mina moduler?</value>
@@ -3204,8 +3204,8 @@
   <data name="EasternEurope" xml:space="preserve">
     <value>Östeuropa</value>
   </data>
-  <data name="GroupSettings" xml:space="preserve">
-    <value>Gruppinställningar</value>
+  <data name="GroupMemberships" xml:space="preserve">
+    <value>Gruppmedlemskap</value>
   </data>
   <data name="LeaveGroup" xml:space="preserve">
     <value>Lämna gruppen</value>
@@ -3416,5 +3416,11 @@
   </data>
   <data name="UserIsBlockedFromApi" xml:space="preserve">
     <value>Spärrad från API:et!</value>
+  </data>
+  <data name="Personal" xml:space="preserve">
+    <value>Personligt</value>
+  </data>
+  <data name="RightsApiAndMcp" xml:space="preserve">
+    <value>Rättigheter, API och MCP</value>
   </data>
 </root>

@@ -1,11 +1,12 @@
 ﻿@page "/Users/Settings"
 
 @* Static SSR (Migration step 3.6). Signed in: the user's own settings, a POST of UserSettingsFormData saved by PersonService (the
-   person themselves may save; names, country and rights are kept), with the food restrictions as checkboxes that post one value
-   each. Not signed in: the password reset, where "I have read" is a link
-   to ?read=true and Send a POST form. Each POST is followed by a redirect with a one-time message. Below, the user's groups: their
-   roles, and their own choices about their modules in one POST form for all groups (GroupService.SaveOwnMembershipAsync); Leave is a
-   link that adds ?leave={id}, which shows a confirmation with a POST form, not for a group administrator. *@
+   person themselves may save; names, country and rights are kept). Not signed in: the password reset, where "I have read" is a link
+   to ?read=true and Send a POST form. Each POST is followed by a redirect with a one-time message. The signed-in user's settings are
+   in three tabs, each a link with its own address and help text: the person; ?tab=groups, the user's groups with their roles, and
+   their own choices about their modules in one POST form for all groups (GroupService.SaveOwnMembershipAsync), where Leave is a link
+   that adds ?leave={id}, which shows a confirmation with a POST form, not for a group administrator; and ?tab=rights, the user's
+   rights, shown only, the API key and the buttons to connect AI assistants. *@
 
 @using ModulesRegistry.Forms.Groups
 @using ModulesRegistry.Forms.Persons
@@ -23,106 +24,133 @@
 
 @if (Principal.IsAuthenticated())
 {
-    <h3>@Localizer["UserSettings"]</h3>
     @if (Person is null)
     {
         <p class="alert alert-info"><span class="fa fa-info-circle" /> @Localizer["Nothing to se here yet!"]</p>
     }
     else
     {
-        <ContentView ContentName="UserSettingsEdit" />
+        <ul class="nav nav-tabs mb-3 noprint">
+            @foreach (var (label, href, isActive) in Tabs)
+            {
+                <li class="nav-item">
+                    <a class="nav-link @(isActive ? "active" : null)" href="@href" aria-current="@(isActive ? "page" : null)">@Localizer[label]</a>
+                </li>
+            }
+        </ul>
         @if (FailureMessage is not null)
         {
             <ActionMessage Label="@FailureMessage" AlertType="stop" />
         }
-        <EditTemplate Item="Form" FormName="user-settings" OnValidSubmit="SaveAsync">
-            <Inputs>
-                <AppFormRow>
-                    <AppDisplay Width="2" Label="FirstName" Value="@Person.FirstName" BackColor="#e9ecef" />
-                    <AppDisplay Width="2" Label="NickName" Value="@Person.NickName" BackColor="#e9ecef" />
-                    <AppDisplay Width="2" Label="MiddleName" Value="@Person.MiddleName" BackColor="#e9ecef" />
-                    <AppDisplay Width="2" Label="LastName" Value="@Person.LastName" BackColor="#e9ecef" />
-                </AppFormRow>
-                <AppFormRow>
-                    <AppInputText Width="4" Label="EmailAddresses" @bind-Value="Form!.EmailAddresses" />
-                    <AppInputText Width="2" Label="CityName" @bind-Value="Form!.CityName" />
-                    <AppDisplay Width="2" Label="Country" Value="@Person.Country?.EnglishName.AsLocalized()" BackColor="#e9ecef" />
-                    <AppInputText Width="2" Label="FremoPrefix" @bind-Value="Form!.FremoOwnerSignature" IsDisabled="@IsFremoOwnerSignatureLocked" />
-                    <AppDisplay Width="2" Label="FremoMemberNumber" Value="@Person.FremoNumber()" BackColor="#e9ecef" />
-                    <AppDisplay Width="5" Label="ApiKey" Value="@Person.User?.ApiKey()" BackColor="#e9ecef" HasCopyButton />
-                </AppFormRow>
-                <div class="col-12"><span class="form-control-label">@Localizer["FoodRestrictions"]</span></div>
-                <AppCheckGroup>
-                    @foreach (var restriction in FoodRestrictionChoices)
-                    {
-                        <span class="form-check">
-                            <input type="checkbox" class="form-check-input" id="food-@restriction" name="FoodRestrictions" value="@((int)restriction)" checked="@((Form!.FoodRestrictions & (int)restriction) != 0)" />
-                            <label class="form-check-label" for="food-@restriction">@Localizer[restriction.ToString()]</label>
-                        </span>
-                    }
-                </AppCheckGroup>
-                <AppFormRow>
-                    <McpConnectButtons ApiKey="@Person.User?.ApiKey()" />
-                </AppFormRow>
-            </Inputs>
-        </EditTemplate>
-        <br />
-
-        <h3>@Localizer["GroupSettings"]</h3>
-        @if (MembershipToLeave is not null)
+        @if (IsGroupsTab)
         {
-            <div class="alert alert-warning mt-2" role="alert">
-                <form method="post" @formname="leave-group" @onsubmit="LeaveGroupAsync" data-enhance>
+            <ContentView ContentName="UserSettingsGroups" />
+            @if (MembershipToLeave is not null)
+            {
+                <div class="alert alert-warning mt-2" role="alert">
+                    <form method="post" @formname="leave-group" @onsubmit="LeaveGroupAsync" data-enhance>
+                        <AntiforgeryToken />
+                        <input type="hidden" name="LeaveMembershipId" value="@MembershipToLeave.Id" />
+                        <strong>@Localizer["LeaveGroup"] @MembershipToLeave.Group.FullName?</strong>
+                        <AppButton Label="LeaveGroup" Type="Remove" IsSubmit="true" IconName="@FontAwesome.Delete" AlwaysShowLabel="true" />
+                        <AppButton Label="Cancel" Href="@GroupsHref" AlwaysShowLabel="true" />
+                    </form>
+                </div>
+            }
+            @if (Memberships.Count == 0)
+            {
+                <p>@Localizer["NotMemberOfAnyGroup"]</p>
+            }
+            else
+            {
+                <form method="post" @formname="group-memberships" @onsubmit="SaveMembershipsAsync" data-enhance
+                      data-leave-guard="@Localizer["StayOnPageWithUnsavedChanges"]" data-leave-yes="@Localizer["Yes"]" data-leave-no="@Localizer["No"]"
+                      data-leave-unsaved="@(FailureMessage is null ? "false" : "true")">
                     <AntiforgeryToken />
-                    <input type="hidden" name="LeaveMembershipId" value="@MembershipToLeave.Id" />
-                    <strong>@Localizer["LeaveGroup"] @MembershipToLeave.Group.FullName?</strong>
-                    <AppButton Label="LeaveGroup" Type="Remove" IsSubmit="true" IconName="@FontAwesome.Delete" AlwaysShowLabel="true" />
-                    <AppButton Label="Cancel" Href="@SelfHref" AlwaysShowLabel="true" />
+                    <TableTemplate Items="Memberships">
+                        <TableHeader>
+                            <th>@Localizer["Group"]</th>
+                            @foreach (var label in TiltedLabels)
+                            {
+                                <th class="tilted" style="@TiltedStyle"><span>@Localizer[label]</span></th>
+                            }
+                            <th>@Localizer["Actions"]</th>
+                        </TableHeader>
+                        <RowTemplate Context="member">
+                            <td>
+                                <input type="hidden" name="Memberships.Ids" value="@member.Id" />
+                                @member.Group.FullName
+                            </td>
+                            <td align="center">@member.IsGroupAdministrator.AsYesOrNo()</td>
+                            <td align="center">@member.IsDataAdministrator.AsYesOrNo()</td>
+                            <td align="center">@member.IsMeetingAdministrator.AsYesOrNo()</td>
+                            <td align="center">@member.MayBorrowGroupsModules.AsYesOrNo()</td>
+                            <td align="center">
+                                <input class="form-check-input" type="checkbox" name="Memberships.MemberMayBorrowMyModulesIds" value="@member.Id" checked="@member.MemberMayBorrowMyModules" aria-label="@Localizer["MemberMayBorrowMyModules"]" />
+                            </td>
+                            <td align="center">
+                                <input class="form-check-input" type="checkbox" name="Memberships.AreModulesAccessibleIds" value="@member.Id" checked="@(!member.IsModulesExcluded)" aria-label="@Localizer["AreModulesAccessible"]" />
+                            </td>
+                            <td style="white-space: nowrap !important;">
+                                @if (GroupService.MayLeave(member))
+                                {
+                                    <AppButton Label="LeaveGroup" Type="Remove" IconName="@FontAwesome.Delete" Href="@($"{GroupsHref}&leave={member.Id}")" />
+                                }
+                            </td>
+                        </RowTemplate>
+                    </TableTemplate>
+                    <AppButton Label="Save" IsSubmit="true" AlwaysShowLabel="true" />
                 </form>
-            </div>
+            }
         }
-        @if (Memberships.Count == 0)
+        else if (IsRightsTab)
         {
-            <p>@Localizer["NotMemberOfAnyGroup"]</p>
+            <ContentView ContentName="UserSettingsRights" />
+            @if (Person.User is { } user)
+            {
+                <div class="row g-3">
+                    <AppCheckGroup>
+                        @foreach (var (label, isPermitted) in Rights(user))
+                        {
+                            <span class="form-check">
+                                <input type="checkbox" class="form-check-input" id="@label" checked="@isPermitted" disabled />
+                                <label class="form-check-label" for="@label" style="opacity: 1">@Localizer[label]</label>
+                            </span>
+                        }
+                    </AppCheckGroup>
+                    <AppFormRow>
+                        @if (user.IsGlobalAdministrator || user.IsCountryAdministrator)
+                        {
+                            <AppDisplay Width="6" Label="AdministratorAreaOfResposibility" Value="@user.AdministratorAreaOfResposibility" BackColor="#e9ecef" HideLabelIfValueIsEmpty />
+                        }
+                        <AppDisplay Width="6" Label="ApiKey" Value="@user.ApiKey()" BackColor="#e9ecef" HasCopyButton HideLabelIfValueIsEmpty />
+                    </AppFormRow>
+                    <AppFormRow>
+                        <McpConnectButtons ApiKey="@user.ApiKey()" />
+                    </AppFormRow>
+                </div>
+            }
         }
         else
         {
-            <form method="post" @formname="group-memberships" @onsubmit="SaveMembershipsAsync" data-enhance>
-                <AntiforgeryToken />
-                <TableTemplate Items="Memberships">
-                    <TableHeader>
-                        <th>@Localizer["Group"]</th>
-                        @foreach (var label in TiltedLabels)
-                        {
-                            <th class="tilted" style="@TiltedStyle"><span>@Localizer[label]</span></th>
-                        }
-                        <th>@Localizer["Actions"]</th>
-                    </TableHeader>
-                    <RowTemplate Context="member">
-                        <td>
-                            <input type="hidden" name="Memberships.Ids" value="@member.Id" />
-                            @member.Group.FullName
-                        </td>
-                        <td align="center">@member.IsGroupAdministrator.AsYesOrNo()</td>
-                        <td align="center">@member.IsDataAdministrator.AsYesOrNo()</td>
-                        <td align="center">@member.IsMeetingAdministrator.AsYesOrNo()</td>
-                        <td align="center">@member.MayBorrowGroupsModules.AsYesOrNo()</td>
-                        <td align="center">
-                            <input class="form-check-input" type="checkbox" name="Memberships.MemberMayBorrowMyModulesIds" value="@member.Id" checked="@member.MemberMayBorrowMyModules" aria-label="@Localizer["MemberMayBorrowMyModules"]" />
-                        </td>
-                        <td align="center">
-                            <input class="form-check-input" type="checkbox" name="Memberships.IsModulesExcludedIds" value="@member.Id" checked="@member.IsModulesExcluded" aria-label="@Localizer["IsModulesExcluded"]" />
-                        </td>
-                        <td style="white-space: nowrap !important;">
-                            @if (GroupService.MayLeave(member))
-                            {
-                                <AppButton Label="LeaveGroup" Type="Remove" IconName="@FontAwesome.Delete" Href="@($"{SelfHref}?leave={member.Id}")" />
-                            }
-                        </td>
-                    </RowTemplate>
-                </TableTemplate>
-                <AppButton Label="Save" IsSubmit="true" AlwaysShowLabel="true" />
-            </form>
+            <ContentView ContentName="UserSettingsEdit" />
+            <EditTemplate Item="Form" FormName="user-settings" OnValidSubmit="SaveAsync">
+                <Inputs>
+                    <AppFormRow>
+                        <AppDisplay Width="2" Label="FirstName" Value="@Person.FirstName" BackColor="#e9ecef" />
+                        <AppDisplay Width="2" Label="NickName" Value="@Person.NickName" BackColor="#e9ecef" />
+                        <AppDisplay Width="2" Label="MiddleName" Value="@Person.MiddleName" BackColor="#e9ecef" />
+                        <AppDisplay Width="2" Label="LastName" Value="@Person.LastName" BackColor="#e9ecef" />
+                    </AppFormRow>
+                    <AppFormRow>
+                        <AppInputText Width="4" Label="EmailAddresses" @bind-Value="Form!.EmailAddresses" />
+                        <AppInputText Width="2" Label="CityName" @bind-Value="Form!.CityName" />
+                        <AppDisplay Width="2" Label="Country" Value="@Person.Country?.EnglishName.AsLocalized()" BackColor="#e9ecef" />
+                        <AppInputText Width="2" Label="FremoPrefix" @bind-Value="Form!.FremoOwnerSignature" IsDisabled="@IsFremoOwnerSignatureLocked" />
+                        <AppDisplay Width="2" Label="FremoMemberNumber" Value="@Person.FremoNumber()" BackColor="#e9ecef" />
+                    </AppFormRow>
+                </Inputs>
+            </EditTemplate>
         }
     }
 }
@@ -156,6 +184,7 @@ else
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    [SupplyParameterFromQuery(Name = "tab")] private string? Tab { get; set; }
     [SupplyParameterFromQuery(Name = "read")] private bool HaveRead { get; set; }
     [SupplyParameterFromForm(FormName = "user-settings")] private UserSettingsFormData? Form { get; set; }
     [SupplyParameterFromForm(FormName = "password-reset")] private string? ResetEmailAddress { get; set; }
@@ -170,11 +199,32 @@ else
     List<GroupMember> Memberships = [];
 
     const string SelfHref = "Users/Settings";
-    static readonly string[] TiltedLabels = ["IsGroupAdministrator", "IsDataAdministrator", "IsMeetingAdministrator", "MayBorrowGroupsModules", "MemberMayBorrowMyModules", "IsModulesExcluded"];
+    const string GroupsHref = $"{SelfHref}?tab=groups";
+    const string RightsHref = $"{SelfHref}?tab=rights";
+
+    bool IsGroupsTab => Tab == "groups";
+    bool IsRightsTab => Tab == "rights";
+    (string Label, string Href, bool IsActive)[] Tabs =>
+    [
+        ("Personal", SelfHref, !IsGroupsTab && !IsRightsTab),
+        ("GroupMemberships", GroupsHref, IsGroupsTab),
+        ("RightsApiAndMcp", RightsHref, IsRightsTab),
+    ];
+
+    // The rights an administrator sees and changes on the person's page.
+    static (string Label, bool IsPermitted)[] Rights(User user) =>
+    [
+        ("IsGlobalAdministrator", user.IsGlobalAdministrator),
+        ("IsCountryAdministrator", user.IsCountryAdministrator),
+        ("IsApiAccessPermitted", user.IsApiAccessPermitted),
+        ("MayUploadSkpDrawing", user.MayUploadSkpDrawing),
+        ("MayVerifyWiFreds", user.MayManageWiFreds),
+        ("MayManageEndProfiles", user.MayManageEndProfiles),
+    ];
+
+    static readonly string[] TiltedLabels = ["IsGroupAdministrator", "IsDataAdministrator", "IsMeetingAdministrator", "MayBorrowGroupsModules", "MemberMayBorrowMyModules", "AreModulesAccessible"];
     // The tilted titles don't take space in the layout, so the header gets the height of the longest one in the current language.
     string TiltedStyle => FormattableString.Invariant($"height: {TiltedLabels.Max(l => Localizer[l].Value.Length) * 0.27 + 1.5:0.0}em");
-
-    static readonly FoodRestrictions[] FoodRestrictionChoices = [.. Enum.GetValues<FoodRestrictions>().Where(r => r != default)];
 
     GroupMember? MembershipToLeave => LeaveId > 0 ? Memberships.FirstOrDefault(m => m.Id == LeaveId && GroupService.MayLeave(m)) : null;
 
@@ -196,10 +246,7 @@ else
         Form ??= Person.AsUserSettingsFormData();
         // A disabled field isn't posted: the stored prefix.
         if (IsFremoOwnerSignatureLocked) Form.FremoOwnerSignature = Person.FremoOwnerSignature;
-        // The checked food restrictions are posted as repeated FoodRestrictions values, read here.
-        if (HttpContext is { Request.HasFormContentType: true } && HttpContext.Request.Form["_handler"] == "user-settings")
-            Form.SetFoodRestrictions(HttpContext.Request.Form["FoodRestrictions"]);
-        Memberships = [.. await GroupService.GetOwnMembershipsAsync(Principal)];
+        if (IsGroupsTab) Memberships = [.. await GroupService.GetOwnMembershipsAsync(Principal)];
     }
 
     async Task SaveAsync()
@@ -214,7 +261,7 @@ else
         }
         if (count > 0) HttpContext.SetFlashMessage("Saved", FlashMessageLevel.Success);
         else HttpContext.SetFlashMessage("NoModification", FlashMessageLevel.Info);
-        Navigator.NavigateTo("Users/Settings");
+        Navigator.NavigateTo(SelfHref);
     }
 
     async Task SaveMembershipsAsync()
@@ -225,7 +272,7 @@ else
         foreach (var id in MembershipsForm.Ids.Distinct())
         {
             var (count, message, _) = await GroupService.SaveOwnMembershipAsync(Principal, id,
-                MembershipsForm.MemberMayBorrowMyModulesIds.Contains(id), MembershipsForm.IsModulesExcludedIds.Contains(id));
+                MembershipsForm.MemberMayBorrowMyModulesIds.Contains(id), isModulesExcluded: !MembershipsForm.AreModulesAccessibleIds.Contains(id));
             if (count == 0)
             {
                 FailureMessage = message;
@@ -235,7 +282,7 @@ else
         }
         if (results.Any(c => c > 0)) HttpContext.SetFlashMessage("Saved", FlashMessageLevel.Success);
         else HttpContext.SetFlashMessage("NoModification", FlashMessageLevel.Info);
-        Navigator.NavigateTo(SelfHref);
+        Navigator.NavigateTo(GroupsHref);
     }
 
     async Task LeaveGroupAsync()
@@ -245,7 +292,7 @@ else
         if (count > 0) HttpContext.SetFlashMessage("DeletedSuccessfully", FlashMessageLevel.Success);
         else if (Memberships.Any(m => m.Id == LeaveMembershipId && !GroupService.MayLeave(m))) HttpContext.SetFlashMessage("GroupAdministratorMayNotLeave", FlashMessageLevel.Warning);
         else HttpContext.SetFlashMessage("DeleteFailed", false);
-        Navigator.NavigateTo(SelfHref);
+        Navigator.NavigateTo(GroupsHref);
     }
 
     async Task RequestNewPasswordAsync()
@@ -261,6 +308,6 @@ else
                 HttpContext.SetFlashMessage("PasswordResetMailSent", sent > 0);
             }
         }
-        Navigator.NavigateTo("Users/Settings");
+        Navigator.NavigateTo(SelfHref);
     }
 }

@@ -12,3 +12,4 @@ Vilken *person* som helst kan läggas till som *gruppmedlem*. Bara administratö
 - **Är data admin?** låter medlemmen administrera uppgifter om gruppens och alla medlemmars moduler.
 - **Är träffadministratör** låter medlemmen hantera de modulträffar som gruppen arrangerar.
 - **Får låna gruppens moduler?** låter medlemmen anmäla gruppens moduler till träffar.
+- **Moduler tillgängliga i gruppen?** tar med medlemmens egna moduler bland gruppens moduler, och medlemmar får då låna dem om medlemmen tillåter det. Dataadministratörer kan hantera en medlems moduler även när detta inte är markerat.

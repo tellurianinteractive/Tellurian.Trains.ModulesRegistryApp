@@ -45,13 +45,27 @@ public sealed class GroupMemberFormTests
     }
 
     [TestMethod]
-    public void ExcludedModulesMayNotBeBorrowed()
+    public void ModulesThatArentAccessibleAreExcludedAndMayNotBeBorrowed()
     {
-        var saved = Existing().AsFormData().With(f => f.IsModulesExcluded = true).AsEntity(Existing());
+        var saved = Existing().AsFormData().With(f => f.AreModulesAccessible = false).AsEntity(Existing());
 
         Assert.IsTrue(saved.IsModulesExcluded);
         Assert.IsFalse(saved.MemberMayBorrowMyModules);
     }
+
+    [TestMethod]
+    [DataRow(false, true)]
+    [DataRow(true, false)]
+    public void TheFormShowsTheOppositeOfExcluded(bool isExcluded, bool isAccessible)
+    {
+        var form = Existing().With(m => m.IsModulesExcluded = isExcluded).AsFormData();
+
+        Assert.AreEqual(isAccessible, form.AreModulesAccessible);
+        Assert.AreEqual(isExcluded, form.AsEntity(Existing()).IsModulesExcluded);
+    }
+
+    [TestMethod]
+    public void ANewMembersModulesAreAccessibleFromTheStart() => Assert.IsTrue(new GroupMember().AsFormData().AreModulesAccessible);
 
     [TestMethod]
     public void APersonMustBeChosen()

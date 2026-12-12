@@ -12,3 +12,4 @@ Enhver *person* kan tilføjes som *gruppemedlem*. Kun administratorer kan tilfø
 - **Er data admin?** giver medlemmet ret til at administrere data om gruppens og alle medlemmers moduler.
 - **Er træfadministrator** giver medlemmet ret til at administrere de modultræf, som gruppen arrangerer.
 - **Må låne gruppens moduler?** giver medlemmet ret til at tilmelde gruppens moduler til træf.
+- **Moduler tilgængelige i gruppen?** tager medlemmets egne moduler med blandt gruppens moduler, og medlemmer må så låne dem, hvis medlemmet tillader det. Dataadministratorer kan administrere et medlems moduler, også når dette ikke er markeret.

@@ -22,7 +22,7 @@ public sealed class StandardTools(ModuleStandardSummaryService summaries)
     [McpServerTool(Name = "list_end_profiles", Title = "List end profiles", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description(
         "Lists the module end profiles (the shape of a module's end, which decides which modules can be connected), with scale, " +
-        "width in millimetres, the standard that defines it, and whether the Registry has a drawing of it (made with Module Draw) and a PDF.")]
+        "width in millimetres, the standard that defines it, and whether the Registry has a drawing of it and a PDF.")]
     public Task<IReadOnlyList<EndProfileSummary>> ListEndProfilesAsync(
         [Description("A scale's short name, such as H0, TT or N. All scales when left out.")] string? scale = null,
         [Description("A standard's short name, from list_module_standards: only the end profiles it defines. All when left out.")] string? standard = null,
