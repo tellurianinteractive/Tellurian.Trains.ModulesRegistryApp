@@ -55,12 +55,12 @@ Du kan styre, hvem der kan se data om dine moduler og stationer:
 
 #### Tegninger
 Under **Upload dokumenter** på modulets redigeringsside kan du tilføje tegninger af modulet:
-- **Modultegning** er en tegning fra *Module Draw*. Hvis modulet ikke har en, laver **Opret tegning** en ud fra modulets mål,
-med de endeprofiler du vælger. Du kan ændre den i *Module Draw* bagefter.
+- **Modultegning** er en tegning fra en tegneapp, se [Værktøjer](/Tools). Hvis modulet ikke har en, laver **Opret tegning** en ud fra modulets mål,
+med de endeprofiler du vælger. Du kan ændre den i tegneappen bagefter.
 - **Tegning** er en tegning i DWG-format. Brugere med særlig adgang kan også uploade en i SketchUp-format.
 
 #### Udkørsler og retninger
-Hver endeplade på et modul er en *udkørsel*. Du indtaster ikke udkørsler i formularen: de er dem, der findes i modulets tegning fra *Module Draw*.
+Hver endeplade på et modul er en *udkørsel*. Du indtaster ikke udkørsler i formularen: de er dem, der findes i modultegningen.
 
 For retningerne på *stationsmoduler* skal du forestille dig, at du står ved betjeningsstedet og har modulet nord for dig.
 Så er *vest* til *venstre* og *øst* til *højre*.

@@ -55,12 +55,12 @@ Du kannst steuern, wer die Daten Deiner Module und Bahnhöfe sehen kann:
 
 #### Zeichnungen
 Unter **Dokumente hochladen** auf der Bearbeitungsseite des Moduls kannst Du Zeichnungen des Moduls hinzufügen:
-- **Modulzeichnung** ist eine Zeichnung aus *Module Draw*. Wenn das Modul keine hat, erstellt **Zeichnung erstellen** eine aus den Maßen des Moduls,
-mit den Endprofilen, die Du wählst. Du kannst sie danach in *Module Draw* ändern.
+- **Modulzeichnung** ist eine Zeichnung aus einer Zeichen-App, siehe [Werkzeug](/Tools). Wenn das Modul keine hat, erstellt **Zeichnung erstellen** eine aus den Maßen des Moduls,
+mit den Endprofilen, die Du wählst. Du kannst sie danach in der Zeichen-App ändern.
 - **Zeichnung** ist eine Zeichnung im DWG-Format. Benutzer mit besonderer Berechtigung können auch eine im SketchUp-Format hochladen.
 
 #### Ausfahrten und Richtungen
-Jede Endplatte eines Moduls ist eine *Ausfahrt*. Du gibst Ausfahrten nicht im Formular ein: Es sind die in der Zeichnung des Moduls aus *Module Draw*.
+Jede Endplatte eines Moduls ist eine *Ausfahrt*. Du gibst Ausfahrten nicht im Formular ein: Es sind die in der Modulzeichnung.
 
 Für die Richtungen von *Bahnhofsmodulen* stell Dir vor, dass Du an der Bedienstelle stehst und das Modul nördlich von Dir liegt.
 Dann ist *West* *links* und *Ost* *rechts*.

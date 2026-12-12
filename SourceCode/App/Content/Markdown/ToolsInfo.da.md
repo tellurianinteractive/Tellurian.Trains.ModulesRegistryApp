@@ -6,7 +6,7 @@ Modulregistret har en *MCP-server*, så din AI-assistent, for eksempel Claude, C
 hjælpetekster, moduler, modulstandarder og endeprofiler, godstyper, stationer, eksterne stationer og godskunder, modultræf og deres mødesteder,
 for eksempel hvem der sender eller modtager en bestemt slags gods. Den kan også oprette en ny godstype for dig, efter at have tjekket at der ikke findes en lignende, at navnene passer på fragtbrevene, og at en NHM-kode passer. Ellers læser den kun, og den udleverer aldrig personoplysninger.
 
-For at tilføje den i din AI-assistent skal du bruge din API-nøgle, som du finder i dine [brugerindstillinger](/Users/Settings). Tilføj en MCP-server med:
+For at tilføje den i din AI-assistent skal du bruge din API-nøgle, som du finder i dine [brugerindstillinger](/Users/Settings?tab=rights). Tilføj en MCP-server med:
 - **Adresse:** `https://moduleregistry.azurewebsites.net/mcp`
 - **Transport:** Streamable HTTP
 - **Header:** `X-API-Key` med din API-nøgle, eller `Authorization: Bearer` med din API-nøgle, hvis assistenten kun kan sende et bearer-token

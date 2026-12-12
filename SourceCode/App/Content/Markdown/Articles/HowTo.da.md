@@ -18,8 +18,8 @@ En gruppes modul tilføjes fra **Grupper**, **Moduler** på gruppens række. Det
 
 ### Hvordan uploader eller opretter jeg en tegning af et modul?
 1. Vælg **Mine moduler** i menuen, og klik på **Redigér** på modulets række.
-2. Under **Upload dokumenter** vælger du en fil til **Modultegning** (fra Module Draw) eller **Tegning** (DWG).
-3. Hvis modulet ikke har en tegning fra Module Draw, kan du i stedet klikke på **Opret tegning**, vælge endeprofiler og gemme. Tegningen laves ud fra modulets mål.
+2. Under **Upload dokumenter** vælger du en fil til **Modultegning** (fra en tegneapp, se [Værktøjer](/Tools)) eller **Tegning** (DWG).
+3. Hvis modulet ikke har en modultegning, kan du i stedet klikke på **Opret tegning**, vælge endeprofiler og gemme. Tegningen laves ud fra modulets mål.
 
 ### Hvordan tilføjer jeg fragtkunder og deres gods?
 1. Vælg **Mine driftssteder** i menuen, og klik på **Fragtkunder** på stationens række. Knappen vises kun, hvis **Har fragtkunder?** er markeret for stationen.
@@ -76,7 +76,7 @@ Du kan fjerne moduler, indtil tilmeldingen lukker. Kontakt arrangøren for at af
 
 ### Hvordan låner jeg mine moduler ud til andre medlemmer af en gruppe?
 1. Vælg **Brugerindstillinger** i menuen.
-2. Under **Gruppeindstillinger** markerer du **Må et medlem låne mine moduler?** på gruppens række og klikker på **Gem**.
+2. Under **Gruppemedlemskaber** markerer du **Må et medlem låne mine moduler?** på gruppens række og klikker på **Gem**. **Moduler tilgængelige i gruppen?** skal også være markeret.
 
 ### Hvordan inviterer jeg et gruppemedlem til at blive bruger?
 1. Vælg **Grupper** i menuen, og klik på **Medlemmer** på gruppens række.
@@ -110,4 +110,4 @@ Vælg **Mine køretøjer** i menuen, og klik på **Tilføj**. Udfyld oplysninger
 3. Følg linket i e-mailen. Se i din spammappe, hvis du ikke modtager den.
 
 ### Hvordan får jeg en API-nøgle?
-Bed din *landeadministrator* om at give dig API-adgang. Vælg derefter **Brugerindstillinger** i menuen, hvor du kan kopiere din nøgle fra **API-nøgle**.
+Bed din *landeadministrator* om at give dig API-adgang. Vælg derefter **Brugerindstillinger** i menuen og så **Rettigheder, API og MCP**, hvor du kan kopiere din nøgle fra **API-nøgle**.

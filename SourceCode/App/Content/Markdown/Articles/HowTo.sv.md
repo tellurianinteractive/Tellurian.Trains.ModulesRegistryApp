@@ -18,8 +18,8 @@ En grupps modul läggs till från **Grupper**, **Moduler** på gruppens rad. Det
 
 ### Hur laddar jag upp eller skapar en ritning av en modul?
 1. Välj **Mina moduler** i menyn och klicka på **Ändra** på modulens rad.
-2. Under **Ladda upp dokument** väljer du en fil för **Modulritning** (från Module Draw) eller **Ritning** (DWG).
-3. Om modulen inte har någon ritning från Module Draw kan du i stället klicka på **Skapa ritning**, välja ändprofiler och spara. Ritningen görs av modulens mått.
+2. Under **Ladda upp dokument** väljer du en fil för **Modulritning** (från en ritapp, se [Verktyg](/Tools)) eller **Ritning** (DWG).
+3. Om modulen inte har någon modulritning kan du i stället klicka på **Skapa ritning**, välja ändprofiler och spara. Ritningen görs av modulens mått.
 
 ### Hur lägger jag till godskunder och deras gods?
 1. Välj **Mina driftplatser** i menyn och klicka på **Godskunder** på stationens rad. Knappen visas bara om **Har godskunder?** är markerad för stationen.
@@ -76,7 +76,7 @@ Du kan ta bort moduler tills anmälan stänger. För att avboka ditt deltagande 
 
 ### Hur lånar jag ut mina moduler till andra medlemmar i en grupp?
 1. Välj **Användarinställningar** i menyn.
-2. Under **Gruppinställningar** markerar du **Får medlem låna mina moduler?** på gruppens rad och klickar på **Spara**.
+2. Under **Gruppmedlemskap** markerar du **Får medlem låna mina moduler?** på gruppens rad och klickar på **Spara**. **Moduler tillgängliga i gruppen?** måste också vara markerat.
 
 ### Hur bjuder jag in en gruppmedlem att bli användare?
 1. Välj **Grupper** i menyn och klicka på **Medlemmar** på gruppens rad.
@@ -110,4 +110,4 @@ Välj **Mina fordon** i menyn och klicka på **Lägg till**. Fyll i uppgifterna 
 3. Följ länken i e-postmeddelandet. Titta i din skräppostmapp om du inte får det.
 
 ### Hur får jag en API-nyckel?
-Be din *landsadministratör* att ge dig API-åtkomst. Välj sedan **Användarinställningar** i menyn, där du kan kopiera din nyckel från **API-nyckel**.
+Be din *landsadministratör* att ge dig API-åtkomst. Välj sedan **Användarinställningar** i menyn och sedan **Rättigheter, API och MCP**, där du kan kopiera din nyckel från **API-nyckel**.

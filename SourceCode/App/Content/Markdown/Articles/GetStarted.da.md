@@ -59,8 +59,8 @@ Klik på **?** øverst til højre på siden for at se hjælpeinstruktioner.
 Hvis du har et stationsmodul/driftssted, indtaster du først modulet og opretter derefter et *driftssted*, der
 henviser til dette modul. Ethvert modul med en eller anden funktion eller tidsangivelse i køreplanen betragtes normalt som et *driftssted*.
 
-Du kan uploade en tegning fra *Module Draw* eller i DWG-format til dit modul og et PDF-dokument med driftsdokumentation for din station.
-Hvis dit modul ikke har en tegning fra *Module Draw*, laver **Opret tegning** på modulets redigeringsside en ud fra modulets mål.
+Du kan uploade en modultegning fra en tegneapp (se [Værktøjer](/Tools)) eller en tegning i DWG-format til dit modul og et PDF-dokument med driftsdokumentation for din station.
+Hvis dit modul ikke har en modultegning, laver **Opret tegning** på modulets redigeringsside en ud fra modulets mål.
 Dokumentationen skal være et supplement til de data, du indtaster, så undgå at skrive ting, du kan indtaste som data.
 Under indtastning af dine moduler og stationer vil du lære om alle de data, der er mulige at indtaste.
 Mange elementer er rullemenuer med foruddefinerede værdier, andre er afkrydsningsfelter og nogle få poster er fritekst.

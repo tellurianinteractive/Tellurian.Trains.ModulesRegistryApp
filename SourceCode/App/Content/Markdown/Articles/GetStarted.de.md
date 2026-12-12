@@ -60,8 +60,8 @@ Wenn Du ein Stations- oder Betriebsstandortmodul hast, einschließlich Abzweigen
 der sich auf dieses Modul bezieht. 
 Als *Betriebsstandort* wird im Allgemeinen jedes Modul angesehen, das eine Funktion hat oder in dem die Zeit registriert wird.
 
-Du kannst eine Zeichnung aus *Module Draw* oder im DWG-Format für Dein Modul und ein PDF-Dokument mit der Betriebsdokumentation Deiner Station hochladen.
-Wenn Dein Modul keine Zeichnung aus *Module Draw* hat, erstellt **Zeichnung erstellen** auf der Bearbeitungsseite des Moduls eine aus den Maßen des Moduls.
+Du kannst eine Modulzeichnung aus einer Zeichen-App (siehe [Werkzeug](/Tools)) oder eine Zeichnung im DWG-Format für Dein Modul und ein PDF-Dokument mit der Betriebsdokumentation Deiner Station hochladen.
+Wenn Dein Modul keine Modulzeichnung hat, erstellt **Zeichnung erstellen** auf der Bearbeitungsseite des Moduls eine aus den Maßen des Moduls.
 Die Dokumentation sollte eine Ergänzung zu den von Dir eingegebenen Daten sein, also vermeide es, Dinge zu schreiben, die Du als Daten eingeben kannst.
 Bei der Eingabe Deiner Module und Stationen lernst Du alle Daten kennen, die Du eingeben kannst.
 Viele Elemente sind Dropdowns mit vordefinierten Werten, andere sind Kontrollkästchen und einige Einträge sind Freitext.

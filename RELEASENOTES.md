@@ -1,11 +1,16 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.21
+Released 2026-12-12
+- The user settings are divided into three tabs: *Personal*, *Group memberships* and *Rights, API and MCP*. Your rights are now shown there.
+- Group members: *Modules accessible in the group?* replaces *Modules excluded from the group?*, so checked now means that the modules are accessible. Existing choices are kept.
+- Food restrictions are no longer part of the user settings.
 ## Release 2.1.20
 Released 2026-12-12
 - The drawing pages of modules and end profiles have *Show measures*, to show the drawing with or without its measures.
 - A valid API key always works, also from an address that is blocked after calls without a valid key, and lifts the block.
-- Older versions of Module Draw no longer get your address blocked when they check whether the Registry answers.
+- Older versions of applications that use the API no longer get your address blocked when they check whether the Registry answers.
 - Global and country administrators can clear a user's block from the API with *Unlock*, as for a user who is locked out.
 ## Release 2.1.19
 Released 2026-12-12
@@ -13,8 +18,8 @@ Released 2026-12-12
 - All help texts are now translated to German, Danish, Swedish and Norwegian, and several are corrected.
 - AI assistants find the right help texts more often.
 - *New meeting* in the groups list is shown to those who may save the group's meetings.
-- API for Module Draw: the modules of a layout with their drawings and station tracks, and download of a module's drawing to change it and save it again.
-- API for Module Draw: data administrators can choose the group's members, and country administrators everyone in their country who owns modules.
+- API: the modules of a layout with their drawings and station tracks, and download of a module's drawing to change it and save it again.
+- API: data administrators can choose the group's members, and country administrators everyone in their country who owns modules.
 - A module drawing uploaded for a station updates the station's track lengths and adds the tracks it lacks.
 - The API description tells that an API key is needed.
 ## Release 2.1.18
@@ -22,14 +27,14 @@ Released 2026-12-11
 - Maintenance update.
 ## Release 2.1.17
 Released 2026-12-11
-- Module Draw drawings with an internal end plate, where a module joins a particular other module without a standard end profile, such as the next part of a station built as several modules, can be uploaded. They were refused before.
+- Module drawings with an internal end plate, where a module joins a particular other module without a standard end profile, such as the next part of a station built as several modules, can be uploaded. They were refused before.
 - Module drawings can have tracks of several gauges, including mixed-gauge track, and tracks for a future extension.
 ## Release 2.1.16
 Released 2026-12-11
 - A module without a drawing can get one made from its measures, with the end profiles you choose: *Create drawing* on the module's edit page and in a layout's modules.
-- The modules in a layout can get their Module Draw drawings uploaded or replaced right in the layout's modules list.
+- The modules in a layout can get their module drawings uploaded or replaced right in the layout's modules list.
 - An uploaded module drawing gets the module's name, owners, owner prefix and number from the Registry, also when uploaded again. An owner without a FREMO prefix gets the one in the drawing.
-- The Module Draw icon is shown first among a module's drawings in the module lists.
+- The module drawing's icon is shown first among a module's drawings in the module lists.
 - A straight module no longer shows an angle of 0º in its description.
 - An empty file is reported as empty when uploaded.
 ## Release 2.1.15
@@ -99,9 +104,9 @@ Released 2026-12-06
 - Global administrators can transfer a group's module to any person or another group, also in another country.
 ## Release 2.1.0
 Released 2026-12-06
-- Module Draw can fetch the modules you may edit, auto-draw line modules from their data, and upload the checked drawings.
-- Exits are no longer edited in the Module Registry: a module's exits are those of its Module Draw drawing.
-- SketchUp drawings of modules can be fetched with an API key, to convert them to Module Draw drawings.
+- API: applications can fetch the modules you may edit, auto-draw line modules from their data, and upload the checked drawings.
+- Exits are no longer edited in the Module Registry: a module's exits are those of its module drawing.
+- SketchUp drawings of modules can be fetched with an API key, to convert them to module drawings.
 ## Release 2.0.6
 Released 2026-12-06
 - Maintenance update.
@@ -139,7 +144,7 @@ Released 2026-12-02
 - The MCP server also accepts the API key as a bearer token.
 - An address is blocked for a week after two calls to the API or the MCP server without a valid API key.
 - A module or locality drawing started from another module's or locality's drawing can be uploaded on its page.
-- Global administrators have an Administration page, where Module Draw's catalogue can be downloaded.
+- Global administrators have an Administration page, where the catalogue for drawing apps can be downloaded.
 - Meetings that ended more than 180 days ago are removed, with their participants and layouts.
 - Waybill texts in Dutch, Polish, French, Italian and Hungarian.
 - The page without waybills tells that a station needs a region to get waybills.
@@ -158,29 +163,29 @@ Released 2026-11-30
 Released 2026-11-30
 - "Hall drawing" is now "Locality drawing"; its page is at /Localities/{id}/Drawing, and the old address still works.
 - Downloaded locality drawings are named .locality.json; drawings saved under the old name .hall.json can still be uploaded.
-- Module Draw's catalogue has the meeting venues of the chosen country, with their locality drawings.
-- Module Draw can upload the locality drawing of a meeting venue, for users who may edit the venue.
-- Module Draw's catalogue (/api/catalogue) now requires an API key, like the rest of the API, so the same key also sends drawings back.
-- The API key on the user settings page has a copy button, and the help explains how to get a key and use it in Module Draw.
-- Uploading a module drawing from Module Draw sets the module's rail systems (2R/3R), measures, number of through tracks, and whether it is a duck-under, an end of line, a turntable or a signal module. Labels, note, period and speed limit are taken from the drawing where the module has none.
+- The API's catalogue has the meeting venues of the chosen country, with their locality drawings.
+- API: applications can upload the locality drawing of a meeting venue, for users who may edit the venue.
+- The catalogue (/api/catalogue) now requires an API key, like the rest of the API, so the same key also sends drawings back.
+- The API key on the user settings page has a copy button, and the help explains how to get a key and use it in other applications.
+- Uploading a module drawing sets the module's rail systems (2R/3R), measures, number of through tracks, and whether it is a duck-under, an end of line, a turntable or a signal module. Labels, note, period and speed limit are taken from the drawing where the module has none.
 - A downloaded module drawing carries the module's name, labels, note, period, speed limit, owners, and stand-alone, end profile switcher, functional and landscape states from the Registry.
 - Gauges are no longer entered: the module page shows the gauges read from the drawing's end profiles, and the checkboxes for normal and narrow gauge are removed.
 - Module drawings are shown with their measures.
 ## Release 1.19.2
 Released 2026-11-26
-- The catalogue API states which standard an extended module standard extends, so Module Draw gives it the end profiles of that standard.
+- The catalogue API states which standard an extended module standard extends, so applications can give it the end profiles of that standard.
 ## Release 1.19.1
 Released 2026-11-26
 - A new user right, may manage end profiles, lets trusted users add and edit end profiles and their drawings; only global administrators grant it.
-- A new public API, POST /api/endprofiles/{id}/drawing, saves an end profile drawing from Module Draw, with an API key.
+- A new public API, POST /api/endprofiles/{id}/drawing, saves an end profile drawing, with an API key.
 - Failed uploads show a message instead of a text key.
 ## Release 1.19.0
 Released 2026-11-26
-- A new public API, /api/catalogue, gives the module standards and end profiles as a Module Draw catalogue, without API key.
+- A new public API, /api/catalogue, gives the module standards and end profiles as a catalogue for drawing apps, without API key.
 ## Release 1.18.6
 Released 2026-11-26
 - The theme US is renamed North America.
-- End profiles: the width and height are taken from an uploaded drawing from Module Draw; the height and the reference document are no longer shown.
+- End profiles: the width and height are taken from an uploaded drawing; the height and the reference document are no longer shown.
 ## Release 1.18.5
 Released 2026-11-26
 - Module standards: wheel profiles and couplings are chosen from lists, and a standard can accept several of each.
@@ -190,8 +195,8 @@ Released 2026-11-26
 - Kadee and Micro-Trains couplings can be chosen for vehicles.
 ## Release 1.18.4
 Released 2026-11-25
-- A module can have a drawing from Module Draw, which is checked when uploaded. A new module page shows the module and its drawing to all users.
-- End profiles have a link to their reference document, a height and a width, the module standard that defines them, and a drawing from Module Draw, shown with its measures.
+- A module can have a module drawing, which is checked when uploaded. A new module page shows the module and its drawing to all users.
+- End profiles have a link to their reference document, a height and a width, the module standard that defines them, and a drawing, shown with its measures.
 - Modules have a primary theme, Europe or US, and can have a secondary theme. Waybills follow the primary theme; the secondary theme only lets the module also be registered to layouts with that theme.
 - Layouts have a main theme, and only modules with it as their primary or secondary theme can be registered.
 - A module standard can be for any theme.
@@ -202,7 +207,7 @@ Released 2026-11-24
 - Localities: places where modules are stored and venues of meetings, with address and GPS coordinates. A storage place used by a group is only shown to the group's members; venues are shown to everyone.
 - A module can be marked as stored at a storage place in its owner's country.
 - A meeting can have a registered venue in its country; the meeting page shows its address and map.
-- A venue can have a hall drawing from Module Draw, which is checked when uploaded and can be viewed by everyone.
+- A venue can have a hall drawing, which is checked when uploaded and can be viewed by everyone.
 ## Release 1.18.2
 Released 2026-11-24
 - The modules list can be filtered on a group: the modules the group owns and those its members own.
@@ -268,7 +273,7 @@ Released 2026-11-22
 - Maintenance update.
 ## Release 1.16.2
 Released 2026-11-21
-- The Tools page links to the Module Draw and Timetable Planner apps.
+- The Tools page links to apps for drawing modules and for planning timetables.
 - The invitation mail tells that the link works for 30 days and that the user account is created when the password is set.
 ## Release 1.16.1
 Released 2026-11-21

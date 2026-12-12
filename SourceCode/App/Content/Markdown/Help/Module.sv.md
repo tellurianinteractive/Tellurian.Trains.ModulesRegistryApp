@@ -55,12 +55,12 @@ Du kan styra vem som kan se uppgifterna om dina moduler och stationer:
 
 #### Ritningar
 Under **Ladda upp dokument** på modulens redigeringssida kan du lägga till ritningar av modulen:
-- **Modulritning** är en ritning från *Module Draw*. Om modulen inte har någon gör **Skapa ritning** en av modulens mått,
-med de ändprofiler du väljer. Du kan ändra den i *Module Draw* efteråt.
+- **Modulritning** är en ritning från en ritapp, se [Verktyg](/Tools). Om modulen inte har någon gör **Skapa ritning** en av modulens mått,
+med de ändprofiler du väljer. Du kan ändra den i ritappen efteråt.
 - **Ritning** är en ritning i DWG-format. Användare med särskild behörighet kan också ladda upp en i SketchUp-format.
 
 #### Utfarter och riktningar
-Varje ändplatta på en modul är en *utfart*. Du anger inte utfarter i formuläret: de är de som finns i modulens ritning från *Module Draw*.
+Varje ändplatta på en modul är en *utfart*. Du anger inte utfarter i formuläret: de är de som finns i modulritningen.
 
 För riktningarna på *stationsmoduler* tänker du dig att du står vid driftplatsen och har modulen norr om dig.
 Då är *väst* till *vänster* och *öst* till *höger*.

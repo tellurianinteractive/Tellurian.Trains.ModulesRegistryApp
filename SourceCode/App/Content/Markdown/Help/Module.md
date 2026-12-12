@@ -55,12 +55,12 @@ You can control who can view your module and station data:
 
 #### Drawings
 Under **Upload documents** on the module's edit page, you can add drawings of the module:
-- **Module drawing** is a drawing from *Module Draw*. If the module has none, **Create drawing** makes one from the module's measures,
-with the end profiles you choose. You can change it in *Module Draw* afterwards.
+- **Module drawing** is a drawing from a drawing app, see [Tools](/Tools). If the module has none, **Create drawing** makes one from the module's measures,
+with the end profiles you choose. You can change it in the drawing app afterwards.
 - **Drawing** is a drawing in DWG-format. Users with special access can also upload one in SketchUp-format.
 
 #### Exits and directions
-Each end plate of a module represents an *exit*. You don't enter exits in the form: they are those in the module's drawing from *Module Draw*.
+Each end plate of a module represents an *exit*. You don't enter exits in the form: they are those in the module drawing.
 
 For the directions of *station modules*, imagine that you stand at the operation place and have the module to the north of you.
 Then *west* is to the *left* and *east* is to the *right*.

@@ -18,8 +18,8 @@ A group's module is added from **Groups**, **Modules** on the group's row. This 
 
 ### How do I upload or create a drawing of a module?
 1. Select **My modules** in the menu and click **Edit** on the module's row.
-2. Under **Upload documents**, choose a file for **Module drawing** (from Module Draw) or **Drawing** (DWG).
-3. If the module has no drawing from Module Draw, you can instead click **Create drawing**, choose the end profiles and save. The drawing is made from the module's measures.
+2. Under **Upload documents**, choose a file for **Module drawing** (from a drawing app, see [Tools](/Tools)) or **Drawing** (DWG).
+3. If the module has no module drawing, you can instead click **Create drawing**, choose the end profiles and save. The drawing is made from the module's measures.
 
 ### How do I add freight customers and their cargo?
 1. Select **My operation locations** in the menu and click **Freight customers** on the station's row. The button is only shown if **Has freight customers?** is checked for the station.
@@ -76,7 +76,7 @@ You can remove modules until the registration closes. To cancel your participati
 
 ### How do I lend my modules to other members of a group?
 1. Select **User settings** in the menu.
-2. Under **Group settings**, check **Member may borrow my modules?** on the group's row and click **Save**.
+2. Under **Group memberships**, check **Member may borrow my modules?** on the group's row and click **Save**. **Modules accessible in the group?** must also be checked.
 
 ### How do I invite a group member to become a user?
 1. Select **Groups** in the menu and click **Members** on the group's row.
@@ -110,4 +110,4 @@ Select **My vehicles** in the menu and click **Add**. Fill in the data about the
 3. Follow the link in the email. Look in your spam folder if you don't receive it.
 
 ### How do I get an API key?
-Ask your *country administrator* to permit API access for you. Then select **User settings** in the menu, where you can copy your key from **API key**.
+Ask your *country administrator* to permit API access for you. Then select **User settings** in the menu and then **Rights, API and MCP**, where you can copy your key from **API key**.

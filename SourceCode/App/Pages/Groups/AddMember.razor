@@ -42,7 +42,7 @@
             <AppInputCheck Label="IsMeetingAdministrator" @bind-Value="Form!.IsMeetingAdministrator" />
             <AppInputCheck Label="MayBorrowGroupsModules" @bind-Value="Form!.MayBorrowGroupsModules" />
             <AppInputCheck Label="MemberMayBorrowMyModules" @bind-Value="Form!.MemberMayBorrowMyModules" />
-            <AppInputCheck Label="IsModulesExcluded" @bind-Value="Form!.IsModulesExcluded" />
+            <AppInputCheck Label="AreModulesAccessible" @bind-Value="Form!.AreModulesAccessible" />
         </AppCheckGroup>
     </Inputs>
 </EditTemplate>
@@ -77,7 +77,8 @@
             return;
         }
         // On a POST, Form holds the posted values, also when they are invalid and the form is shown again.
-        Form ??= new GroupMemberFormData();
+        // A new member's modules are accessible in the group, unless unchecked.
+        Form ??= new GroupMember().AsFormData();
         if (Form.PersonId > 0) SelectedPersonName = (await PersonService.FindByIdAsync(Principal, Form.PersonId))?.Name();
         CountryItems = await CountryService.ListboxItemsAsync(Principal, allSupportedCountries: true);
     }

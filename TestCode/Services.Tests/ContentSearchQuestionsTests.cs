@@ -15,7 +15,7 @@ public sealed class ContentSearchQuestionsTests
     [DataRow("en", "I forgot my password, what can I do?", "PasswordReset", "Articles/FAQ", "Articles/HowTo")]
     [DataRow("en", "Why can't I log in?", "Articles/FAQ", "ReasonsForNotAuthorised")]
     [DataRow("en", "How do I get a user account?", "Articles/GetStarted")]
-    [DataRow("en", "Where do I find my API key?", "UserSettingsEdit", "ToolsInfo", "Articles/HowTo")]
+    [DataRow("en", "Where do I find my API key?", "UserSettingsRights", "ToolsInfo", "Articles/HowTo")]
     [DataRow("en", "How can I upload a drawing of my module?", "Help/Module", "Articles/GetStarted", "Articles/HowTo")]
     [DataRow("en", "Create a drawing from the module's measures", "Help/Module", "Articles/GetStarted", "Articles/HowTo")]
     [DataRow("en", "How do I print waybills?", "Articles/CustomersAndFreights", "Articles/HowTo")]

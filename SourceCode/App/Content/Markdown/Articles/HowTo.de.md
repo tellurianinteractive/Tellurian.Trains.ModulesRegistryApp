@@ -18,8 +18,8 @@ Ein Modul einer Gruppe wird über **Gruppen**, **Module** in der Zeile der Grupp
 
 ### Wie lade ich eine Zeichnung eines Moduls hoch oder erstelle eine?
 1. Wähle **Meine Module** im Menü und klicke auf **Bearbeiten** in der Zeile des Moduls.
-2. Wähle unter **Dokumente hochladen** eine Datei für **Modulzeichnung** (aus Module Draw) oder **Zeichnung** (DWG).
-3. Wenn das Modul keine Zeichnung aus Module Draw hat, kannst Du stattdessen auf **Zeichnung erstellen** klicken, die Endprofile wählen und speichern. Die Zeichnung wird aus den Maßen des Moduls erstellt.
+2. Wähle unter **Dokumente hochladen** eine Datei für **Modulzeichnung** (aus einer Zeichen-App, siehe [Werkzeug](/Tools)) oder **Zeichnung** (DWG).
+3. Wenn das Modul keine Modulzeichnung hat, kannst Du stattdessen auf **Zeichnung erstellen** klicken, die Endprofile wählen und speichern. Die Zeichnung wird aus den Maßen des Moduls erstellt.
 
 ### Wie füge ich Frachtkunden und ihre Fracht hinzu?
 1. Wähle **Meine Betriebsstandorte** im Menü und klicke auf **Frachtkunden** in der Zeile des Bahnhofs. Die Schaltfläche wird nur angezeigt, wenn **Hat Frachtkunden?** für den Bahnhof markiert ist.
@@ -76,7 +76,7 @@ Du kannst Module entfernen, bis die Anmeldung schließt. Um Deine Teilnahme am T
 
 ### Wie verleihe ich meine Module an andere Mitglieder einer Gruppe?
 1. Wähle **Benutzereinstellungen** im Menü.
-2. Markiere unter **Gruppeneinstellungen** in der Zeile der Gruppe **Mitglied darf meine Module ausleihen?** und klicke auf **Speichern**.
+2. Markiere unter **Gruppenmitgliedschaften** in der Zeile der Gruppe **Mitglied darf meine Module ausleihen?** und klicke auf **Speichern**. **Module in der Gruppe zugänglich?** muss ebenfalls markiert sein.
 
 ### Wie lade ich ein Gruppenmitglied ein, Benutzer zu werden?
 1. Wähle **Gruppen** im Menü und klicke auf **Mitglieder** in der Zeile der Gruppe.
@@ -110,4 +110,4 @@ Wähle **Meine Fahrzeuge** im Menü und klicke auf **Neu**. Gib die Daten zum Vo
 3. Folge dem Link in der E-Mail. Suche in Deinem Spam-Ordner, wenn Du sie nicht erhältst.
 
 ### Wie bekomme ich einen API-Schlüssel?
-Bitte Deinen *Landesadministrator*, Dir den API-Zugriff zu erlauben. Wähle dann **Benutzereinstellungen** im Menü, wo Du Deinen Schlüssel aus **API-Schlüssel** kopieren kannst.
+Bitte Deinen *Landesadministrator*, Dir den API-Zugriff zu erlauben. Wähle dann **Benutzereinstellungen** im Menü und dann **Rechte, API und MCP**, wo Du Deinen Schlüssel aus **API-Schlüssel** kopieren kannst.
