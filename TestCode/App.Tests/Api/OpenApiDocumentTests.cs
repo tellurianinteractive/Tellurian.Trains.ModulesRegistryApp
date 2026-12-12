@@ -34,7 +34,7 @@ public sealed class OpenApiDocumentTests
         CollectionAssert.AreEquivalent(
             new[]
             {
-                "/api/catalogue", "/api/cargoes", "/api/endprofiles/{id}/drawing", "/api/languages/all/supported", "/api/localities/{id}/drawing", "/api/meetings/{countryId}",
+                "/api/catalogue", "/api/cargoes", "/api/endprofiles/{id}/drawing", "/api/languages/all/supported", "/api/layouts", "/api/layouts/{id}/modules", "/api/localities/{id}/drawing", "/api/meetings/{countryId}",
                 "/api/modules", "/api/modules/owners", "/api/modules/{id}/autodraw", "/api/modules/{id}/skp", "/api/modules/{id}/drawing",
             },
             paths);

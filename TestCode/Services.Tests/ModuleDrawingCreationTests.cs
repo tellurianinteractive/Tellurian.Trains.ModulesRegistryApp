@@ -96,6 +96,27 @@ public sealed class ModuleDrawingCreationTests
     }
 
     [TestMethod]
+    public async Task TheDrawingOfAStationHasItsTracksUnassigned()
+    {
+        await _factory.SeedAsync(new Station { Id = 40, FullName = "Rakt", Signature = "Rkt", PrimaryModuleId = Straight, StationTracks = [new StationTrack { Designation = "1", DisplayOrder = 1, MaxTrainLength = 0.7, DirectionId = (int)StationTrackDirection.Bidirectional }] });
+        using (var dbContext = _factory.CreateDbContext())
+        {
+            dbContext.Modules.Single(m => m.Id == Straight).StationId = 40;
+            await dbContext.SaveChangesAsync();
+        }
+
+        var result = await Service.CreateAsync(Owner, Straight, [SingleTrack, SingleTrack]);
+
+        Assert.IsTrue(result.IsSaved, $"{result.MessageKey}: {string.Join(" ", result.Notes)}");
+        var drawn = Read((await _factory.FindAsync<Document>((await _factory.FindAsync<Module>(Straight))!.ModuleDrawingId!.Value))!.Content);
+        Assert.AreEqual(("1", 0.7), (drawn.Tracks.Single().Designation, drawn.Tracks.Single().Length));
+        Assert.IsNotEmpty(drawn.Drawing.TrackElements);
+        Assert.IsTrue(drawn.Drawing.TrackElements.All(e => e.StationTrackId is null));
+        using var after = _factory.CreateDbContext();
+        Assert.AreEqual(0.7, after.StationTracks.Single().MaxTrainLength, "Not the length auto-draw gave the track.");
+    }
+
+    [TestMethod]
     public async Task EveryEndMustHaveAnEndProfile()
     {
         Assert.AreEqual("SelectEndProfileForEveryEnd", (await Service.CreateAsync(Owner, Straight, [SingleTrack, null])).MessageKey);

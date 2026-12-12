@@ -57,6 +57,8 @@ public sealed class ModuleDrawingCreationService(IDbContextFactory<ModulesDbCont
             return Failed("ModuleDrawingNotCreated", notes);
         if (drawn.Drawing.EndPlates.Any(p => drawn.Drawing.ExitsOn(p.Id).Count == 0)) return Failed("ModuleDrawingNotCreated", notes);
 
+        // Which of the station's tracks the drawn ones are is for the user to say in Module Draw.
+        if (module.Station is { } station && station.StationTracks.Count > 0) drawn.RemoveTracks();
         drawn.ExternalReferences = ExternalReferences.WithModuleRegistryId(drawn.ExternalReferences, ExternalReferences.ModuleId, moduleId);
         var content = Encoding.UTF8.GetBytes(new ModuleExporter().Write(ModuleFileContent.Create(drawn, catalogue.FindEndProfile), ExportOptions.Default));
         var (count, message, _) = await documentService.SaveAsync(principal, content, new Module { Id = moduleId }, ModuleDrawings.FileExtension, DocumentService.MaxModuleDrawingSize);
@@ -66,7 +68,7 @@ public sealed class ModuleDrawingCreationService(IDbContextFactory<ModulesDbCont
     private static Task<Module?> ModuleAsync(ModulesDbContext dbContext, int moduleId) =>
         dbContext.Modules.AsNoTracking()
             .Include(m => m.Standard)
-            .Include(m => m.Station)
+            .Include(m => m.Station).ThenInclude(s => s.StationTracks)
             .Include(m => m.ModuleExits).ThenInclude(e => e.EndProfile)
             .Include(m => m.ModuleOwnerships).ThenInclude(mo => mo.Person)
             .Include(m => m.ModuleOwnerships).ThenInclude(mo => mo.Group)

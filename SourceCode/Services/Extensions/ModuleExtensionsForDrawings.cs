@@ -50,4 +50,18 @@ public static class ModuleExtensionsForDrawings
             module.SpeedLimit ??= (short?)shared.SpeedLimit;
         }
     }
+
+    extension(IQueryable<Module> modules)
+    {
+        /// <summary>
+        /// With what is written into a module's drawing (<see cref="Implementations.ModuleDrawings.WithRegistryData(byte[], Module)"/>):
+        /// the owners, and the station with its tracks, with their countries.
+        /// </summary>
+        public IQueryable<Module> IncludeForDrawing() => modules
+            .Include(m => m.ModuleOwnerships).ThenInclude(mo => mo.Person).ThenInclude(p => p.Country)
+            .Include(m => m.ModuleOwnerships).ThenInclude(mo => mo.Group).ThenInclude(g => g.Country)
+            .Include(m => m.Station).ThenInclude(s => s.StationTracks)
+            .Include(m => m.Station).ThenInclude(s => s.Region).ThenInclude(r => r.Country)
+            .AsSplitQuery();
+    }
 }

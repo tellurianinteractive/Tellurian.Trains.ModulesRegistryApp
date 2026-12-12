@@ -452,10 +452,37 @@ public sealed class PublicApiEndpointsTests
         Assert.AreEqual(ModuleDrawOrigin, response.Headers.GetValues("Access-Control-Allow-Origin").Single());
     }
 
+    [TestMethod]
+    public async Task TheLayoutsAreLimitedToACountryAndAScale()
+    {
+        var response = await GetAsync("/api/layouts?country=se&scale=H0");
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        Assert.AreEqual((KeyUserId, "se", "H0"), _source.LastLayoutsQuery);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var layout = json.RootElement.EnumerateArray().Single();
+        Assert.AreEqual((FakePublicApiSource.LayoutId, "2026-11-20", true), (layout.GetProperty("id").GetInt32(), layout.GetProperty("startDate").GetString(), layout.GetProperty("isOpenForRegistration").GetBoolean()));
+    }
+
+    [TestMethod]
+    public async Task TheModulesOfALayoutHaveTheirFilesAsJson()
+    {
+        var response = await GetAsync($"/api/layouts/{FakePublicApiSource.LayoutId}/modules");
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var module = json.RootElement.GetProperty("modules").EnumerateArray().Single();
+        Assert.AreEqual("tellurian-drawing", module.GetProperty("file").GetProperty("format").GetString());
+        Assert.AreEqual("Norrland", module.GetProperty("regions")[0].GetProperty("name").GetString());
+        Assert.AreEqual(HttpStatusCode.NotFound, (await GetAsync("/api/layouts/99/modules")).StatusCode);
+    }
+
     private const string ModuleDrawingUrl = "/api/modules/5/drawing";
     private static readonly byte[] ModuleDrawingFile = Encoding.UTF8.GetBytes("""{ "format": "tellurian-drawing", "kind": "Module" }""");
 
     [TestMethod]
+    [DataRow("/api/layouts")]
+    [DataRow("/api/layouts/8/modules")]
     [DataRow("/api/modules/owners")]
     [DataRow("/api/modules")]
     [DataRow("/api/modules/5/autodraw")]
@@ -574,6 +601,8 @@ public sealed class PublicApiEndpointsTests
 
     [TestMethod]
     [DataRow("POST", ModuleDrawingUrl)]
+    [DataRow("GET", "/api/layouts")]
+    [DataRow("GET", "/api/layouts/8/modules")]
     [DataRow("GET", "/api/modules")]
     [DataRow("GET", "/api/modules/5/autodraw")]
     public async Task ModuleDrawMayCallTheModuleEndpoints(string method, string url)
@@ -670,6 +699,25 @@ public sealed class PublicApiEndpointsTests
             LastModulesQuery = (principal.UserId(), personId, groupId);
             return Task.FromResult<IReadOnlyList<ModuleForDrawing>>(
                 [new(5, "Tellby", null, "H0", "FREMO/H0-RE", 1, 1000, 500, 1000, null, null, 2, false, false, false, false, false, false, false, true)]);
+        }
+
+        public (int UserId, string? Country, string? Scale)? LastLayoutsQuery { get; private set; }
+        public const int LayoutId = 8;
+        public static readonly LayoutForDrawing Layout = new(LayoutId, 10, "Autumn meeting", "RE", "Epoch IV", "Borås", "Hall", null, "SE",
+            new DateOnly(2026, 11, 20), new DateOnly(2026, 11, 22), "FREMO/H0-RE", Guid.Empty, "H0", 1970, 1980, true, new DateOnly(2026, 11, 1), 1, 0);
+
+        public Task<IReadOnlyList<LayoutForDrawing>> LayoutsForDrawingAsync(ClaimsPrincipal principal, string? country, string? scale)
+        {
+            WasCalled = true;
+            LastLayoutsQuery = (principal.UserId(), country, scale);
+            return Task.FromResult<IReadOnlyList<LayoutForDrawing>>([Layout]);
+        }
+
+        public Task<LayoutModulesForDrawing?> LayoutModulesForDrawingAsync(ClaimsPrincipal principal, int layoutId)
+        {
+            WasCalled = true;
+            var file = JsonSerializer.Deserialize<JsonElement>("""{ "format": "tellurian-drawing", "kind": "Module" }""");
+            return Task.FromResult(layoutId == LayoutId ? new LayoutModulesForDrawing(Layout, [new(5, true, file, null, [new(3, "Norrland", "SE", "#ffff00")])]) : null);
         }
 
         public Task<(ModuleApiStatus Status, string? Json)> AutoDrawParametersAsync(ClaimsPrincipal principal, int moduleId)

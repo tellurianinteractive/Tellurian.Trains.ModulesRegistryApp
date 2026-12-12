@@ -29,9 +29,13 @@ public interface IPublicApiSource
     Task<(ModuleApiStatus Status, byte[]? Content, string? FileName)> SkpDrawingAsync(ClaimsPrincipal principal, int moduleId);
     /// <summary>Saves the drawing of an existing module from Module Draw, for the API key's user.</summary>
     Task<ModuleDrawingUpload> SaveModuleDrawingAsync(ClaimsPrincipal principal, int moduleId, byte[] content);
+    /// <summary>The layouts with registered modules to plan in Module Draw, limited to a country and a scale when given.</summary>
+    Task<IReadOnlyList<LayoutForDrawing>> LayoutsForDrawingAsync(ClaimsPrincipal principal, string? country, string? scale);
+    /// <summary>All modules registered for a layout, with their module files; null when there is no such layout to plan.</summary>
+    Task<LayoutModulesForDrawing?> LayoutModulesForDrawingAsync(ClaimsPrincipal principal, int layoutId);
 }
 
-internal sealed class PublicApiSource(CargoService cargoService, ILanguageService languageService, MeetingService meetingService, ModuleCatalogueService catalogueService, DocumentService documentService, ModuleForDrawingService moduleForDrawingService) : IPublicApiSource
+internal sealed class PublicApiSource(CargoService cargoService, ILanguageService languageService, MeetingService meetingService, ModuleCatalogueService catalogueService, DocumentService documentService, ModuleForDrawingService moduleForDrawingService, LayoutForDrawingService layoutForDrawingService) : IPublicApiSource
 {
     public Task<IEnumerable<CargoType>> CargoTypesAsync() => cargoService.CargoTypesAsync();
 
@@ -63,4 +67,10 @@ internal sealed class PublicApiSource(CargoService cargoService, ILanguageServic
 
     public Task<ModuleDrawingUpload> SaveModuleDrawingAsync(ClaimsPrincipal principal, int moduleId, byte[] content) =>
         documentService.SaveModuleDrawingAsync(principal, moduleId, content);
+
+    public Task<IReadOnlyList<LayoutForDrawing>> LayoutsForDrawingAsync(ClaimsPrincipal principal, string? country, string? scale) =>
+        layoutForDrawingService.LayoutsAsync(principal, country, scale);
+
+    public Task<LayoutModulesForDrawing?> LayoutModulesForDrawingAsync(ClaimsPrincipal principal, int layoutId) =>
+        layoutForDrawingService.ModulesAsync(principal, layoutId);
 }

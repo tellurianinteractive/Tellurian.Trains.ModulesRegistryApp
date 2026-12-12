@@ -168,6 +168,7 @@ builder.Services.AddScoped<ModuleEndProfileService>();
 builder.Services.AddScoped<ModuleStandardService>();
 builder.Services.AddScoped<ModuleStandardSummaryService>();
 builder.Services.AddScoped<ModuleSummaryService>();
+builder.Services.AddScoped<LayoutForDrawingService>();
 builder.Services.AddScoped<ModuleForDrawingService>();
 builder.Services.AddScoped<ModuleDrawingCreationService>();
 builder.Services.AddScoped<OperatingDayService>();

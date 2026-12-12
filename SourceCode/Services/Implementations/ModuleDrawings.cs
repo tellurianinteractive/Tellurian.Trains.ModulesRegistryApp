@@ -2,8 +2,10 @@ using System.Text;
 using Tellurian.Trains.Models.Drawings.Json;
 using Tellurian.Trains.Models.Layouts;
 using Tellurian.Trains.Models.Layouts.Json;
+using DrawnModule = Tellurian.Trains.Models.Drawings.Module;
 using ModuleRegistryData = Tellurian.Trains.Models.Drawings.ModuleRegistryData;
 using ModuleRegistryDataWriting = Tellurian.Trains.Models.Drawings.ModuleRegistryDataWriting;
+using Station = ModulesRegistry.Data.Station;
 
 namespace ModulesRegistry.Services.Implementations;
 
@@ -98,6 +100,11 @@ public static class ModuleDrawings
     /// states are the Registry's. The drawing's geometry and what comes from it are never changed. The content as stored, when it
     /// can't be read.
     /// </summary>
+    /// <param name="content">The module file.</param>
+    /// <param name="module">
+    /// The module in the Registry. When it is its station's primary module, loaded with the station and its tracks, they are written too
+    /// (<see cref="StationExtensionsForDrawings"/>, 2026-12-12).
+    /// </param>
     /// <remarks>
     /// Left as the drawing has it, until the apps agree: the standard, which the drawing embeds with more than the Registry's id
     /// gives (Schedules, Documentation/CrossAppReview.md 3).
@@ -107,7 +114,41 @@ public static class ModuleDrawings
         ArgumentNullException.ThrowIfNull(module);
         var result = new ModuleImporter().Import(Text(content));
         if (result.IsFailure) return content;
-        var file = result.Item;
+        var station = module.Station is { } own && own.PrimaryModuleId == module.Id ? own : null;
+        return Encoding.UTF8.GetBytes(WithRegistryData(result.Item, module, station));
+    }
+
+    /// <summary>
+    /// The module file of a module registered for a layout, as <see cref="WithRegistryData(byte[], Module)"/> gives it, but with the
+    /// station it has there, <paramref name="station"/>, called what it is called in the layout. A module without a drawing, or with
+    /// one that can't be read, gives a module file without a drawing: the module with its station and tracks only. Its standard must
+    /// be loaded, with the scale.
+    /// </summary>
+    /// <returns>The text of the module file, and whether it has a drawing.</returns>
+    internal static (string File, bool HasDrawing) InLayout(byte[]? content, Module module, LayoutStation? station)
+    {
+        ArgumentNullException.ThrowIfNull(module);
+        var file = new ModuleFileContent { Module = WithoutDrawing(module) };
+        if (content is not null && new ModuleImporter().Import(Text(content)) is { IsSuccess: true } result) file = result.Item;
+        return (WithRegistryData(file, module, station?.Station, station), file.Module.HasDrawing);
+    }
+
+    private static DrawnModule WithoutDrawing(Module module) => new()
+    {
+        Name = module.FullName,
+        Standard = new()
+        {
+            Id = CatalogueIds.Standard(module.Standard.Id),
+            ShortName = module.Standard.ShortName,
+            Scale = new() { ShortName = module.Standard.Scale.ShortName, Denominator = module.Standard.Scale.Denominator },
+        },
+        NumberOfThroughTracks = module.NumberOfThroughTracks,
+        IsTurntable = module.IsTurntable,
+        IsSignalModule = module.IsSignalModule,
+    };
+
+    private static string WithRegistryData(ModuleFileContent file, Module module, Station? station, LayoutStation? inLayout = null)
+    {
         var prefix = module.OwnerPrefix();
         var ownerNames = OwnerNames(module);
         if (SharedData(file) is { } shared)
@@ -140,7 +181,25 @@ public static class ModuleDrawings
             file.Module.HasFremoDesignation = module.HasFremoDesignation();
         }
         file.Module.ExternalReferences = ExternalReferences.WithModuleRegistryId(file.Module.ExternalReferences, ExternalReferences.ModuleId, module.Id);
-        return Encoding.UTF8.GetBytes(new ModuleExporter().Write(file, ExportOptions.Default));
+        station?.WriteTo(file.Module, CountryCode(module, station, inLayout), inLayout);
+        return new ModuleExporter().Write(file, ExportOptions.Default);
+    }
+
+    /// <summary>The station's country: in the layout, else of its region, else of the module's principal owner, as far as they are loaded.</summary>
+    private static string? CountryCode(Module module, Station station, LayoutStation? inLayout) =>
+        (inLayout?.OtherCountry ?? station.Region?.Country ?? module.PrincipalOwner() switch
+        {
+            { Person: { } person } => person.Country,
+            { Group: { } group } => group.Country,
+            _ => null,
+        })?.IsoCode.OrNullIfEmpty;
+
+    /// <summary>The station takes its tracks from the module file (<see cref="StationExtensionsForDrawings"/>); nothing when it can't be read.</summary>
+    public static void TakeTracks(byte[] content, Station station)
+    {
+        ArgumentNullException.ThrowIfNull(station);
+        var result = new ModuleImporter().Import(Text(content));
+        if (result.IsSuccess) station.TakeTracksFrom(result.Item.Module);
     }
 
     /// <summary>The owner's prefix as the module file has it; null when it has none or can't be read.</summary>
