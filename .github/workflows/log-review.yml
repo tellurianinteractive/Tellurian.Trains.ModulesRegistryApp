@@ -44,11 +44,11 @@ jobs:
       has-output: ${{ steps.package.outputs.has-output }}
       has-patch: ${{ steps.package.outputs.has-patch }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: azure/login@v3
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -106,7 +106,7 @@ jobs:
           [ -n "$(ls -A "$out")" ] && echo "has-output=true" >> "$GITHUB_OUTPUT" || echo "Nothing to report."
           [ -f "$out/changes.patch" ] && echo "has-patch=true" >> "$GITHUB_OUTPUT" || true
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.package.outputs.has-output == 'true'
         with:
           name: review-output
@@ -123,11 +123,11 @@ jobs:
     outputs:
       passed: ${{ steps.test.outcome == 'success' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: review-output
           path: ${{ runner.temp }}/review-output
@@ -135,7 +135,7 @@ jobs:
       - name: Apply the change
         run: git apply --index "$RUNNER_TEMP/review-output/changes.patch"
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 11.0.x
 
@@ -165,13 +165,13 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The runner context isn't available in a job's env.
       - name: Output folder
         run: echo "OUT=$RUNNER_TEMP/review-output" >> "$GITHUB_ENV"
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.review.outputs.has-output == 'true'
         with:
           name: review-output

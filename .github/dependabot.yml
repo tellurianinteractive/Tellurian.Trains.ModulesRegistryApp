@@ -1,0 +1,14 @@
+# Keeps the GitHub Actions in the workflows up to date. They are pinned to commits; Dependabot updates the commit
+# and its version comment together, in one pull request a week for all actions. A new version waits a week before
+# it is proposed, so a compromised release is likely to be found and withdrawn first.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]

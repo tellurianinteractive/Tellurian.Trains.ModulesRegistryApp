@@ -49,9 +49,9 @@ jobs:
           --health-timeout 5s
           --health-retries 12
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 11.0.x
 
@@ -127,7 +127,7 @@ jobs:
           head -n 1 publish/Content/Markdown/TermsOfUse.md | grep -q '<!-- LastModified: ' \
             || { echo "::error::TermsOfUse.md has no LastModified line; deploying would move its date."; exit 1; }
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.version.outputs.deploy == 'true'
         with:
           name: app
@@ -148,14 +148,14 @@ jobs:
     env:
       VERSION: ${{ needs.build.outputs.version }}
     steps:
-      - uses: actions/checkout@v7 # For RELEASENOTES.md.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1; For RELEASENOTES.md.
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: app
           path: publish
 
-      - uses: azure/login@v3
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
@@ -164,7 +164,7 @@ jobs:
       # The App Service runs from the package (app setting WEBSITE_RUN_FROM_PACKAGE=1, since 2026-12-06): the zip is mounted
       # read-only as wwwroot when the app restarts, so only a complete version ever runs. (Files replaced in place under the
       # running app gave HTTP 500 for minutes.) Azure shows its own page while the app restarts.
-      - uses: azure/webapps-deploy@v3
+      - uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3.0.8
         with:
           app-name: ModuleRegistry
           package: publish
