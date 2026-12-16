@@ -39,6 +39,14 @@ else
                 </div>
             </div>
         }
+        @if (Data.HasCurve)
+        {
+            @* Not stored: the drawing keeps the sides it is drawn with. *@
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="straight-sides" name="StraightSides" value="true" checked="@StraightSides" />
+                <label class="form-check-label" for="straight-sides">@Localizer["StraightCurveSides"]</label>
+            </div>
+        }
         <AppButton Label="CreateDrawing" IsSubmit="true" IconName="@FontAwesome.Drawing" AlwaysShowLabel="true" />
     </form>
     @if (Result is { IsSaved: false })
@@ -64,6 +72,8 @@ else
     [SupplyParameterFromQuery(Name = BackHrefExtensions.QueryName)] private string? Back { get; set; }
     /// <summary>The end profile chosen for each end, in the order of the ends.</summary>
     [SupplyParameterFromForm(FormName = "create-drawing")] private string[]? EndProfileIds { get; set; }
+    /// <summary>Whether a curve is drawn with straight long sides instead of sides that follow it.</summary>
+    [SupplyParameterFromForm(FormName = "create-drawing")] private bool StraightSides { get; set; }
 
     ModuleDrawingCreationData? Data;
     ModuleDrawingCreationResult? Result;
@@ -76,7 +86,7 @@ else
     async Task CreateAsync()
     {
         var principal = await AuthenticationStateTask.GetClaimsPrincipalAsync();
-        Result = await CreationService.CreateAsync(principal, Id, [.. (EndProfileIds ?? []).Select(id => int.TryParse(id, out var value) ? value : (int?)null)]);
+        Result = await CreationService.CreateAsync(principal, Id, [.. (EndProfileIds ?? []).Select(id => int.TryParse(id, out var value) ? value : (int?)null)], StraightSides);
         if (!Result.IsSaved) return;
         HttpContext.SetFlashMessage("Saved", FlashMessageLevel.Success);
         Navigator.NavigateTo(BackHref);

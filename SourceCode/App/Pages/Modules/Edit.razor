@@ -87,7 +87,7 @@
     <Buttons>
         @if (Existing is not null)
         {
-            <AppButton Label="View" Href="@($"Modules/{Existing.Id}/View")" IconName="@FontAwesome.View" />
+            <AppButton Label="View" Href="@ViewHref" IconName="@FontAwesome.View" />
         }
         @if (Existing?.StationId is int stationId)
         {
@@ -191,6 +191,11 @@
     // The page's own address keeps where back is, also after saving and uploading.
     string EditHref(int moduleId) => $"Modules/{moduleId}/Edit/{OwnerSuffix}".WithBack(Back.AsLocalHref);
     string SelfHref => EditHref(Id);
+
+    // Opened from the module view, back to it; otherwise the view goes back to where this page does.
+    string ViewHref =>
+        Back.AsLocalHref is string back && back.StartsWith($"Modules/{Id}/View", StringComparison.OrdinalIgnoreCase) ? back :
+        $"Modules/{Id}/View".WithBack(Back.AsLocalHref);
 
     string StationMakeLink =>
         OwnershipRef.IsGroup ? $"Stations/Create/{Id}/GroupOwned/{OwnershipRef.GroupId}" :

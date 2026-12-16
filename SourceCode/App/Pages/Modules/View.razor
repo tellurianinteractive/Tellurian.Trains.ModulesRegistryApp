@@ -29,7 +29,7 @@ else
         }
         @if (Module.ModuleDrawingId.HasValue)
         {
-            <AppButton Label="ModuleDrawing" Href="@($"Modules/{Module.Id}/Drawing")" IconName="@FontAwesome.Drawing" AlwaysShowLabel="true" />
+            <AppButton Label="ModuleDrawing" Href="@($"Modules/{Module.Id}/Drawing".WithBack(SelfHref))" IconName="@FontAwesome.Drawing" AlwaysShowLabel="true" />
         }
         @if (MayEdit)
         {
@@ -132,7 +132,11 @@ else
 }
 
 @code {
-    const string BackHref = "Modules/Index";
+    /// <summary>The page the module was opened from (a modules list or the module form); only an address within the app.</summary>
+    [SupplyParameterFromQuery(Name = BackHrefExtensions.QueryName)] private string? Back { get; set; }
+    string BackHref => Back.AsLocalHref ?? "Modules/Index";
+    // The page's own address keeps where back is, for the pages opened from here.
+    string SelfHref => $"Modules/{Id}/View".WithBack(Back.AsLocalHref);
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
     [Parameter] public int Id { get; set; }
 
@@ -167,7 +171,7 @@ else
     string Text(string key) => Localizer[key].Value.TrimEnd('?', ' ');
 
     string EditHref =>
-        Module.IsGroupOwned() ? $"Modules/{Module!.Id}/Edit/GroupOwned/{Module.OwningGroupId()}".WithBack($"Modules/{Module.Id}/View") :
-        Module.IsPersonOwned() ? $"Modules/{Module!.Id}/Edit/PersonOwned/{Module.OwningPersonsIds()[0]}".WithBack($"Modules/{Module.Id}/View") :
+        Module.IsGroupOwned() ? $"Modules/{Module!.Id}/Edit/GroupOwned/{Module.OwningGroupId()}".WithBack(SelfHref) :
+        Module.IsPersonOwned() ? $"Modules/{Module!.Id}/Edit/PersonOwned/{Module.OwningPersonsIds()[0]}".WithBack(SelfHref) :
         string.Empty;
 }

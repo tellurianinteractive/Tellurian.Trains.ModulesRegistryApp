@@ -56,7 +56,7 @@ Du kannst steuern, wer die Daten Deiner Module und Bahnhöfe sehen kann:
 #### Zeichnungen
 Unter **Dokumente hochladen** auf der Bearbeitungsseite des Moduls kannst Du Zeichnungen des Moduls hinzufügen:
 - **Modulzeichnung** ist eine Zeichnung aus einer Zeichen-App, siehe [Werkzeug](/Tools). Wenn das Modul keine hat, erstellt **Zeichnung erstellen** eine aus den Maßen des Moduls,
-mit den Endprofilen, die Du wählst. Du kannst sie danach in der Zeichen-App ändern.
+mit den Endprofilen, die Du wählst. Ein Kurvenmodul kann gerade Längsseiten bekommen. Du kannst sie danach in der Zeichen-App ändern.
 - **Zeichnung** ist eine Zeichnung im DWG-Format. Benutzer mit besonderer Berechtigung können auch eine im SketchUp-Format hochladen.
 
 #### Ausfahrten und Richtungen

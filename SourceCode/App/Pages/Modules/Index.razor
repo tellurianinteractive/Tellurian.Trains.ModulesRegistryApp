@@ -49,7 +49,7 @@
         </TemplateColumn>
         <TemplateColumn Context="module">
             <span>
-                <ModuleDrawingLink Module="module" />
+                <ModuleDrawingLink Module="module" Back="@SelfHref" />
                 <DocumentLink DocumentId="module.PdfDocumentationId" FileExtension="pdf" />
                 <DocumentLink DocumentId="module.DwgDrawingId" FileExtension="dwg" />
                 <DocumentLink DocumentId="module.SkpDrawingId" FileExtension="skp" />
@@ -68,7 +68,7 @@
             </HeaderTemplate>
             <ChildContent>
                 @* The view buttons have the symbols of the corresponding edit buttons; the colour tells view from edit. *@
-                <AppButton Label="View" IconName="@FontAwesome.Module" Href="@($"Modules/{module.Id}/View")" />
+                <AppButton Label="View" IconName="@FontAwesome.Module" Href="@($"Modules/{module.Id}/View".WithBack(SelfHref))" />
                 @if (module.IsPrimaryStationModule())
                 {
                     <AppButton Label="View" IconName="@FontAwesome.Station" Href="@($"Stations/{module.StationId}/View")" />

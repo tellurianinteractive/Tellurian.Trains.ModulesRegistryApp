@@ -3,6 +3,7 @@ using Tellurian.Trains.Drawing.Model.AutoDraw;
 using Tellurian.Trains.Models.Drawings.Json;
 using Tellurian.Trains.Models.Layouts;
 using AutoDrawExit = Tellurian.Trains.Models.Drawings.AutoDrawExit;
+using CurveSides = Tellurian.Trains.Models.Drawings.CurveSides;
 using ExportOptions = Tellurian.Trains.Models.Layouts.ExportOptions;
 
 namespace ModulesRegistry.Services.Implementations;
@@ -31,10 +32,11 @@ public sealed class ModuleDrawingCreationService(IDbContextFactory<ModulesDbCont
 
     /// <summary>
     /// Draws the module <paramref name="moduleId"/> with the end profiles <paramref name="endProfileIds"/>, one per end in the order
-    /// <see cref="GetAsync"/> gives them, and saves the drawing. Not saved, with the resource key of why and auto-draw's notes, when
-    /// an end has no end profile or the module can't be drawn whole from its measures.
+    /// <see cref="GetAsync"/> gives them, and saves the drawing. A curve gets straight long sides with <paramref name="hasStraightSides"/>,
+    /// otherwise sides that follow it. Not saved, with the resource key of why and auto-draw's notes, when an end has no end profile
+    /// or the module can't be drawn whole from its measures.
     /// </summary>
-    public async Task<ModuleDrawingCreationResult> CreateAsync(ClaimsPrincipal? principal, int moduleId, IReadOnlyList<int?> endProfileIds)
+    public async Task<ModuleDrawingCreationResult> CreateAsync(ClaimsPrincipal? principal, int moduleId, IReadOnlyList<int?> endProfileIds, bool hasStraightSides = false)
     {
         ArgumentNullException.ThrowIfNull(endProfileIds);
         using var dbContext = await factory.CreateDbContextAsync();
@@ -49,6 +51,7 @@ public sealed class ModuleDrawingCreationService(IDbContextFactory<ModulesDbCont
         var parameters = ModuleForDrawingService.Parameters(module) with
         {
             Exits = [.. ends.Select((end, i) => Exit(end.Label, choices.Single(c => c.Id == endProfileIds[i])))],
+            CurveSides = hasStraightSides && HasCurve(module) ? CurveSides.Straight : CurveSides.Curved,
         };
         var catalogue = await catalogueService.CatalogueAsync();
         var drawing = ModuleAutoDraw.Create(parameters, catalogue);
@@ -109,6 +112,9 @@ public sealed class ModuleDrawingCreationService(IDbContextFactory<ModulesDbCont
         return (fitting.FirstOrDefault(c => c.IsDefault) ?? (fitting.Count == 1 ? fitting[0] : null))?.Id;
     }
 
+    /// <summary>Whether the module turns, so its long sides can be drawn straight (<see cref="CurveSides.Straight"/>).</summary>
+    internal static bool HasCurve(Module module) => module.Angle is not null and not 0;
+
     private static AutoDrawExit Exit(string label, ModuleDrawingEndProfileChoice endProfile) => new()
     {
         Label = label,
@@ -130,7 +136,11 @@ public sealed record ModuleDrawingEnd(string Label, int? EndProfileId);
 public sealed record ModuleDrawingEndProfileChoice(int Id, string Designation, bool IsOfStandard, int? NumberOfTracks, bool IsDefault);
 
 /// <summary>What a module's drawing is created from (<see cref="ModuleDrawingCreationService.GetAsync"/>).</summary>
-public sealed record ModuleDrawingCreationData(Module Module, IReadOnlyList<ModuleDrawingEnd> Ends, IReadOnlyList<ModuleDrawingEndProfileChoice> EndProfiles);
+public sealed record ModuleDrawingCreationData(Module Module, IReadOnlyList<ModuleDrawingEnd> Ends, IReadOnlyList<ModuleDrawingEndProfileChoice> EndProfiles)
+{
+    /// <summary>Whether the module has a curve, whose long sides can be drawn straight.</summary>
+    public bool HasCurve => ModuleDrawingCreationService.HasCurve(Module);
+}
 
 /// <summary>How creating a module's drawing went, with auto-draw's notes (<see cref="ModuleDrawingCreationService.CreateAsync"/>).</summary>
 public sealed record ModuleDrawingCreationResult(bool IsSaved, string? MessageKey, IReadOnlyList<string> Notes);
