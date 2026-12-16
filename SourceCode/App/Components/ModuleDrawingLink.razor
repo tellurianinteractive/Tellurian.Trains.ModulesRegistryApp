@@ -3,9 +3,11 @@
 
 @if (Module?.ModuleDrawingId is not null)
 {
-    <a href="@($"Modules/{Module.Id}/Drawing")" title="@Localizer["ModuleDrawing"]"><img src="images/moduledraw.svg" class="icon" alt="@Localizer["ModuleDrawing"]" /></a>
+    <a href="@($"Modules/{Module.Id}/Drawing".WithBack(Back))" title="@Localizer["ModuleDrawing"]"><img src="images/moduledraw.svg" class="icon" alt="@Localizer["ModuleDrawing"]" /></a>
 }
 
 @code {
     [Parameter] public Module? Module { get; set; }
+    /// <summary>The page with the link, where the drawing page's back arrow goes; without it, to the module view.</summary>
+    [Parameter] public string? Back { get; set; }
 }

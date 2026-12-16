@@ -1,6 +1,10 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.22
+Released 2026-12-16
+- The back arrow of a module and its drawing goes back to the page they were opened from.
+- *Create drawing* can draw a curved module with straight long sides.
 ## Release 2.1.21
 Released 2026-12-12
 - The user settings are divided into three tabs: *Personal*, *Group memberships* and *Rights, API and MCP*. Your rights are now shown there.

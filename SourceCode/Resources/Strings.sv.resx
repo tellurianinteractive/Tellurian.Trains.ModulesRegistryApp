@@ -3393,6 +3393,9 @@
   <data name="CreateDrawingInfo" xml:space="preserve">
     <value>Ritningen görs av modulens mått i Modulregistret, med de ändprofiler du väljer. Den kan sedan ändras i Module Draw.</value>
   </data>
+  <data name="StraightCurveSides" xml:space="preserve">
+    <value>Raka långsidor på kurvan</value>
+  </data>
   <data name="ModuleHasDrawing" xml:space="preserve">
     <value>Modulen har redan en ritning.</value>
   </data>

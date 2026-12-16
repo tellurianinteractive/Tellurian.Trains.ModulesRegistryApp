@@ -56,7 +56,7 @@ Du kan styra vem som kan se uppgifterna om dina moduler och stationer:
 #### Ritningar
 Under **Ladda upp dokument** på modulens redigeringssida kan du lägga till ritningar av modulen:
 - **Modulritning** är en ritning från en ritapp, se [Verktyg](/Tools). Om modulen inte har någon gör **Skapa ritning** en av modulens mått,
-med de ändprofiler du väljer. Du kan ändra den i ritappen efteråt.
+med de ändprofiler du väljer. En kurvmodul kan få raka långsidor. Du kan ändra den i ritappen efteråt.
 - **Ritning** är en ritning i DWG-format. Användare med särskild behörighet kan också ladda upp en i SketchUp-format.
 
 #### Utfarter och riktningar

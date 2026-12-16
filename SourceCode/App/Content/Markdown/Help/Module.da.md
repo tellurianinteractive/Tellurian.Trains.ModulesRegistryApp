@@ -56,7 +56,7 @@ Du kan styre, hvem der kan se data om dine moduler og stationer:
 #### Tegninger
 Under **Upload dokumenter** på modulets redigeringsside kan du tilføje tegninger af modulet:
 - **Modultegning** er en tegning fra en tegneapp, se [Værktøjer](/Tools). Hvis modulet ikke har en, laver **Opret tegning** en ud fra modulets mål,
-med de endeprofiler du vælger. Du kan ændre den i tegneappen bagefter.
+med de endeprofiler du vælger. Et kurvemodul kan få lige langsider. Du kan ændre den i tegneappen bagefter.
 - **Tegning** er en tegning i DWG-format. Brugere med særlig adgang kan også uploade en i SketchUp-format.
 
 #### Udkørsler og retninger

@@ -6,6 +6,10 @@
 
 <form id="show-measures-form" method="get" data-auto-submit data-enhance class="noprint">
     <input type="hidden" name="@MeasuresName" value="false" />
+    @if (Back is not null)
+    {
+        <input type="hidden" name="@BackHrefExtensions.QueryName" value="@Back" />
+    }
     <div class="form-check">
         <input class="form-check-input" type="checkbox" id="show-measures" name="@ShowName" value="true" checked="@IsShown" />
         <label class="form-check-label" for="show-measures">@Localizer["ShowMeasures"]</label>
@@ -22,6 +26,9 @@
 
     /// <summary>Whether the measures are shown now.</summary>
     [Parameter, EditorRequired] public bool IsShown { get; set; }
+
+    /// <summary>The page's <c>?back=</c>, kept in the address when the form is sent.</summary>
+    [Parameter] public string? Back { get; set; }
 
     /// <summary>Whether the address asks for the measures: yes, unless it says no.</summary>
     public static bool AreMeasuresShown(bool? measures, bool? show) => show ?? measures ?? true;

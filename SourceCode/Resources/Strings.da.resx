@@ -3393,6 +3393,9 @@
   <data name="CreateDrawingInfo" xml:space="preserve">
     <value>Tegningen laves ud fra modulets mål i modulregistret, med de endeprofiler du vælger. Den kan bagefter ændres i Module Draw.</value>
   </data>
+  <data name="StraightCurveSides" xml:space="preserve">
+    <value>Lige langsider på kurven</value>
+  </data>
   <data name="ModuleHasDrawing" xml:space="preserve">
     <value>Modulet har allerede en tegning.</value>
   </data>

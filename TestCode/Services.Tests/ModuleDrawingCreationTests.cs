@@ -5,7 +5,9 @@ using ModulesRegistry.Services.Implementations;
 using System.Security.Claims;
 using System.Text;
 using Tellurian.Trains.Models.Drawings.Json;
+using CurveSides = Tellurian.Trains.Models.Drawings.CurveSides;
 using DrawnModule = Tellurian.Trains.Models.Drawings.Module;
+using LineStep = Tellurian.Trains.Models.Drawings.LineStep;
 using ExternalReferences = Tellurian.Trains.Models.Layouts.ExternalReferences;
 using Module = ModulesRegistry.Data.Module;
 
@@ -20,7 +22,7 @@ public sealed class ModuleDrawingCreationTests
 {
     private const int Sweden = 1, H0 = 1, Fremo = 1;
     private const int OwnerId = 10, OtherId = 11;
-    private const int Straight = 1, Unmeasured = 2;
+    private const int Straight = 1, Unmeasured = 2, Curved = 3;
     private const int SingleTrack = 1;
     private SqliteDbContextFactory _factory = null!;
 
@@ -53,7 +55,8 @@ public sealed class ModuleDrawingCreationTests
         await _factory.SeedAsync(new ModuleEndProfile { Id = SingleTrack, ScaleId = H0, Designation = "FREMO/1A00", ModuleStandardId = Fremo, DrawingId = 5, WidthMillimeter = 500, NumberOfTracks = 1, IsDefault = true });
         await _factory.SeedAsync(
             new Module { Id = Straight, FullName = "Rakt", ScaleId = H0, StandardId = Fremo, Straight = 900, Length = 900, Width = 500, NumberOfThroughTracks = 1, ModuleOwnerships = [new ModuleOwnership { PersonId = OwnerId, OwnedShare = 1 }] },
-            new Module { Id = Unmeasured, FullName = "Okänd", ScaleId = H0, StandardId = Fremo, NumberOfThroughTracks = 1, ModuleOwnerships = [new ModuleOwnership { PersonId = OwnerId, OwnedShare = 1 }] });
+            new Module { Id = Unmeasured, FullName = "Okänd", ScaleId = H0, StandardId = Fremo, NumberOfThroughTracks = 1, ModuleOwnerships = [new ModuleOwnership { PersonId = OwnerId, OwnedShare = 1 }] },
+            new Module { Id = Curved, FullName = "Kurva", ScaleId = H0, StandardId = Fremo, Radius = 2000, Angle = 15, Width = 500, NumberOfThroughTracks = 1, ModuleOwnerships = [new ModuleOwnership { PersonId = OwnerId, OwnedShare = 1 }] });
     }
 
     [TestCleanup]
@@ -133,5 +136,34 @@ public sealed class ModuleDrawingCreationTests
         Assert.AreEqual("ModuleDrawingNotCreated", result.MessageKey);
         Assert.IsNotEmpty(result.Notes);
         Assert.IsNull((await _factory.FindAsync<Module>(Unmeasured))!.ModuleDrawingId);
+    }
+
+    [TestMethod]
+    public async Task OnlyACurveCanHaveStraightSides()
+    {
+        Assert.IsTrue((await Service.GetAsync(Owner, Curved))!.HasCurve);
+        Assert.IsFalse((await Service.GetAsync(Owner, Straight))!.HasCurve);
+    }
+
+    [TestMethod]
+    public async Task ACurveIsDrawnWithStraightSidesWhenChosen()
+    {
+        var result = await Service.CreateAsync(Owner, Curved, [SingleTrack, SingleTrack], hasStraightSides: true);
+
+        Assert.IsTrue(result.IsSaved, $"{result.MessageKey}: {string.Join(" ", result.Notes)}");
+        var drawn = Read((await _factory.FindAsync<Document>((await _factory.FindAsync<Module>(Curved))!.ModuleDrawingId!.Value))!.Content);
+        Assert.AreEqual(CurveSides.Straight, drawn.Drawing.AutoDraw!.Parameters!.CurveSides);
+        Assert.IsTrue(drawn.Drawing.Sides.All(side => side.Path.Steps.All(step => step is LineStep)));
+    }
+
+    [TestMethod]
+    public async Task ACurveIsDrawnWithSidesThatFollowItByDefault()
+    {
+        var result = await Service.CreateAsync(Owner, Curved, [SingleTrack, SingleTrack]);
+
+        Assert.IsTrue(result.IsSaved, $"{result.MessageKey}: {string.Join(" ", result.Notes)}");
+        var drawn = Read((await _factory.FindAsync<Document>((await _factory.FindAsync<Module>(Curved))!.ModuleDrawingId!.Value))!.Content);
+        Assert.AreEqual(CurveSides.Curved, drawn.Drawing.AutoDraw!.Parameters!.CurveSides);
+        Assert.IsFalse(drawn.Drawing.Sides.All(side => side.Path.Steps.All(step => step is LineStep)));
     }
 }

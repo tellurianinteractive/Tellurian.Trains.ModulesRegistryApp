@@ -3393,6 +3393,9 @@
   <data name="CreateDrawingInfo" xml:space="preserve">
     <value>Die Zeichnung wird aus den Maßen des Moduls im Modulregister erstellt, mit den Endprofilen, die Sie wählen. Sie kann danach in Module Draw geändert werden.</value>
   </data>
+  <data name="StraightCurveSides" xml:space="preserve">
+    <value>Gerade Längsseiten an der Kurve</value>
+  </data>
   <data name="ModuleHasDrawing" xml:space="preserve">
     <value>Das Modul hat bereits eine Zeichnung.</value>
   </data>
