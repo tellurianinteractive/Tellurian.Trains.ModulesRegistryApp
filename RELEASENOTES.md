@@ -1,6 +1,10 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.23
+Released 2026-12-19
+- Global administrators can see who added, changed or deleted what on the new page *Change log*, linked from *Administration*.
+- AI assistants can add a cargo type with a name similar to an existing one, unless the names are similar in every language or the same in one.
 ## Release 2.1.22
 Released 2026-12-16
 - The back arrow of a module and its drawing goes back to the page they were opened from.

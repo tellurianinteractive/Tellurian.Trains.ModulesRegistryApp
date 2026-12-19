@@ -1,6 +1,7 @@
 using System.Data.Common;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Logging;
 
 namespace ModulesRegistry.Data.Resilience;
 
@@ -20,9 +21,10 @@ namespace ModulesRegistry.Data.Resilience;
 /// which the built-in list leaves out because a timed-out <em>command</em> isn't always safe to repeat. With the default
 /// connect timeout of 15 seconds, all <see cref="NumberOfTries"/> attempts take at most about a minute; then the failure
 /// goes on to the caller, and the user is told that the database didn't answer (<see cref="DatabaseUnavailable"/>).
+/// Each retry is logged as a warning (<see cref="ConnectionRetryLog"/>).
 /// </para>
 /// </remarks>
-public sealed class ConnectionRetryInterceptor : DbConnectionInterceptor
+public sealed class ConnectionRetryInterceptor(ILogger<ConnectionRetryInterceptor> logger) : DbConnectionInterceptor
 {
     /// <summary>Attempts to open a connection, the first one included.</summary>
     public const int NumberOfTries = 4;
@@ -41,7 +43,15 @@ public sealed class ConnectionRetryInterceptor : DbConnectionInterceptor
     public override DbConnection ConnectionCreated(ConnectionCreatedEventData eventData, DbConnection result)
     {
         // A provider of its own for each connection: a provider keeps the state of the retries it is doing.
-        if (result is SqlConnection connection) connection.RetryLogicProvider = SqlConfigurableRetryFactory.CreateExponentialRetryProvider(Options);
+        if (result is SqlConnection connection)
+        {
+            var provider = SqlConfigurableRetryFactory.CreateExponentialRetryProvider(Options);
+            provider.Retrying += LogRetry;
+            connection.RetryLogicProvider = provider;
+        }
         return result;
     }
+
+    private void LogRetry(object? sender, SqlRetryingEventArgs e) =>
+        logger.ConnectionRetried((e.Exceptions.LastOrDefault() as SqlException)?.Number, e.RetryCount, NumberOfTries - 1, (long)e.Delay.TotalMilliseconds);
 }

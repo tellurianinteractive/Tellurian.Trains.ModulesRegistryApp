@@ -1,0 +1,90 @@
+@page "/Administration/ChangeLog"
+
+@attribute [Authorize(Policy = AppPolicyNames.GlobalAdmin)]
+@* Static SSR, as the other lists: the person and table filters are in the column headers, joined to the GET form changelog-filter with
+   the days, so filter, sort and page are in the query string. The grid asks for one page at a time (ItemsProvider), since the log is
+   too long to read whole. *@
+
+@inject IStringLocalizer<Strings> Localizer
+@inject NavigationManager Navigator
+@inject ChangeLogService ChangeLogService
+@inject ITimeProvider TimeProvider
+
+<PageHeading Label="ChangeLog" IconClass="@FontAwesome.Administration" BackHref="Administration" />
+
+<p>@Localizer["ChangeLogInfo"]</p>
+
+<form id="changelog-filter" method="get" data-auto-submit data-enhance class="row g-2 align-items-end noprint" style="margin-bottom: 8px">
+    @if (Sort.HasValue)
+    {
+        <input type="hidden" name="sort" value="@Sort" />
+        <input type="hidden" name="direction" value="@Direction" />
+    }
+    <div class="col-auto">
+        <label for="changelog-from" class="form-label small">@Localizer["FromDate"]</label>
+        <input id="changelog-from" name="from" type="date" class="form-control form-control-sm" value="@ChangeLogQuery.FieldValue(FromDay)" />
+    </div>
+    <div class="col-auto">
+        <label for="changelog-to" class="form-label small">@Localizer["ToDate"]</label>
+        <input id="changelog-to" name="to" type="date" class="form-control form-control-sm" value="@ChangeLogQuery.FieldValue(ToDay)" />
+    </div>
+    <div class="col-auto">
+        <AppButton Label="ClearFilter" Href="@ClearFilterHref" IconName="@FontAwesome.Erase" />
+    </div>
+    <button type="submit" class="visually-hidden">@Localizer["Filter"]</button>
+</form>
+
+<div class="grid" tabindex="-1">
+    <QuickGrid TGridItem="ChangeLogItem" ItemsProvider="GetItemsAsync" Pagination="PaginationState">
+        <PropertyColumn Property="@(c => c.ChangedAt)" Format="yyyy-MM-dd HH:mm:ss" Sortable="true" IsDefaultSortColumn="true" InitialSortDirection="SortDirection.Descending" Title="@Localizer["DateAndTime"]" />
+        <FilterTemplateColumn Title="@Localizer["Person"]" FilterForm="changelog-filter" FilterName="person" FilterValue="@PersonName" Context="change">
+            @if (change.PersonName is not null)
+            {
+                @change.PersonName
+            }
+            else if (change.UserId is not null)
+            {
+                <i>@Localizer["Unknown"] (@change.UserId)</i>
+            }
+        </FilterTemplateColumn>
+        <FilterTemplateColumn Title="@Localizer["DatabaseTable"]" FilterForm="changelog-filter" FilterName="table" FilterValue="@Table" Context="change">@change.Table</FilterTemplateColumn>
+        <TemplateColumn Title="@Localizer["Id"]" Align="Align.Right" Context="change">@change.ObjectId</TemplateColumn>
+        <TemplateColumn Title="@Localizer["ChangeOperation"]" Context="change">@OperationText(change.Operation)</TemplateColumn>
+        <TemplateColumn Title="@Localizer["ChangedFields"]" Context="change">@change.ChangedFields</TemplateColumn>
+    </QuickGrid>
+</div>
+<Paginator State="@PaginationState" />
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
+    [SupplyParameterFromQuery(Name = "person")] public string? PersonName { get; set; }
+    [SupplyParameterFromQuery(Name = "table")] public string? Table { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public string? From { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] public string? To { get; set; }
+    [SupplyParameterFromQuery(Name = "sort")] public string? Sort { get; set; }
+    [SupplyParameterFromQuery(Name = "direction")] public string? Direction { get; set; }
+
+    readonly PaginationState PaginationState = new() { ItemsPerPage = 50 };
+
+    DateOnly? FromDay => ChangeLogQuery.From(From, TimeProvider.Today);
+    DateOnly? ToDay => ChangeLogQuery.Day(To);
+
+    async ValueTask<GridItemsProviderResult<ChangeLogItem>> GetItemsAsync(GridItemsProviderRequest<ChangeLogItem> request)
+    {
+        var principal = await AuthenticationStateTask.GetClaimsPrincipalAsync();
+        var oldestFirst = request.SortByColumn is not null && request.SortByAscending; // Only the time is sortable.
+        var page = await ChangeLogService.GetPageAsync(principal, new(PersonName, Table, FromDay, ToDay), oldestFirst,
+            request.StartIndex, request.Count ?? PaginationState.ItemsPerPage, request.CancellationToken);
+        return GridItemsProviderResult.From([.. page.Items], page.TotalCount);
+    }
+
+    string OperationText(ChangeOperation operation) => operation switch
+    {
+        ChangeOperation.Added => Localizer["ChangeAdded"],
+        ChangeOperation.Modified => Localizer["ChangeModified"],
+        ChangeOperation.Deleted => Localizer["ChangeDeleted"],
+        _ => operation.ToString(),
+    };
+
+    string ClearFilterHref => Navigator.GetUriWithQueryParameters(new Dictionary<string, object?> { ["person"] = null, ["table"] = null, ["from"] = null, ["to"] = null, ["page"] = null });
+}

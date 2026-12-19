@@ -34,6 +34,12 @@ Steps 2C.2–2C.5 add these entries; until then the levels are as the code had t
 
 Only the path is logged, never the query string (it can hold an API key).
 
+**Database connection events** (event ids 7000–7999, `Data/Resilience/ConnectionRetryLog.cs`):
+
+| Event id | Level | Event |
+|---|---|---|
+| 7001 | Warning | Opening a connection to the database failed and is tried again: SQL error number (-2 and 258 are timeouts), the number of the retry, the most retries and the delay before it in ms. When a retry succeeds this is the only trace of the failure, and the user only sees a slow page (a timed-out attempt takes 15 seconds). A few now and then are expected; many in a day are not. When every attempt fails, 9005 follows in a request. |
+
 **Security events** (event ids 1001–1012, `Services/Diagnostics/SecurityLog.cs`):
 
 | Event id | Level | Event |
@@ -63,7 +69,7 @@ Only the path is logged, never the query string (it can hold an API key).
 | Event id | Level | Event |
 |---|---|---|
 | 6001 | Information | Cargo type added: cargo type id, English name, NHM code, user id |
-| 6002 | Warning | Cargo type refused: proposed name (English, or the first given), NHM code as given, user id and the reasons (`NameMissing`, `NameTooLong`, `SimilarCargoTypeExists`, each with its language, `NhmCodeMissing`, `NhmCodeUnknown`, `DefaultClassesTooLong`). Expected: the AI assistant then tells the user why. |
+| 6002 | Warning | Cargo type refused: proposed name (English, or the first given), NHM code as given, user id and the reasons (`NameMissing`, `NameTooLong`, `SameNameExists`, each with its language, `SimilarCargoTypeExists` (similar names in every language), `NhmCodeMissing`, `NhmCodeUnknown`, `DefaultClassesTooLong`). Expected: the AI assistant then tells the user why. |
 
 The proposed name is logged, an exception to logging only ids: it is the name of goods, at most a few dozen characters.
 
@@ -162,6 +168,18 @@ traces
 | order by count_ desc
 ```
 
+Retried database connections, with the request that waited (when a user complains about a slow page):
+
+```kusto
+traces
+| where timestamp > ago(7d)
+| where toint(customDimensions.EventId) == 7001
+| project timestamp, ErrorNumber = toint(customDimensions.ErrorNumber), Retry = toint(customDimensions.Retry), DelayMs = toint(customDimensions.DelayMs), operation_Id
+| join kind=leftouter (requests | where timestamp > ago(7d) | project operation_Id, name, duration) on operation_Id
+| project timestamp, ErrorNumber, Retry, DelayMs, name, duration
+| order by timestamp desc
+```
+
 Cargo types added and refused through the MCP server, the latest first:
 
 ```kusto
@@ -184,7 +202,7 @@ traces
 | order by timestamp desc
 ```
 
-Saved data is not logged here but stored in the database table `ChangeLog` (step 2C.5c).
+Saved data is not logged here but stored in the database table `ChangeLog` (step 2C.5c). Global administrators read it on the page `/Administration/ChangeLog`, linked from *Administration*.
 
 ## Scheduled tasks
 `ScheduledTaskRunner` (`Services/Scheduling`) runs the tasks (`IScheduledTask`, registered as scoped in `App/Program.cs`), started by the background service `ScheduledTaskHost` every 10 minutes while the app is awake, and the tasks that save what is in memory when it stops. Only in production, and only when `ScheduledTasks:Enabled` (appsettings.json) is true. The F1 plan sleeps when idle, so a task can't run at an exact time: when each task last started and completed is in the table `ScheduledTaskRun`, and a task that was due while the app slept runs once when it wakes. A failed run is tried again after an hour.
