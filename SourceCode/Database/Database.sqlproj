@@ -150,6 +150,7 @@
     <Build Include="dbo\Tables\Layouts\LayoutParticipant.sql" />
     <Build Include="dbo\Tables\Layouts\LayoutStation.sql" />
     <Build Include="dbo\Tables\Meetings\Meeting.sql" />
+    <Build Include="dbo\Tables\Meetings\MeetingPage.sql" />
     <Build Include="dbo\Tables\Meetings\MeetingParticipant.sql" />
     <Build Include="dbo\Tables\Cargo\NHM.sql" />
     <Build Include="dbo\Tables\Modules\Scale.sql" />

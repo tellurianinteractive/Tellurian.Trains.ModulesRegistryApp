@@ -20,6 +20,7 @@ using ModulesRegistry.Services.Diagnostics;
 using ModulesRegistry.Services.Implementations;
 using ModulesRegistry.Services.Localization;
 using ModulesRegistry.Services.MeetingCalendars;
+using ModulesRegistry.Services.MeetingPages;
 using ModulesRegistry.Services.Scheduling;
 using Tellurian.Localization.DependencyInjection;
 using ModulesRegistry.Shared;
@@ -172,6 +173,7 @@ builder.Services.AddScoped<LocalityService>();
 builder.Services.AddScoped<LayoutService>();
 builder.Services.AddScoped<LayoutParticipantService>();
 builder.Services.AddScoped<MeetingImportService>();
+builder.Services.AddScoped<MeetingPageImportService>();
 builder.Services.AddScoped<MeetingService>();
 builder.Services.AddScoped<MeetingSummaryService>();
 builder.Services.AddScoped<ModuleService>();
@@ -216,12 +218,23 @@ builder.Services.AddHttpClient(IMeetingCalendar.HttpClientName, client =>
 });
 builder.Services.AddScoped<IMeetingCalendar, FremoMeetingCalendar>();
 
+// The meetings' external pages, read every night (MeetingPageImportTask). Only addresses a reader knows are fetched, so no redirects.
+builder.Services.AddHttpClient(IMeetingPageReader.HttpClientName, client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(20);
+    client.MaxResponseContentBufferSize = 2 * 1024 * 1024;
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("ModulesRegistry/2.0 (+https://moduleregistry.azurewebsites.net)");
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+builder.Services.AddScoped<IMeetingPageReader, FremoMeetingPageReader>();
+builder.Services.AddScoped<IMeetingPageReader, ModulsydForumReader>();
+
 // Scheduled tasks (ScheduledTaskRunner): cleanups, saving the counts of authentications (UserActivityRecorder) and importing meetings.
 builder.Services.Configure<ScheduledTaskOptions>(builder.Configuration.GetSection(ScheduledTaskOptions.SectionName));
 builder.Services.AddSingleton<UserActivityRecorder>();
 builder.Services.AddSingleton<ScheduledTaskRunner>();
 builder.Services.AddScoped<IScheduledTask, ChangeLogCleanupTask>();
 builder.Services.AddScoped<IScheduledTask, MeetingCalendarImportTask>();
+builder.Services.AddScoped<IScheduledTask, MeetingPageImportTask>();
 builder.Services.AddScoped<IScheduledTask, UnreferencedDocumentCleanupTask>();
 builder.Services.AddScoped<IScheduledTask, UserActivitySaveTask>();
 // Only in production: the tasks delete data, and a local app may use the production database.

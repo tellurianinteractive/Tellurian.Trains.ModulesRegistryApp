@@ -10,7 +10,8 @@ namespace ModulesRegistry.Services.Implementations;
 /// No personal data (decided 2026-12-02): no participants, contact persons or access keys; only the organising groups' names and the
 /// number of participants in each layout. Meetings that are internal to the organising group are left out, as in the public API. The
 /// meeting's link to more information and its texts (details, accommodation, food) are shown as the organiser wrote them. A venue is
-/// only a locality marked as a meeting venue, with its address and position, never module storages.
+/// only a locality marked as a meeting venue, with its address and position, never module storages. What the meeting's external page
+/// says about its theme (<see cref="MeetingPage"/>) is stored without email addresses and phone numbers.
 /// </remarks>
 public sealed class MeetingSummaryService(IDbContextFactory<ModulesDbContext> factory, ITimeProvider timeProvider)
 {
@@ -23,10 +24,12 @@ public sealed class MeetingSummaryService(IDbContextFactory<ModulesDbContext> fa
     /// code of the organiser's or the venue's country), with a layout in <paramref name="scale"/>, and of <paramref name="meetingType"/>,
     /// when given. Cancelled meetings only when <paramref name="includeCancelled"/>. Ordered by start date; at most
     /// <paramref name="limit"/>, with the total number found.
+    /// With a <paramref name="theme"/> (alternative words separated by commas, <see cref="ThemeWords"/>) only the meetings with any of
+    /// them in the name, details, layouts or external page, those with most of the words first, with excerpts that show them.
     /// </summary>
     public async Task<MeetingSearchResult> SearchMeetingsAsync(
         string? query = null, string? country = null, DateOnly? fromDate = null, DateOnly? toDate = null, string? scale = null,
-        MeetingType? meetingType = null, bool includeCancelled = false, string? language = null, int limit = 50)
+        MeetingType? meetingType = null, bool includeCancelled = false, string? language = null, int limit = 50, string? theme = null)
     {
         var culture = language.FullySupportedOrDefaultCulture();
         var from = (fromDate ?? TimeProvider.Today).ToDateTime(TimeOnly.MinValue);
@@ -43,9 +46,20 @@ public sealed class MeetingSummaryService(IDbContextFactory<ModulesDbContext> fa
             .Where(m => country.IsEmpty || IsInCountry(m, country))
             .Where(m => scale.IsEmpty || m.ScaleNames.Any(s => scale.Trim().Equals(s, StringComparison.OrdinalIgnoreCase)))
             .OrderBy(m => m.StartDate).ThenBy(m => m.Name, StringComparer.Create(culture, true))
-            .Select(m => Summary(m, culture))
             .ToList();
-        return new(found.Count, [.. found.Take(Math.Max(0, limit))]);
+        var shown = Math.Max(0, limit);
+        if (ThemeWords.From(theme) is not { } words) return new(found.Count, [.. found.Take(shown).Select(m => Summary(m, culture))]);
+
+        var ids = found.Select(m => m.Id).ToList();
+        var pages = await dbContext.MeetingPages.AsNoTracking()
+            .Where(p => ids.Contains(p.MeetingId))
+            .ToDictionaryAsync(p => p.MeetingId, p => p.Text).ConfigureAwait(false);
+        var matching = found
+            .Select(m => (Meeting: m, Match: words.Match([pages.GetValueOrDefault(m.Id), m.Name, m.Details, .. m.Layouts.SelectMany(l => new[] { l.Theme, l.Details })])))
+            .Where(m => m.Match is not null)
+            .OrderByDescending(m => m.Match!.Words.Count)
+            .ToList();
+        return new(matching.Count, [.. matching.Take(shown).Select(m => Summary(m.Meeting, culture) with { ThemeMatch = m.Match })]);
     }
 
     /// <summary>A meeting with its texts, link, venue and layouts; null when there is none, or it is internal to the organising group.</summary>
@@ -65,6 +79,7 @@ public sealed class MeetingSummaryService(IDbContextFactory<ModulesDbContext> fa
         var venue = meeting.VenueLocality is { IsMeetingVenue: true } locality
             ? Venue(locality, await UpcomingMeetingsAsync(dbContext, [locality.Id]).ConfigureAwait(false), culture)
             : null;
+        var page = await dbContext.MeetingPages.AsNoTracking().SingleOrDefaultAsync(p => p.MeetingId == meetingId).ConfigureAwait(false);
         var summary = Summary(meeting, culture);
         return new(
             summary,
@@ -75,7 +90,8 @@ public sealed class MeetingSummaryService(IDbContextFactory<ModulesDbContext> fa
             meeting.MeetingType == (int)MeetingType.ModuleMeeting ? meeting.LatestArrivalTimeWithModules : null,
             meeting.MeetingType == (int)MeetingType.ModuleMeeting ? meeting.EarliestDepartureTimeWithModules : null,
             venue,
-            [.. meeting.Layouts.OrderBy(l => l.PrimaryModuleStandard?.Scale?.Denominator).ThenBy(l => l.ShortName).Select(l => Layout(l, participants.GetValueOrDefault(l.Id)))]);
+            [.. meeting.Layouts.OrderBy(l => l.PrimaryModuleStandard?.Scale?.Denominator).ThenBy(l => l.ShortName).Select(l => Layout(l, participants.GetValueOrDefault(l.Id)))],
+            page is null ? null : new(page.Text, page.Address, page.FetchedAt));
     }
 
     /// <summary>
@@ -190,22 +206,30 @@ public sealed class MeetingSummaryService(IDbContextFactory<ModulesDbContext> fa
 /// <summary>
 /// A meeting: its type and status in the asked language, whether it is cancelled, its dates (and times for events other than module
 /// meetings), the organiser, the organiser's country, city and venue name, the venue's id when it is a registered meeting venue, and
-/// the scales of its layouts.
+/// the scales of its layouts; and, in a search by theme, why it was found.
 /// </summary>
 public sealed record MeetingSummary(
     int Id, string Name, string Type, string Status, bool IsCancelled, DateOnly StartDate, DateOnly EndDate, TimeOnly? StartTime, TimeOnly? EndTime,
-    string Organiser, string? Country, string? City, string? VenueName, int? VenueId, IReadOnlyList<string> Scales);
+    string Organiser, string? Country, string? City, string? VenueName, int? VenueId, IReadOnlyList<string> Scales,
+    ThemeMatch? ThemeMatch = null);
 
 /// <summary>The meetings found, at most as many as asked for, and how many were found in all.</summary>
 public sealed record MeetingSearchResult(int Total, IReadOnlyList<MeetingSummary> Meetings);
 
 /// <summary>
 /// A meeting with its texts (Markdown), its link to more information (which may require signing in where it leads), the latest
-/// arrival and earliest departure with modules, its venue and its layouts.
+/// arrival and earliest departure with modules, its venue, its layouts, and what its external page says about the theme.
 /// </summary>
 public sealed record MeetingDetails(
     MeetingSummary Meeting, string? Details, string? Accommodation, string? Food, string? MoreInformationLink,
-    TimeOnly? LatestArrivalWithModules, TimeOnly? EarliestDepartureWithModules, VenueSummary? Venue, IReadOnlyList<LayoutSummary> Layouts);
+    TimeOnly? LatestArrivalWithModules, TimeOnly? EarliestDepartureWithModules, VenueSummary? Venue, IReadOnlyList<LayoutSummary> Layouts,
+    ExternalMeetingText? ExternalPage);
+
+/// <summary>
+/// What an external page says about a meeting's theme (Markdown), in the language of the page and without contact details, where it is
+/// and when it was read.
+/// </summary>
+public sealed record ExternalMeetingText(string Text, string Address, DateTimeOffset FetchedAt);
 
 /// <summary>
 /// A layout at a meeting: its name, theme, module standard and scale, the years it shows (none for no limit), details (Markdown), the

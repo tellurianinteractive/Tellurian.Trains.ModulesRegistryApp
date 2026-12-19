@@ -23,6 +23,8 @@ public sealed record ExternalMeeting
     public bool IsApproved { get; init; }
     /// <summary>The address of the meeting's page in the external calendar.</summary>
     public string? Link { get; init; }
+    /// <summary>Whether <see cref="Link"/> leads to the meeting's own page, and not to the calendar's start page since the meeting's isn't known.</summary>
+    public bool IsLinkToMeeting { get; init; }
     /// <summary>The description as plain text.</summary>
     public string? Details { get; init; }
 }
