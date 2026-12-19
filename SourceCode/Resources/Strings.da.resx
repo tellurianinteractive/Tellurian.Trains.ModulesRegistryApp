@@ -3426,4 +3426,40 @@
   <data name="RightsApiAndMcp" xml:space="preserve">
     <value>Rettigheder, API og MCP</value>
   </data>
+  <data name="ChangeLog" xml:space="preserve">
+    <value>Ændringslog</value>
+  </data>
+  <data name="ChangeLogInfo" xml:space="preserve">
+    <value>Hvem der har tilføjet, ændret eller slettet hvad. Kun navnene på de ændrede felter gemmes, ikke deres værdier. Tiderne er centraleuropæiske.</value>
+  </data>
+  <data name="ChangeLogLinkInfo" xml:space="preserve">
+    <value>Se hvem der har tilføjet, ændret eller slettet hvad, og hvornår.</value>
+  </data>
+  <data name="FromDate" xml:space="preserve">
+    <value>Fra dato</value>
+  </data>
+  <data name="ToDate" xml:space="preserve">
+    <value>Til dato</value>
+  </data>
+  <data name="DateAndTime" xml:space="preserve">
+    <value>Dato og tid</value>
+  </data>
+  <data name="DatabaseTable" xml:space="preserve">
+    <value>Tabel</value>
+  </data>
+  <data name="ChangeOperation" xml:space="preserve">
+    <value>Ændring</value>
+  </data>
+  <data name="ChangedFields" xml:space="preserve">
+    <value>Ændrede felter</value>
+  </data>
+  <data name="ChangeAdded" xml:space="preserve">
+    <value>Tilføjet</value>
+  </data>
+  <data name="ChangeModified" xml:space="preserve">
+    <value>Ændret</value>
+  </data>
+  <data name="ChangeDeleted" xml:space="preserve">
+    <value>Slettet</value>
+  </data>
 </root>

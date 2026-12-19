@@ -130,7 +130,7 @@ builder.Services.AddDbContextFactory<ModulesDbContext>((sp, options) =>
             options.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery);
         })
         // Opening a connection is retried after a transient failure (2026-12-10); commands are not (ConnectionRetryInterceptor).
-        .AddInterceptors(new SkipUnchangedValuesInterceptor(), sp.GetRequiredService<ChangeLogInterceptor>(), new ConnectionRetryInterceptor())
+        .AddInterceptors(new SkipUnchangedValuesInterceptor(), sp.GetRequiredService<ChangeLogInterceptor>(), new ConnectionRetryInterceptor(sp.GetRequiredService<ILogger<ConnectionRetryInterceptor>>()))
         // Parameter values (personal data) in logs and exceptions: only on request while debugging (the setting
         // "EnableSensitiveDataLogging": true in user secrets), never by default, since development may use the production database.
         .EnableSensitiveDataLogging(builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("EnableSensitiveDataLogging"));
@@ -154,6 +154,7 @@ builder.Services.AddScoped<IApiCallerBlocks>(services => services.GetRequiredSer
 builder.Services.AddScoped<CargoService>();
 builder.Services.AddScoped<CargoSummaryService>();
 builder.Services.AddScoped<CargoTypeAdditionService>();
+builder.Services.AddScoped<ChangeLogService>();
 builder.Services.AddScoped<ContentService>();
 builder.Services.AddScoped<ContentSearchService>();
 // Singleton: reads the front page photos and their captions once at startup.

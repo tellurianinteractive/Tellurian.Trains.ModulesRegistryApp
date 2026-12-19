@@ -3426,4 +3426,40 @@
   <data name="RightsApiAndMcp" xml:space="preserve">
     <value>Rights, API and MCP</value>
   </data>
+  <data name="ChangeLog" xml:space="preserve">
+    <value>Change log</value>
+  </data>
+  <data name="ChangeLogInfo" xml:space="preserve">
+    <value>Who added, changed or deleted what. Only the names of the changed fields are saved, not their values. Times are Central European.</value>
+  </data>
+  <data name="ChangeLogLinkInfo" xml:space="preserve">
+    <value>See who added, changed or deleted what, and when.</value>
+  </data>
+  <data name="FromDate" xml:space="preserve">
+    <value>From date</value>
+  </data>
+  <data name="ToDate" xml:space="preserve">
+    <value>To date</value>
+  </data>
+  <data name="DateAndTime" xml:space="preserve">
+    <value>Date and time</value>
+  </data>
+  <data name="DatabaseTable" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="ChangeOperation" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="ChangedFields" xml:space="preserve">
+    <value>Changed fields</value>
+  </data>
+  <data name="ChangeAdded" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="ChangeModified" xml:space="preserve">
+    <value>Changed</value>
+  </data>
+  <data name="ChangeDeleted" xml:space="preserve">
+    <value>Deleted</value>
+  </data>
 </root>
