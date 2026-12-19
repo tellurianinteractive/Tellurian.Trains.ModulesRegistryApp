@@ -54,12 +54,14 @@ public class ChangeLogServiceTests : DatabaseTest
     }
 
     [TestMethod]
-    public async Task DaysAreCentralEuropeanAndInclusive()
+    public async Task DaysAreCentralEuropeanAndTheLastIsExclusive()
     {
         var first = new DateOnly(2026, 12, 1);
+        var second = new DateOnly(2026, 12, 2);
         Assert.AreEqual("5 4 3 2", await IdsAsync(new(From: first)));
-        Assert.AreEqual("4 3 2 1", await IdsAsync(new(To: first)));
-        Assert.AreEqual("4 3 2", await IdsAsync(new(From: first, To: first)));
+        Assert.AreEqual("4 3 2 1", await IdsAsync(new(To: second)));
+        Assert.AreEqual("4 3 2", await IdsAsync(new(From: first, To: second)));
+        Assert.AreEqual("", await IdsAsync(new(From: first, To: first)));
     }
 
     [TestMethod]
@@ -71,6 +73,35 @@ public class ChangeLogServiceTests : DatabaseTest
         Assert.AreEqual("5", await IdsAsync(new(PersonName: "svensson", Table: "station")));
         Assert.AreEqual("", await IdsAsync(new(PersonName: "bernd")));
         Assert.AreEqual("", await IdsAsync(new(PersonName: "%")), "Wildcards are ordinary characters.");
+    }
+
+    [TestMethod]
+    public async Task APersonIsExcludedWithAnExclamationMark()
+    {
+        Assert.AreEqual("4 3", await IdsAsync(new(PersonName: "!anna")), "Changes without a person are kept.");
+        Assert.AreEqual("4 3", await IdsAsync(new(PersonName: " ! anna sv ")));
+        Assert.AreEqual("5 4 3 2 1", await IdsAsync(new(PersonName: "!anna sa")), "Both words must match the same person.");
+        Assert.AreEqual("5 4 3 2 1", await IdsAsync(new(PersonName: "!")), "Nobody is named yet.");
+        Assert.AreEqual("4 3", await IdsAsync(new(PersonName: "!svensson", Table: "station")));
+    }
+
+    [TestMethod]
+    public async Task AUserSavedWhenNobodyIsSignedInIsNamed()
+    {
+        await using (var dbContext = Transaction.CreateDbContext())
+        {
+            dbContext.AddRange(
+                Change(_annaUserId, nameof(User), null, "2026-12-02T10:00:00Z", "LastSignInTime"),
+                Change(_annaUserId, "Meeting", null, "2026-12-02T11:00:00Z", "Status"));
+            await dbContext.SaveChangesAsync();
+        }
+
+        var items = (await Target.GetPageAsync(GlobalAdministrator, new(From: new(2026, 12, 2), To: new(2026, 12, 3), Table: ""), oldestFirst: false, 0, 2)).Items;
+
+        Assert.IsNull(items[0].PersonName, "The id of another table isn't a user's.");
+        Assert.AreEqual("Anna \"Ankan\" Svensson", items[1].PersonName);
+        Assert.IsNull(items[1].UserId, "Nobody was signed in.");
+        Assert.AreEqual(1, (await Target.GetPageAsync(GlobalAdministrator, new("anna", nameof(User)), false, 0, 10)).TotalCount);
     }
 
     [TestMethod]

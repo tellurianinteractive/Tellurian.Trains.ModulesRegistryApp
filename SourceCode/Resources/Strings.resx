@@ -3430,7 +3430,7 @@
     <value>Change log</value>
   </data>
   <data name="ChangeLogInfo" xml:space="preserve">
-    <value>Who added, changed or deleted what. Only the names of the changed fields are saved, not their values. Times are Central European.</value>
+    <value>Who added, changed or deleted what. Only the names of the changed fields are saved, not their values. Times are Central European. Write ! before a name to leave that person out.</value>
   </data>
   <data name="ChangeLogLinkInfo" xml:space="preserve">
     <value>See who added, changed or deleted what, and when.</value>
@@ -3439,7 +3439,7 @@
     <value>From date</value>
   </data>
   <data name="ToDate" xml:space="preserve">
-    <value>To date</value>
+    <value>To date (not included)</value>
   </data>
   <data name="DateAndTime" xml:space="preserve">
     <value>Date and time</value>
@@ -3461,5 +3461,11 @@
   </data>
   <data name="ChangeDeleted" xml:space="preserve">
     <value>Deleted</value>
+  </data>
+  <data name="NotSignedIn" xml:space="preserve">
+    <value>not signed in</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>System</value>
   </data>
 </root>

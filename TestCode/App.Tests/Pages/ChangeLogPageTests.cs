@@ -20,23 +20,19 @@ public sealed class ChangeLogPageTests
     }
 
     [TestMethod]
-    public void TheLastThirtyDaysAreShownFirst() => Assert.AreEqual(new DateOnly(2026, 11, 19), ChangeLogQuery.From(null, Today));
+    public void ADayNotInTheAddressIsTheDefault() => Assert.AreEqual(Today, ChangeLogQuery.Day(null, Today));
 
     [TestMethod]
     [DataRow("")]
     [DataRow("0202-12-01")]
     [DataRow("9999-12-31")]
     [DataRow("yesterday")]
-    public void AnEmptiedOrUnusableDayIsNoLimit(string value)
-    {
-        Assert.IsNull(ChangeLogQuery.From(value, Today));
-        Assert.IsNull(ChangeLogQuery.Day(value));
-    }
+    public void AnEmptiedOrUnusableDayIsNoLimit(string value) => Assert.IsNull(ChangeLogQuery.Day(value, Today));
 
     [TestMethod]
     public void AGivenDayIsUsed()
     {
-        Assert.AreEqual(new DateOnly(2026, 12, 1), ChangeLogQuery.From("2026-12-01", Today));
-        Assert.AreEqual("2026-12-01", ChangeLogQuery.FieldValue(ChangeLogQuery.Day("2026-12-01")));
+        Assert.AreEqual(new DateOnly(2026, 12, 1), ChangeLogQuery.Day("2026-12-01", Today));
+        Assert.AreEqual("2026-12-01", ChangeLogQuery.FieldValue(ChangeLogQuery.Day("2026-12-01", Today)));
     }
 }

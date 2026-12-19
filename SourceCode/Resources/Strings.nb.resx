@@ -3430,7 +3430,7 @@
     <value>Endringslogg</value>
   </data>
   <data name="ChangeLogInfo" xml:space="preserve">
-    <value>Hvem som har lagt til, endret eller slettet hva. Bare navnene på de endrede feltene lagres, ikke verdiene. Tidene er sentraleuropeiske.</value>
+    <value>Hvem som har lagt til, endret eller slettet hva. Bare navnene på de endrede feltene lagres, ikke verdiene. Tidene er sentraleuropeiske. Skriv ! foran et navn for å utelate den personen.</value>
   </data>
   <data name="ChangeLogLinkInfo" xml:space="preserve">
     <value>Se hvem som har lagt til, endret eller slettet hva, og når.</value>
@@ -3439,7 +3439,7 @@
     <value>Fra dato</value>
   </data>
   <data name="ToDate" xml:space="preserve">
-    <value>Til dato</value>
+    <value>Til dato (ikke medregnet)</value>
   </data>
   <data name="DateAndTime" xml:space="preserve">
     <value>Dato og tid</value>
@@ -3461,5 +3461,11 @@
   </data>
   <data name="ChangeDeleted" xml:space="preserve">
     <value>Slettet</value>
+  </data>
+  <data name="NotSignedIn" xml:space="preserve">
+    <value>ikke logget inn</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>System</value>
   </data>
 </root>

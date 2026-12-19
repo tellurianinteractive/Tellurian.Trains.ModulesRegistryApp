@@ -41,10 +41,24 @@
             @if (change.PersonName is not null)
             {
                 @change.PersonName
+                @if (change.UserId is null)
+                {
+                    <i> (@Localizer["NotSignedIn"])</i>
+                }
             }
             else if (change.UserId is not null)
             {
                 <i>@Localizer["Unknown"] (@change.UserId)</i>
+            }
+            else if (change.Table is nameof(User) or nameof(Person))
+            {
+                @* Such as a person who answers an invitation. *@
+                <i>@Localizer["NotSignedIn"]</i>
+            }
+            else
+            {
+                @* Such as the nightly import of meetings. *@
+                <i>@Localizer["System"]</i>
             }
         </FilterTemplateColumn>
         <FilterTemplateColumn Title="@Localizer["DatabaseTable"]" FilterForm="changelog-filter" FilterName="table" FilterValue="@Table" Context="change">@change.Table</FilterTemplateColumn>
@@ -66,8 +80,9 @@
 
     readonly PaginationState PaginationState = new() { ItemsPerPage = 50 };
 
-    DateOnly? FromDay => ChangeLogQuery.From(From, TimeProvider.Today);
-    DateOnly? ToDay => ChangeLogQuery.Day(To);
+    // From today until tomorrow, which isn't included.
+    DateOnly? FromDay => ChangeLogQuery.Day(From, TimeProvider.Today);
+    DateOnly? ToDay => ChangeLogQuery.Day(To, TimeProvider.Today.AddDays(1));
 
     async ValueTask<GridItemsProviderResult<ChangeLogItem>> GetItemsAsync(GridItemsProviderRequest<ChangeLogItem> request)
     {

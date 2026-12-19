@@ -16,10 +16,11 @@ public sealed class ChangeLogService(IDbContextFactory<ModulesDbContext> factory
     {
         if (!principal.IsGlobalAdministrator()) return ChangeLogPage.Empty;
         await using var dbContext = await Factory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-        // Without a foreign key, the user may be deleted since the change.
+        // Without a foreign key, the user may be deleted since the change. A user saved when nobody was signed in, as when signing in or
+        // resetting the password, is that user's own account.
         var changes =
             from change in dbContext.ChangeLogs.AsNoTracking()
-            join person in dbContext.People on change.UserId equals person.UserId into persons
+            join person in dbContext.People on change.UserId ?? (change.EntityType == nameof(User) ? change.EntityId : null) equals person.UserId into persons
             from person in persons.DefaultIfEmpty()
             select new { Change = change, Person = person };
 
@@ -30,7 +31,7 @@ public sealed class ChangeLogService(IDbContextFactory<ModulesDbContext> factory
         }
         if (filter.To is { } to)
         {
-            var end = StartOf(to.AddDays(1));
+            var end = StartOf(to);
             changes = changes.Where(c => c.Change.ChangedAt < end);
         }
         if (filter.Table.HasValue)
@@ -38,10 +39,21 @@ public sealed class ChangeLogService(IDbContextFactory<ModulesDbContext> factory
             var table = filter.Table.Trim();
             changes = changes.Where(c => c.Change.EntityType.Contains(table));
         }
-        // Each word is the start of one of the person's names, so "anna sv" finds Anna Svensson.
-        foreach (var word in filter.PersonName.OrEmpty.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        var personName = filter.PersonName.OrEmpty.Trim();
+        var isExcluded = personName.StartsWith('!');
+        var words = personName.TrimStart('!').Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length > 0)
         {
-            changes = changes.Where(c => c.Person.FirstName.StartsWith(word) || c.Person.MiddleName.StartsWith(word) || c.Person.LastName.StartsWith(word) || c.Person.NickName.StartsWith(word));
+            // Each word is the start of one of the person's names, so "anna sv" finds Anna Svensson.
+            IQueryable<Person> people = dbContext.People;
+            foreach (var word in words)
+            {
+                people = people.Where(p => p.FirstName.StartsWith(word) || p.MiddleName.StartsWith(word) || p.LastName.StartsWith(word) || p.NickName.StartsWith(word));
+            }
+            // Changes without a person are kept when a person is excluded.
+            changes = isExcluded ?
+                changes.Where(c => !people.Any(p => p.Id == c.Person.Id)) :
+                changes.Where(c => people.Any(p => p.Id == c.Person.Id));
         }
 
         var total = await changes.CountAsync(cancellationToken).ConfigureAwait(false);
@@ -68,10 +80,10 @@ public sealed class ChangeLogService(IDbContextFactory<ModulesDbContext> factory
     }
 }
 
-/// <param name="PersonName">Starts of the person's names, separated by spaces.</param>
+/// <param name="PersonName">Starts of the person's names, separated by spaces; with <c>!</c> first, everyone but that person.</param>
 /// <param name="Table">A part of the table's name.</param>
 /// <param name="From">The first day, or null for no limit.</param>
-/// <param name="To">The last day (inclusive), or null for no limit.</param>
+/// <param name="To">The day after the last one (exclusive), or null for no limit.</param>
 public sealed record ChangeLogFilter(string? PersonName = null, string? Table = null, DateOnly? From = null, DateOnly? To = null);
 
 public sealed record ChangeLogPage(IReadOnlyList<ChangeLogItem> Items, int TotalCount)
@@ -79,6 +91,6 @@ public sealed record ChangeLogPage(IReadOnlyList<ChangeLogItem> Items, int Total
     public static ChangeLogPage Empty { get; } = new([], 0);
 }
 
-/// <param name="PersonName">Null when nobody was signed in, or when the user is deleted.</param>
-/// <param name="UserId">Null when nobody was signed in, for example in a scheduled task.</param>
+/// <param name="PersonName">Null when the user is deleted, or when nobody was signed in, unless the change is of a user: then that user's name.</param>
+/// <param name="UserId">Null when nobody was signed in, for example in a scheduled task or when signing in.</param>
 public sealed record ChangeLogItem(DateTimeOffset ChangedAt, string? PersonName, int? UserId, string Table, int ObjectId, ChangeOperation Operation, string ChangedFields);

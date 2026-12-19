@@ -3430,7 +3430,7 @@
     <value>Änderungsprotokoll</value>
   </data>
   <data name="ChangeLogInfo" xml:space="preserve">
-    <value>Wer was hinzugefügt, geändert oder gelöscht hat. Nur die Namen der geänderten Felder werden gespeichert, nicht ihre Werte. Die Zeiten sind mitteleuropäisch.</value>
+    <value>Wer was hinzugefügt, geändert oder gelöscht hat. Nur die Namen der geänderten Felder werden gespeichert, nicht ihre Werte. Die Zeiten sind mitteleuropäisch. Ein ! vor einem Namen schließt diese Person aus.</value>
   </data>
   <data name="ChangeLogLinkInfo" xml:space="preserve">
     <value>Sehen, wer was wann hinzugefügt, geändert oder gelöscht hat.</value>
@@ -3439,7 +3439,7 @@
     <value>Von Datum</value>
   </data>
   <data name="ToDate" xml:space="preserve">
-    <value>Bis Datum</value>
+    <value>Bis Datum (nicht eingeschlossen)</value>
   </data>
   <data name="DateAndTime" xml:space="preserve">
     <value>Datum und Uhrzeit</value>
@@ -3461,5 +3461,11 @@
   </data>
   <data name="ChangeDeleted" xml:space="preserve">
     <value>Gelöscht</value>
+  </data>
+  <data name="NotSignedIn" xml:space="preserve">
+    <value>nicht angemeldet</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>System</value>
   </data>
 </root>

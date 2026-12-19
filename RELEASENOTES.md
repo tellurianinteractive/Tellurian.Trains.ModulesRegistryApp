@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.24
+Released 2026-12-19
+- *Change log*: changes made without signing in show the user's name or *System*, *!* before a name leaves that person out, and today's changes are shown first.
 ## Release 2.1.23
 Released 2026-12-19
 - Global administrators can see who added, changed or deleted what on the new page *Change log*, linked from *Administration*.
