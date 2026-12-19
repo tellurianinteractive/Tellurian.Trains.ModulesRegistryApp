@@ -15,9 +15,10 @@ public sealed class CargoTypeAdditionTools(CargoTypeAdditionService additions, I
     [McpServerTool(Name = "check_cargo_type_name", Title = "Check a new cargo type's name", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description(
         "The first step when a user wants a new cargo type: checks the proposed name in the user's language against the existing cargo " +
-        "types. When a similar cargo type exists, tell the user which, and that the new one can't be added: they should use the existing " +
-        "one. When none is similar, propose the name in all nine languages within the returned maximum lengths and an NHM code that fits " +
-        "(find it with list_cargo_groups and includeEmpty), let the user confirm or correct them, and then call add_cargo_type.")]
+        "types. When the name is already an existing cargo type's, tell the user which: the new one can't have that name. When cargo " +
+        "types with similar names are returned, ask the user whether one of them is the same goods, and if so, to use it. Otherwise " +
+        "propose the name in all nine languages within the returned maximum lengths and an NHM code that fits (find it with " +
+        "list_cargo_groups and includeEmpty), let the user confirm or correct them, and then call add_cargo_type.")]
     public Task<CargoNameCheck> CheckCargoTypeNameAsync(
         [Description("The proposed name, such as 'Leksaker'.")] string name,
         [Description("The name's two-letter language code: en, de, da, sv, nb, nl, pl, fr or it.")] string language) =>
@@ -28,8 +29,8 @@ public sealed class CargoTypeAdditionTools(CargoTypeAdditionService additions, I
         "Adds a cargo type to the Module Registry, for the user of the API key, after check_cargo_type_name and after the user has " +
         "confirmed the names and the NHM code. It needs the name in all nine languages, each within its maximum length, and an NHM code " +
         "in the NHM classification that fits the goods. It is refused when a name is missing or too long, when an existing cargo type " +
-        "has the same or a similar name in any language, or when the NHM code is missing or unknown; the result then explains why, so " +
-        "tell the user. Never call it again with changed names only to get past a similar cargo type.")]
+        "has the same name in a language, or similar names in every language, or when the NHM code is missing or unknown; the result " +
+        "then explains why, so tell the user. Never call it again with changed names only to get past an existing cargo type.")]
     public Task<CargoTypeAdditionResult> AddCargoTypeAsync(
         [Description("The NHM code that fits the goods, such as 9503 (the chapter and heading digits, up to eight).")] string nhmCode,
         [Description("The name in English.")] string en,

@@ -11,8 +11,8 @@ using ModulesRegistry.Services.Implementations;
 namespace ModulesRegistry.Services.Tests;
 
 /// <summary>
-/// Cargo types added by users (the MCP server): any signed-in user may add one; refused for a similar existing name in any language,
-/// a missing or too long name, or a missing or unknown NHM code; both outcomes logged.
+/// Cargo types added by users (the MCP server): any signed-in user may add one; refused for an existing cargo type with the same name
+/// in a language or similar names in every language, a missing or too long name, or a missing or unknown NHM code; both outcomes logged.
 /// </summary>
 [TestClass]
 public sealed class CargoTypeAdditionTests
@@ -94,18 +94,41 @@ public sealed class CargoTypeAdditionTests
     [DataRow("Sågade virke", DisplayName = "Nearly the same")]
     [DataRow("Sågat virke och plank", DisplayName = "All words of the existing name")]
     [DataRow("Virke", DisplayName = "A word of the existing name")]
-    [DataRow("Timmerstockar", DisplayName = "Begins with the existing name")]
-    public async Task ASimilarNameIsAlwaysRefused(string swedishName)
+    [DataRow("Virken", DisplayName = "Begins with a word of the existing name")]
+    public void ANameIsSimilar(string swedishName) => Assert.IsTrue(CargoTypeAdditionService.IsSimilar(swedishName, "Sågat virke"));
+
+    [TestMethod]
+    public async Task SimilarNamesInEveryLanguageAreRefused()
     {
-        var result = await Service.AddAsync(User, ToysProposal(sv: swedishName));
+        var result = await Service.AddAsync(User, SawnWoodProposal());
 
         Assert.IsFalse(result.IsAdded);
         var problem = result.Problems.Single();
         Assert.AreEqual("SimilarCargoTypeExists", problem.Code);
-        Assert.AreEqual("sv", problem.Language);
-        Assert.IsNotEmpty(result.SimilarCargoTypes);
+        Assert.IsNull(problem.Language);
+        Assert.AreEqual(2, result.SimilarCargoTypes.Single().Id);
         Assert.AreEqual(CargoLog.CargoTypeRefusedEventId, _logger.Collector.LatestRecord.Id.Id);
         Assert.AreEqual(LogLevel.Warning, _logger.Collector.LatestRecord.Level);
+    }
+
+    [TestMethod]
+    public async Task ASimilarNameInSomeLanguagesIsAdded()
+    {
+        var result = await Service.AddAsync(User, ToysProposal(sv: "Sågat virke och plank"));
+
+        Assert.IsTrue(result.IsAdded, string.Join("; ", result.Problems.Select(p => p.Message)));
+    }
+
+    [TestMethod]
+    public async Task TheSameNameInALanguageIsRefused()
+    {
+        var result = await Service.AddAsync(User, ToysProposal(sv: "sagat VIRKE"));
+
+        Assert.IsFalse(result.IsAdded);
+        var problem = result.Problems.Single();
+        Assert.AreEqual("SameNameExists", problem.Code);
+        Assert.AreEqual("sv", problem.Language);
+        Assert.Contains("Sawn wood", problem.Message);
     }
 
     [TestMethod]
@@ -121,11 +144,37 @@ public sealed class CargoTypeAdditionTests
     }
 
     [TestMethod]
-    public async Task ACheckFindsSimilarCargoTypesAndGivesTheLimits()
+    [DataRow("Sylt", "Salt", DisplayName = "Short names differing in one letter")]
+    [DataRow("Malt", "Salt", DisplayName = "Short names differing in one letter, again")]
+    [DataRow("Kol", "Koks", DisplayName = "Short names differing in two letters")]
+    public void ShortNamesDifferingInALetterAreNotSimilar(string first, string second)
     {
-        var check = await Service.CheckNameAsync("Timmer", "sv");
+        Assert.IsFalse(CargoTypeAdditionService.IsSimilar(first, second));
+        Assert.IsFalse(CargoTypeAdditionService.IsSimilar(second, first));
+    }
+
+    [TestMethod]
+    [DataRow("Salt", "SALT", DisplayName = "Same short name")]
+    [DataRow("Kohle", "Kohl", DisplayName = "Short name beginning the other")]
+    [DataRow("Kolja", "Kolje", DisplayName = "Typing error in a five-letter name")]
+    public void SimilarShortNamesAreSimilar(string first, string second) =>
+        Assert.IsTrue(CargoTypeAdditionService.IsSimilar(first, second));
+
+    [TestMethod]
+    public async Task ACheckOfTheSameNameIsRefused()
+    {
+        var check = await Service.CheckNameAsync("TIMMER", "sv");
 
         Assert.IsFalse(check.MayBeAdded);
+        Assert.AreEqual("SameNameExists", check.Problems.Single().Code);
+    }
+
+    [TestMethod]
+    public async Task ACheckFindsSimilarCargoTypesAndGivesTheLimits()
+    {
+        var check = await Service.CheckNameAsync("Timmerstockar", "sv");
+
+        Assert.IsTrue(check.MayBeAdded, "Whether it is the same goods is decided by all names.");
         Assert.AreEqual(1, check.SimilarCargoTypes.Single().Id);
         Assert.AreEqual("Timber", check.SimilarCargoTypes.Single().EnglishName);
         Assert.AreEqual(39, check.MaxLengths.Single(m => m.Language == "sv").MaxLength);
@@ -201,7 +250,7 @@ public sealed class CargoTypeAdditionTests
     {
         var result = await Service.AddAsync(User, ToysProposal(sv: "Timmer", it: "") with { NhmCode = "1234" });
 
-        CollectionAssert.AreEquivalent(new[] { "NameMissing", "NhmCodeUnknown", "SimilarCargoTypeExists" }, result.Problems.Select(p => p.Code).ToArray());
+        CollectionAssert.AreEquivalent(new[] { "NameMissing", "NhmCodeUnknown", "SameNameExists" }, result.Problems.Select(p => p.Code).ToArray());
         Assert.Contains("NameMissing(it)", _logger.Collector.LatestRecord.Message);
     }
 
@@ -213,8 +262,12 @@ public sealed class CargoTypeAdditionTests
 
         var check = await Service.CheckNameAsync("Leksak", "sv");
 
-        Assert.IsFalse(check.MayBeAdded, "The cache of cargo types is renewed.");
+        Assert.AreEqual("Leksaker", check.SimilarCargoTypes.Single().Name, "The cache of cargo types is renewed.");
     }
+
+    private static NewCargoType SawnWoodProposal() => new(
+        "44",
+        new Dictionary<string, string?> { ["en"] = "Sawn woods", ["de"] = "Schnitthölzer", ["da"] = "Savet træ", ["sv"] = "Sågat virke och plank", ["nb"] = "Skåret trelast", ["nl"] = "Gezaagd hout", ["pl"] = "Tarcica", ["fr"] = "Bois sciés", ["it"] = "Legname segato" });
 
     private static NewCargoType ToysProposal(string sv = "Leksaker", string de = "Spielzeug", string it = "Giocattoli") => new(
         "9503",

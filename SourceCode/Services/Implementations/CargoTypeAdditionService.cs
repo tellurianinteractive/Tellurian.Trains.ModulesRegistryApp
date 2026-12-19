@@ -15,7 +15,9 @@ namespace ModulesRegistry.Services.Implementations;
 /// A cargo type is refused when
 /// <list type="bullet">
 /// <item>a name in any of the nine languages is missing, or longer than its limit (<see cref="MaxLengths"/>);</item>
-/// <item>an existing cargo type has the same or a similar name in the same language (always refused, never added anyway);</item>
+/// <item>an existing cargo type has the same name in a language (case and accents ignored), so that the two couldn't be told apart;</item>
+/// <item>an existing cargo type has similar names in every language where both have a name (decided 2026-12-18: a similar name in
+/// one language only, such as 'Sylt' and 'Salt', is a coincidence rather than the same goods);</item>
 /// <item>the NHM code is missing or not in the NHM classification.</item>
 /// </list>
 /// Both added and refused cargo types are logged (<see cref="CargoLog"/>); the save is also in the change log.
@@ -50,8 +52,9 @@ public sealed partial class CargoTypeAdditionService(IDbContextFactory<ModulesDb
     };
 
     /// <summary>
-    /// Checks a proposed name in one language before the translations are made: whether it is too long, and the existing cargo types
-    /// with the same or a similar name in that language. Changes nothing and logs nothing.
+    /// Checks a proposed name in one language before the translations are made: whether it is too long or the same as an existing
+    /// cargo type's name in that language, and the existing cargo types with a similar name, which may be the same goods: whether they
+    /// are is decided by the names in all languages when the cargo type is added. Changes nothing and logs nothing.
     /// </summary>
     public async Task<CargoNameCheck> CheckNameAsync(string? name, string? language)
     {
@@ -69,7 +72,8 @@ public sealed partial class CargoTypeAdditionService(IDbContextFactory<ModulesDb
         CheckName(code, correctedName, problems);
         var cargos = await CargosAsync().ConfigureAwait(false);
         var similar = correctedName.HasValue ? Similar(cargos, code, correctedName) : [];
-        if (similar.Count > 0) problems.Add(SimilarProblem(code, correctedName!, similar));
+        var same = correctedName.HasValue ? SameNamed(cargos, code, correctedName) : [];
+        if (same.Count > 0) problems.Add(SameNameProblem(code, correctedName!, same));
         return new(problems.Count == 0, similar, problems, MaxLengths);
     }
 
@@ -101,21 +105,21 @@ public sealed partial class CargoTypeAdditionService(IDbContextFactory<ModulesDb
         if (nhm is not null) cargo.NhmCode = nhm.Id;
 
         var cargos = await dbContext.Cargos.AsNoTracking().ToListAsync().ConfigureAwait(false);
-        var similar = new List<CargoTypeMatch>();
+        var similar = cargos.Where(c => IsSimilarInEveryLanguage(cargo, c)).ToList();
+        if (similar.Count > 0)
+            problems.Add(new("SimilarCargoTypeExists", null, $"The names are the same as or similar to those of existing cargo types in every language: {string.Join(", ", similar.Take(MaxSimilar).Select(c => $"'{c.EN}' (id {c.Id})"))}. Use one of them instead."));
         foreach (var (language, name) in Names)
         {
             var value = name.Get(cargo);
             if (value.IsEmpty) continue;
-            var found = Similar(cargos, language, value);
-            if (found.Count == 0) continue;
-            problems.Add(SimilarProblem(language, value, found));
-            similar.AddRange(found.Where(f => similar.All(s => s.Id != f.Id)));
+            var same = SameNamed(cargos.Except(similar), language, value);
+            if (same.Count > 0) problems.Add(SameNameProblem(language, value, same));
         }
 
         if (problems.Count > 0)
         {
             Logger.CargoTypeRefused(loggedName, loggedCode, userId.Value, string.Join(", ", problems.Select(p => p.Language is null ? p.Code : $"{p.Code}({p.Language})").Distinct()));
-            return new(false, null, problems, [.. similar.Take(MaxSimilar)]);
+            return new(false, null, problems, [.. similar.Take(MaxSimilar).Select(c => Match(c, "en"))]);
         }
 
         dbContext.Cargos.Add(cargo);
@@ -134,8 +138,8 @@ public sealed partial class CargoTypeAdditionService(IDbContextFactory<ModulesDb
         else if (name.Length > max) problems.Add(new("NameTooLong", language, $"The name in '{language}' has {name.Length} characters; at most {max} are permitted, so that it fits on waybills."));
     }
 
-    private static CargoTypeProblem SimilarProblem(string language, string name, IReadOnlyList<CargoTypeMatch> similar) =>
-        new("SimilarCargoTypeExists", language, $"The name '{name}' is the same as or similar to existing cargo types in '{language}': {string.Join(", ", similar.Select(s => $"'{s.Name}' (id {s.Id})"))}. Use one of them instead.");
+    private static CargoTypeProblem SameNameProblem(string language, string name, IReadOnlyList<CargoTypeMatch> same) =>
+        new("SameNameExists", language, $"The name '{name}' is already the name of {string.Join(", ", same.Select(s => $"'{s.Name}' (id {s.Id}, '{s.EnglishName}' in English)"))} in '{language}'. Use that cargo type if it is the same goods; otherwise choose another name.");
 
     private static async Task<NHM?> FindNhmAsync(ModulesDbContext dbContext, string? nhmCode, List<CargoTypeProblem> problems)
     {
@@ -158,13 +162,40 @@ public sealed partial class CargoTypeAdditionService(IDbContextFactory<ModulesDb
             .Where(c => get(c) is { Length: > 0 } existing && IsSimilar(name, existing))
             .OrderBy(c => get(c), StringComparer.OrdinalIgnoreCase)
             .Take(MaxSimilar)
-            .Select(c => new CargoTypeMatch(c.Id, get(c)!, c.EN, c.NhmCode > 0 ? Code(c.NhmCode) : null))];
+            .Select(c => Match(c, language))];
+    }
+
+    private static List<CargoTypeMatch> SameNamed(IEnumerable<Cargo> cargos, string language, string name)
+    {
+        var get = Names[language].Get;
+        var normalized = Normalized(name);
+        return [.. cargos.Where(c => get(c) is { Length: > 0 } existing && Normalized(existing) == normalized).Take(MaxSimilar).Select(c => Match(c, language))];
+    }
+
+    private static CargoTypeMatch Match(Cargo cargo, string language) =>
+        new(cargo.Id, Names[language].Get(cargo) ?? string.Empty, cargo.EN, cargo.NhmCode > 0 ? Code(cargo.NhmCode) : null);
+
+    /// <summary>
+    /// Whether a proposed cargo type is an existing one: their names are similar in every language where both have a name. A similar
+    /// name in some languages only is a coincidence of spelling, not the same goods.
+    /// </summary>
+    internal static bool IsSimilarInEveryLanguage(Cargo proposed, Cargo existing)
+    {
+        var compared = 0;
+        foreach (var (get, _) in Names.Values)
+        {
+            if (get(proposed) is not { Length: > 0 } a || get(existing) is not { Length: > 0 } b) continue;
+            if (!IsSimilar(a, b)) return false;
+            compared++;
+        }
+        return compared > 0;
     }
 
     /// <summary>
     /// Whether two names in the same language are the same or similar: equal when case and accents are ignored, nearly equal (a typing
-    /// error or a plural ending), or all the words of one are in the other ("Leksaker" and "Leksaker och spel"). Words of fewer than
-    /// three letters and joining words are ignored; a word matches another that begins with it, when both have at least four letters.
+    /// error or a plural ending, in names of at least five letters), or all the words of one are in the other ("Leksaker" and
+    /// "Leksaker och spel"). Words of fewer than three letters and joining words are ignored; a word matches another that begins with
+    /// it, when both have at least four letters. Short names differing in one letter are often different goods ("Sylt", "Salt", "Malt").
     /// </summary>
     internal static bool IsSimilar(string first, string second)
     {
@@ -172,7 +203,7 @@ public sealed partial class CargoTypeAdditionService(IDbContextFactory<ModulesDb
         var b = Normalized(second);
         if (a == b) return true;
         var shorter = Math.Min(a.Length, b.Length);
-        if (shorter >= 4 && Distance(a, b) <= Math.Max(1, shorter / 5)) return true;
+        if (shorter >= 5 && Distance(a, b) <= Math.Max(1, shorter / 5)) return true;
         var aWords = Words(a);
         var bWords = Words(b);
         return aWords.Count > 0 && bWords.Count > 0 &&

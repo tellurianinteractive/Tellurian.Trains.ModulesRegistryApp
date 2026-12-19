@@ -63,7 +63,7 @@ Only the path is logged, never the query string (it can hold an API key).
 | Event id | Level | Event |
 |---|---|---|
 | 6001 | Information | Cargo type added: cargo type id, English name, NHM code, user id |
-| 6002 | Warning | Cargo type refused: proposed name (English, or the first given), NHM code as given, user id and the reasons (`NameMissing`, `NameTooLong`, `SimilarCargoTypeExists`, each with its language, `NhmCodeMissing`, `NhmCodeUnknown`, `DefaultClassesTooLong`). Expected: the AI assistant then tells the user why. |
+| 6002 | Warning | Cargo type refused: proposed name (English, or the first given), NHM code as given, user id and the reasons (`NameMissing`, `NameTooLong`, `SameNameExists`, each with its language, `SimilarCargoTypeExists` (similar names in every language), `NhmCodeMissing`, `NhmCodeUnknown`, `DefaultClassesTooLong`). Expected: the AI assistant then tells the user why. |
 
 The proposed name is logged, an exception to logging only ids: it is the name of goods, at most a few dozen characters.
 
