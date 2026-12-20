@@ -1,6 +1,10 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.25
+Released 2026-12-20
+- AI assistants can find meetings by theme, also from what the meetings' public pages on FREMO's site and Modulsyd's forum say.
+- Links to meetings in FREMO's calendar are renewed when they have changed there.
 ## Release 2.1.24
 Released 2026-12-19
 - *Change log*: changes made without signing in show the user's name or *System*, *!* before a name leaves that person out, and today's changes are shown first.

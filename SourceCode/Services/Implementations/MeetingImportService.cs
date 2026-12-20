@@ -6,7 +6,8 @@ namespace ModulesRegistry.Services.Implementations;
 /// Brings the meetings of an external calendar (<see cref="IMeetingCalendar"/>) into the Registry, so that each is there once:
 /// <list type="bullet">
 /// <item>A meeting already imported or linked (<see cref="Meeting.ExternalUid"/>) is left as it is, except that it is cancelled
-/// when the calendar has cancelled it, and approved when the calendar has approved it (never the other way).</item>
+/// when the calendar has cancelled it, and approved when the calendar has approved it (never the other way), and that its link to the
+/// calendar's site is renewed when the calendar has another one, since links change there and then no longer work.</item>
 /// <item>A meeting already in the Registry (<see cref="ExternalMeetingMatching"/>) gets the calendar's id, and its status as above.</item>
 /// <item>Any other meeting is added, approved or planned as in the calendar, organised by the FREMO group of its country, which is
 /// created when the country has none. A cancelled one, or one whose country is unknown or not in the Registry, is not added.</item>
@@ -62,6 +63,11 @@ public sealed class MeetingImportService(IDbContextFactory<ModulesDbContext> fac
                     meeting.Status = (int)MeetingStatus.Approved;
                     result.Approved++;
                 }
+                if (HasNewLink(external, meeting))
+                {
+                    meeting.ExternalLink = external.Link;
+                    result.LinksRenewed++;
+                }
                 continue;
             }
             if (external.IsCancelled) continue;
@@ -101,6 +107,12 @@ public sealed class MeetingImportService(IDbContextFactory<ModulesDbContext> fac
             return group;
         }
     }
+
+    // Only a link to the same part of the same site (https://www.fremo-net.eu/treffen/...) is renewed: any other the organiser has chosen.
+    private static bool HasNewLink(ExternalMeeting external, Meeting meeting) =>
+        external.IsLinkToMeeting && external.Link != meeting.ExternalLink?.Trim() &&
+        Uri.TryCreate(external.Link, UriKind.Absolute, out var link) && Uri.TryCreate(meeting.ExternalLink?.Trim(), UriKind.Absolute, out var current) &&
+        link.Host.EqualsCaseInsensitive(current.Host) && link.Segments.Length > 2 && current.Segments.Length > 2 && link.Segments[1] == current.Segments[1];
 
     // Corrected as a meeting saved in the app: the name without city, venue, dates and scales (MeetingNameCorrection); the scales are
     // the calendar's and those taken out of the name. A name still too long is cut at a word, and then also given in full first in the
@@ -143,11 +155,13 @@ public sealed class MeetingImportResult
     public int Cancelled { get; set; }
     /// <summary>Meetings already in the Registry that the calendar has approved since.</summary>
     public int Approved { get; set; }
+    /// <summary>Meetings already in the Registry whose link to the calendar's site has changed there.</summary>
+    public int LinksRenewed { get; set; }
     /// <summary>Meetings not added since their country is unknown or not in the Registry.</summary>
     public int WithoutCountry { get; set; }
     /// <summary>The countries whose FREMO group was created.</summary>
     public List<string> CreatedGroups { get; } = [];
 
     public override string ToString() =>
-        $"{Added} added, {Linked} linked, {Cancelled} cancelled, {Approved} approved, {WithoutCountry} without country{(CreatedGroups.Count > 0 ? $", groups created for {string.Join(", ", CreatedGroups)}" : string.Empty)}";
+        $"{Added} added, {Linked} linked, {Cancelled} cancelled, {Approved} approved, {WithoutCountry} without country{(LinksRenewed > 0 ? $", {LinksRenewed} links renewed" : string.Empty)}{(CreatedGroups.Count > 0 ? $", groups created for {string.Join(", ", CreatedGroups)}" : string.Empty)}";
 }

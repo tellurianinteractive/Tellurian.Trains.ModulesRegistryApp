@@ -54,6 +54,7 @@ public sealed partial class FremoMeetingCalendar(IHttpClientFactory httpClientFa
             IsCancelled = calendarEvent.IsCancelled,
             IsApproved = calendarEvent.IsConfirmed,
             Link = listing?.Link ?? $"{BaseAddress}{StartPagePath}",
+            IsLinkToMeeting = listing is not null,
             Details = PlainText(calendarEvent.Description),
         };
     }

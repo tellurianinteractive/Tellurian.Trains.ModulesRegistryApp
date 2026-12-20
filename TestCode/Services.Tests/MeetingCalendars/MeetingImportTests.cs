@@ -260,6 +260,28 @@ public sealed class MeetingImportTests
         Assert.AreEqual(Uid("1577"), saved.ExternalUid);
     }
 
+    [TestMethod]
+    [DataRow("https://www.fremo-net.eu/treffen/treffen-anzeigen?meeting=1577&cHash=old", true, DisplayName = "An outdated link to the calendar's site")]
+    [DataRow("https://www.modulsyd.se/forum/viewtopic.php?t=1", false, DisplayName = "The organiser's own link")]
+    [DataRow("https://www.fremo-net.eu/forum/thread/1", false, DisplayName = "Another part of the calendar's site")]
+    [DataRow(null, false, DisplayName = "No link")]
+    public async Task OnlyAnOutdatedLinkToTheCalendarsSiteIsRenewed(string? current, bool isRenewed)
+    {
+        const string link = "https://www.fremo-net.eu/treffen/treffen-anzeigen?meeting=1577&cHash=new";
+        await using (var dbContext = _factory.CreateDbContext())
+        {
+            (await dbContext.Meetings.SingleAsync(m => m.Id == Kiel)).ExternalLink = current;
+            await dbContext.SaveChangesAsync();
+        }
+        var external = External("1577", "DE", "6. Kieler Modultreffen", "Kiel", null, new(2027, 1, 20), new(2027, 1, 24)) with { Link = link };
+
+        Assert.AreEqual(0, (await Importer.ImportAsync([external], Today)).LinksRenewed, "Only the calendar's start page is known.");
+        var result = await Importer.ImportAsync([external with { IsLinkToMeeting = true }], Today);
+
+        Assert.AreEqual(isRenewed ? 1 : 0, result.LinksRenewed);
+        Assert.AreEqual(isRenewed ? link : current, (await _factory.FindAsync<Meeting>(Kiel))!.ExternalLink);
+    }
+
     private static string Uid(string id) => $"FREMONET-MEETING-{id.PadLeft(10, '0')}";
 
     private static ExternalMeeting External(string id, string country, string name, string city, string? venue, DateOnly start, DateOnly end) => new()

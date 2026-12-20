@@ -39,6 +39,7 @@ public partial class ModulesDbContext : DbContext
     public virtual DbSet<Locality> Localities { get; set; }
     public virtual DbSet<Meeting> Meetings { get; set; }
     public virtual DbSet<MeetingAdministrator> MeetingAdministrators { get; set; }
+    public virtual DbSet<MeetingPage> MeetingPages { get; set; }
     public virtual DbSet<MeetingParticipant> MeetingParticipants { get; set; }
     public virtual DbSet<MeetingParticipantPurchasedItem> MeetingParticipantPurchasedItems { get; set; }
     public virtual DbSet<MeetingParticipantRoommate> MeetingParticipantRoommates { get; set; }
@@ -115,6 +116,7 @@ public partial class ModulesDbContext : DbContext
         modelBuilder.MapLocality();
         modelBuilder.MapMeeting();
         modelBuilder.MapMeetingAdministrator();
+        modelBuilder.MapMeetingPage();
         modelBuilder.MapMeetingParticipant();
         modelBuilder.MapMeetingParticipantPurchasedItem();
         modelBuilder.MapMeetingParticipantRoommate();

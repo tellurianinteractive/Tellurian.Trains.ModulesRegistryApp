@@ -18,7 +18,7 @@ namespace ModulesRegistry.Data.ChangeTracking;
 /// rolls back the whole save. A caller's own transaction is used and left to the caller.
 /// </para>
 /// <para>
-/// Only entities with a single <see cref="int"/> key are logged. Retention: rows beyond
+/// Only entities with a single <see cref="int"/> key are logged, except <see cref="MeetingPage"/>. Retention: rows beyond
 /// <see cref="ChangeLogOptions.MaxRowsPerObject"/> for a saved object are deleted in the same transaction; rows older than
 /// <see cref="ChangeLogOptions.MaxAgeDays"/> by the daily scheduled task <c>ChangeLogCleanupTask</c>.
 /// </para>
@@ -142,6 +142,7 @@ public sealed class ChangeLogInterceptor(ICurrentUser currentUser, ChangeLogOpti
 
     private static bool IsLogged(IEntityType entityType) =>
         entityType.ClrType != typeof(ChangeLog) &&
+        entityType.ClrType != typeof(MeetingPage) && // A copy renewed every night, not a change of anyone.
         !entityType.IsOwned() &&
         entityType.FindPrimaryKey() is { Properties: [{ ClrType: var keyType }] } && keyType == typeof(int);
 

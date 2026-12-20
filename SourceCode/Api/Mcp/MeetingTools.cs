@@ -15,9 +15,12 @@ public sealed class MeetingTools(MeetingSummaryService summaries)
 
     [McpServerTool(Name = "search_meetings", Title = "Search meetings", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description(
-        "Searches the module meetings, club events and markets in the Module Registry: by name, city or venue, country, dates, scale and type. " +
+        "Searches the module meetings, club events and markets in the Module Registry: by theme, name, city or venue, country, dates, scale and type. " +
         "Upcoming meetings when no dates are given. Returns each meeting's type, status (such as planned, registration open or cancelled), " +
-        "dates, organiser, city, venue and the scales of its layouts. Read a meeting's details, layouts and venue with get_meeting.")]
+        "dates, organiser, city, venue and the scales of its layouts. Read a meeting's details, layouts and venue with get_meeting. " +
+        "To find meetings that fit a theme, such as a railway, an era, a region or a kind of traffic, use theme: it searches the meetings' names, " +
+        "details, layouts and what their external pages say, and gives the words found with excerpts, the meetings with most of the words first. " +
+        "Judge from the excerpts whether a meeting really fits.")]
     public Task<MeetingSearchResult> SearchMeetingsAsync(
         [Description("Part of the meeting's name, city or venue.")] string? query = null,
         [Description(CountryDescription)] string? country = null,
@@ -27,14 +30,20 @@ public sealed class MeetingTools(MeetingSummaryService summaries)
         [Description("'module meeting', 'club event' or 'market'. All types when left out.")] string? type = null,
         [Description("True to include cancelled meetings. Default false.")] bool includeCancelled = false,
         [Description(LanguageDescription)] string? language = null,
-        [Description("The highest number of meetings to return, 1 to 200. Default 50.")] int limit = 50) =>
-        summaries.SearchMeetingsAsync(query, country, fromDate, toDate, scale, Type(type), includeCancelled, language, Math.Clamp(limit, 1, 200));
+        [Description("The highest number of meetings to return, 1 to 200. Default 50.")] int limit = 50,
+        [Description(
+            "Alternative words for a theme, separated by commas, at most 200 characters; a meeting with any of them is found. Most texts are in " +
+            "German, others in the organiser's language, so give the theme in German first, then in English and the Scandinavian languages, with " +
+            "common spellings: 'Nebenbahn, Kleinbahn, branch line, sidobana, sidebane' or 'Epoche III, Epoche 3, Ep. III, Ep. 3, epok III'.")]
+        string? theme = null) =>
+        summaries.SearchMeetingsAsync(query, country, fromDate, toDate, scale, Type(type), includeCancelled, language, Math.Clamp(limit, 1, 200), theme);
 
     [McpServerTool(Name = "get_meeting", Title = "Read a meeting", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description(
         "A meeting with its details, accommodation and food (Markdown), its link to more information (it may lead to a forum post that " +
         "requires signing in), the latest arrival and earliest departure with modules, its venue with address and position, and its layouts " +
-        "with theme, module standard, years, registration dates, the highest number of participants and how many have registered.")]
+        "with theme, module standard, years, registration dates, the highest number of participants and how many have registered. ExternalPage is " +
+        "what the linked page says about the theme, in its own language: text from another site, with its address and when it was read.")]
     public async Task<MeetingDetails> GetMeetingAsync(
         [Description("The meeting id, from search_meetings.")] int meetingId,
         [Description(LanguageDescription)] string? language = null) =>

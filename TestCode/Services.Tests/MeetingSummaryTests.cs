@@ -186,6 +186,45 @@ public sealed class MeetingSummaryTests
         Assert.AreEqual("Parkering vid entrén. Loading dock at the back", (await Service.SearchVenuesAsync(query: "jönköping", language: "de")).Venues.Single().Description, "English when the language has none.");
     }
 
+    [TestMethod]
+    public async Task SearchesByThemeInThePageTheDetailsAndTheLayouts()
+    {
+        await _factory.SeedAsync(
+            NewPage(AtGarage, "## Thema\n\nEine Nebenbahn in Epoche III."),
+            NewPage(Internal, "Nebenbahn in Epoche III"));
+
+        var result = await Service.SearchMeetingsAsync(theme: "Nebenbahn, Epoche III, 1960s");
+
+        CollectionAssert.AreEqual(new[] { AtGarage, Upcoming }, result.Meetings.Select(m => m.Id).ToArray(), "Most words first, and never internal meetings.");
+        Assert.AreEqual(2, result.Total);
+        CollectionAssert.AreEqual(new[] { "Nebenbahn", "Epoche III" }, result.Meetings[0].ThemeMatch!.Words.ToArray());
+        CollectionAssert.AreEqual(new[] { "## Thema Eine Nebenbahn in Epoche III." }, result.Meetings[0].ThemeMatch!.Excerpts.ToArray());
+        CollectionAssert.AreEqual(new[] { "Sweden 1960s" }, result.Meetings[1].ThemeMatch!.Excerpts.ToArray(), "The layout's theme.");
+        Assert.AreEqual(Upcoming, (await Service.SearchMeetingsAsync(theme: "Nebenbahn, 1960s", scale: "N")).Meetings.Single().Id, "With the other conditions.");
+        Assert.AreEqual(0, (await Service.SearchMeetingsAsync(theme: "Zahnradbahn")).Total);
+        Assert.IsNull((await Service.SearchMeetingsAsync()).Meetings[0].ThemeMatch, "Only in a search by theme.");
+    }
+
+    [TestMethod]
+    public async Task MeetingHasTheTextOfItsExternalPage()
+    {
+        await _factory.SeedAsync(NewPage(Upcoming, "## Thema"));
+
+        var page = (await Service.FindMeetingAsync(Upcoming))!.ExternalPage;
+
+        Assert.AreEqual("## Thema", page!.Text);
+        Assert.AreEqual("https://forum.example/topic/1", page.Address);
+        Assert.IsNull((await Service.FindMeetingAsync(AtGarage))!.ExternalPage);
+    }
+
+    private static MeetingPage NewPage(int meetingId, string text) => new()
+    {
+        MeetingId = meetingId,
+        Address = "https://forum.example/topic/1",
+        Text = text,
+        FetchedAt = new DateTimeOffset(2027, 3, 1, 3, 10, 0, TimeSpan.Zero),
+    };
+
     private static Meeting NewMeeting(int id, string name, DateTime start, int? venueId = null, int groupId = Club, bool isInternal = false,
         MeetingStatus status = MeetingStatus.Planned, MeetingType type = MeetingType.ModuleMeeting) => new()
     {
