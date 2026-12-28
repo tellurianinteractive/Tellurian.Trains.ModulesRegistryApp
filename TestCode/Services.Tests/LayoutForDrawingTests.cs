@@ -210,6 +210,20 @@ public sealed class LayoutForDrawingTests
     }
 
     [TestMethod]
+    public async Task TheResponsiblePersonIsTheParticipantTheModuleIsRegisteredOnNotItsOwner()
+    {
+        await _factory.SeedAsync(new Module { Id = 77, FullName = "Klubbens", ScaleId = H0, StandardId = 1, Length = 1000, ModuleOwnerships = [new ModuleOwnership { GroupId = SwedishClub, OwnedShare = 1 }] });
+        await _factory.SeedAsync(new MeetingParticipant { Id = 91, MeetingId = OpenLayout, PersonId = MemberId });
+        await _factory.SeedAsync(new LayoutParticipant { Id = 91, MeetingParticipantId = 91, LayoutId = OpenLayout, PersonId = MemberId });
+        await _factory.SeedAsync(new LayoutModule { Id = 901, LayoutParticipantId = 91, ModuleId = 77 });
+
+        var modules = (await Service.ModulesAsync(Other, OpenLayout))!.Modules.ToDictionary(m => m.ModuleId);
+
+        Assert.AreEqual("Ola Nordmann", modules[77].ResponsiblePerson, "A group owns it.");
+        Assert.AreEqual("Anna Ägare", modules[LineModule].ResponsiblePerson);
+    }
+
+    [TestMethod]
     public async Task AStationIsCalledWhatItIsInTheLayoutAndHasTheRegistrysTracks()
     {
         await SeedLayoutStationAsync();

@@ -101,6 +101,7 @@ public static class PublicApi
         "For drawing applications, in the default JSON format: every module registered for the layout, each with file, its module file in the format tellurian-drawing " +
         "(https://github.com/tellurianinteractive/Tellurian.Trains.Drawing/blob/master/schemas/module.v3.json), also for a module without a drawing (hasDrawing false), " +
         "which then also has autoDraw, the data it can be auto-drawn from. " +
+        "responsiblePerson is the name of the participant the module is registered on, who brings it to the meeting; not always an owner, who are in the file. " +
         "A module that is a station has it as its operationLocation, called as in the layout, with the station's tracks. " +
         "A track that no track element of the drawing refers to with stationTrackId is to be assigned in the drawing application; several elements can refer to the same track. " +
         "The Registry's track length is an entered length (isLengthEntered), since it can be shorter than the drawn track for clearance or a signal. It is given as it is, also when the track's elements so far are shorter: warn the user, who assigns more elements or enters a shorter length. " +

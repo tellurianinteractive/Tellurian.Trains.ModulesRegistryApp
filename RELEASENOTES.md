@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.26
+Released 2026-12-28
+- Module Draw gets the name of the participant each module of a meeting is registered on, who brings the module, and not only its owners.
 ## Release 2.1.25
 Released 2026-12-20
 - AI assistants can find meetings by theme, also from what the meetings' public pages on FREMO's site and Modulsyd's forum say.

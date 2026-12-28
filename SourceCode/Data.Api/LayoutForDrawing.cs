@@ -57,7 +57,10 @@ public record LayoutModulesForDrawing(LayoutForDrawing Layout, IReadOnlyList<Lay
 /// </param>
 /// <param name="AutoDraw">For a module without a drawing: the data it can be auto-drawn from, in Module Draw's format.</param>
 /// <param name="Regions">The regions the module's station, mostly a shadow station, stands for in the layout.</param>
-public record LayoutModuleForDrawing(int ModuleId, bool HasDrawing, JsonElement File, JsonElement? AutoDraw, IReadOnlyList<StationRegion> Regions);
+/// <param name="ResponsiblePerson">
+/// The name of the participant the module is registered on, who brings it to the meeting: always a person, and not always an owner.
+/// </param>
+public record LayoutModuleForDrawing(int ModuleId, bool HasDrawing, JsonElement File, JsonElement? AutoDraw, IReadOnlyList<StationRegion> Regions, string? ResponsiblePerson = null);
 
 /// <summary>A region that a station stands for in a layout.</summary>
 public record StationRegion(int Id, string Name, string? CountryCode, string? BackgroundColor);

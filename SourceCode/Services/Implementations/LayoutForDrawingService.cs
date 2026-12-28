@@ -48,7 +48,8 @@ public sealed class LayoutForDrawingService(IDbContextFactory<ModulesDbContext> 
 
         var registered = await dbContext.LayoutModules.AsNoTracking()
             .Where(IsRegistered).Where(lm => lm.LayoutParticipant.LayoutId == layoutId)
-            .Select(lm => new { lm.ModuleId, lm.LayoutStationId })
+            .OrderBy(lm => lm.Id)
+            .Select(lm => new { lm.ModuleId, lm.LayoutStationId, lm.LayoutParticipant.Person })
             .ToListAsync(cancellationToken);
         var moduleIds = registered.Select(r => r.ModuleId).Distinct().ToList();
         var modules = await dbContext.Modules.AsNoTracking()
@@ -75,7 +76,10 @@ public sealed class LayoutForDrawingService(IDbContextFactory<ModulesDbContext> 
         var layoutStationIds = registered.ToLookup(r => r.ModuleId, r => r.LayoutStationId);
         var stations = StationsByModule(modules, layoutStations, (module, station) => layoutStationIds[module.Id].Contains(station.Id));
 
-        return new(layout, [.. modules.Select(m => ForDrawing(m, m.ModuleDrawingId is int id ? drawings.GetValueOrDefault(id) : null, stations.GetValueOrDefault(m.Id)))]);
+        // Who brings it: the participant it is registered on. The first one, should it be registered on several.
+        var persons = registered.DistinctBy(r => r.ModuleId).ToDictionary(r => r.ModuleId, r => r.Person);
+
+        return new(layout, [.. modules.Select(m => ForDrawing(m, m.ModuleDrawingId is int id ? drawings.GetValueOrDefault(id) : null, stations.GetValueOrDefault(m.Id), persons[m.Id]))]);
     }
 
     /// <summary>
@@ -98,7 +102,7 @@ public sealed class LayoutForDrawingService(IDbContextFactory<ModulesDbContext> 
         return result;
     }
 
-    private static LayoutModuleForDrawing ForDrawing(Module module, byte[]? drawing, LayoutStation? station)
+    private static LayoutModuleForDrawing ForDrawing(Module module, byte[]? drawing, LayoutStation? station, Person responsible)
     {
         var (file, hasDrawing) = ModuleDrawings.InLayout(drawing, module, station);
         return new(
@@ -106,7 +110,8 @@ public sealed class LayoutForDrawingService(IDbContextFactory<ModulesDbContext> 
             hasDrawing,
             Json(file),
             hasDrawing ? null : JsonSerializer.SerializeToElement(ModuleForDrawingService.Parameters(module) with { IsOperationPlace = station is not null }, DrawingJsonContext.Default.AutoDrawParameters),
-            [.. (station?.Regions ?? []).OrderBy(r => r.Id).Select(r => new StationRegion(r.Id, r.LocalName.OrNullIfEmpty ?? r.EnglishName, r.Country?.IsoCode?.ToUpperInvariant(), r.BackColor.OrNullIfEmpty))]);
+            [.. (station?.Regions ?? []).OrderBy(r => r.Id).Select(r => new StationRegion(r.Id, r.LocalName.OrNullIfEmpty ?? r.EnglishName, r.Country?.IsoCode?.ToUpperInvariant(), r.BackColor.OrNullIfEmpty))],
+            responsible.Name().OrNullIfEmpty);
     }
 
     private static JsonElement Json(string text)
