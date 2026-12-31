@@ -255,7 +255,6 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
         entity.CorrectInput(); // Corrected, not validated (EntityCorrectionExtensions, Migration step 3.5).
         if (!principal.IsAuthenticated()) return principal.SaveNotAuthorised<Module>();
         ownerRef = principal.UpdateFrom(ownerRef);
-        entity.Length = entity.TotalLength();
         using var dbContext = Factory.CreateDbContext();
         var standard = await dbContext.ModuleStandards // This statement replaces the need to enter this in the user interface.
             .Where(ms => ms.Id == entity.StandardId)
@@ -275,6 +274,8 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
             var ownerCountryIds = await dbContext.ModuleOwnerCountryIdsAsync(existing?.Id ?? 0, ownerRef);
             if (!await dbContext.StorageLocalitiesFor(principal, ownerCountryIds).AnyAsync(l => l.Id == entity.StoredAtLocalityId)) return principal.SaveNotAuthorised<Module>();
         }
+        entity.ModuleDrawingId = existing?.ModuleDrawingId; // Changed only by uploads; the length may be the drawing's.
+        entity.Length = entity.TotalLength();
         if (await IsSameNameAlreadyExisting(dbContext, entity, ownerRef)) return Strings.ModuleNameIsAlreadyTaken.SaveResult(entity);
 
         if (existing is null)
@@ -285,7 +286,6 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
             entity.DwgDrawingId = null;
             entity.PdfDocumentationId = null;
             entity.SkpDrawingId = null;
-            entity.ModuleDrawingId = null;
             entity.LastMeetingRegistrationDate = null; // Set only by meeting registrations.
             dbContext.Add(entity);
             return (await dbContext.SaveChangesAsync()).SaveResult(entity);
@@ -294,7 +294,6 @@ public sealed class ModuleService(IDbContextFactory<ModulesDbContext> factory, I
         entity.DwgDrawingId = existing.DwgDrawingId;
         entity.PdfDocumentationId = existing.PdfDocumentationId;
         entity.SkpDrawingId = existing.SkpDrawingId;
-        entity.ModuleDrawingId = existing.ModuleDrawingId;
         entity.LastMeetingRegistrationDate = existing.LastMeetingRegistrationDate;
         dbContext.Entry(existing).CurrentValues.SetValues(entity);
         if (dbContext.Entry(existing).State == EntityState.Unchanged) return (-1).SaveResult(existing);

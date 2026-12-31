@@ -27,7 +27,15 @@ public abstract record TaskSchedule
         return new MonthlySchedule(day, at);
     }
 
+    /// <summary>Once only: due until the task has completed.</summary>
+    public static TaskSchedule Once { get; } = new OnceSchedule();
+
     private static DateTimeOffset Utc(DateOnly date, TimeOnly time) => new(date.ToDateTime(time), TimeSpan.Zero);
+
+    private sealed record OnceSchedule : TaskSchedule
+    {
+        public override DateTimeOffset LatestDueTime(DateTimeOffset now) => DateTimeOffset.MinValue;
+    }
 
     private sealed record EverySchedule(TimeSpan Interval) : TaskSchedule
     {

@@ -11,6 +11,8 @@ public static partial class ScheduledTaskLog
     public const int TaskCompletedEventId = 5002;
     public const int TaskFailedEventId = 5003;
     public const int RunFailedEventId = 5004;
+    public const int ModuleDimensionsUpdatedEventId = 5005;
+    public const int ModuleDimensionsUpdateFailedEventId = 5006;
 
     [LoggerMessage(EventId = TaskStartedEventId, Level = LogLevel.Information, Message = "Scheduled task {TaskName} started")]
     public static partial void TaskStarted(this ILogger logger, string taskName);
@@ -24,4 +26,10 @@ public static partial class ScheduledTaskLog
     /// <summary>The scheduled tasks couldn't be run at all, for example when the database can't be reached.</summary>
     [LoggerMessage(EventId = RunFailedEventId, Level = LogLevel.Error, Message = "Running the scheduled tasks failed")]
     public static partial void RunFailed(this ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = ModuleDimensionsUpdatedEventId, Level = LogLevel.Information, Message = "Module {ModuleId} takes its dimensions from its drawing: before {Before}; after {After}")]
+    public static partial void ModuleDimensionsUpdated(this ILogger logger, int moduleId, string before, string after);
+
+    [LoggerMessage(EventId = ModuleDimensionsUpdateFailedEventId, Level = LogLevel.Warning, Message = "Module {ModuleId} could not take its dimensions from its drawing")]
+    public static partial void ModuleDimensionsUpdateFailed(this ILogger logger, Exception exception, int moduleId);
 }

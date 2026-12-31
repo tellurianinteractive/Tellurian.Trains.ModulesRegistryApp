@@ -98,7 +98,13 @@ public static class ModuleExtensions
         var text = new StringBuilder(100);
         text.Append(me.Standard is null ? "" : $"{me.Standard.ShortName}");
 
-        if (me.IsCurve() && me.IsStraight())
+        if (me.HasDimensionsInDrawing())
+        {
+            if (me.NumberOfThroughTracks > 0) text.Append(", ").Append(me.NumberOfThroughTracks == 1 ? SingleTrack : me.NumberOfThroughTracks == 2 ? DoubleTrack : $"{me.NumberOfThroughTracks} {ThroughTracks.ToLowerInvariant()}");
+            if (me.Length > 0) text.Append($", {me.Length}mm");
+            text.Append($", {SeeDrawingForDimensions}");
+        }
+        else if (me.IsCurve() && me.IsStraight())
         {
             text.Append(", ");
             text.Append(Straight);
@@ -261,8 +267,17 @@ public static class ModuleExtensions
         if (curveLength.HasValue && me.Straight.HasValue) return curveLength.Value + me.Straight.Value;
         if (curveLength.HasValue) return curveLength.Value;
         if (me.Straight.HasValue) return me.Straight.Value;
-        return 0.0;
+        return me.HasDimensionsInDrawing() ? me.Length : 0.0;
     }
+
+    /// <summary>Whether the module has a straight part or a curve, which give its length.</summary>
+    public static bool HasDimensions(this Module me) => me.Straight.HasValue || me.Radius.HasValue && me.Angle.HasValue;
+
+    /// <summary>
+    /// Whether the module's dimensions are only in its drawing, since a straight and a curve can't describe it, such as when it has more
+    /// than two end plates. Its length is then the drawing's.
+    /// </summary>
+    public static bool HasDimensionsInDrawing([NotNullWhen(true)] this Module? me) => me is { ModuleDrawingId: not null } && !me.HasDimensions();
 
 }
 

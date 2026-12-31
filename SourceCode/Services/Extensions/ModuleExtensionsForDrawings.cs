@@ -1,4 +1,6 @@
 using ModuleRegistryData = Tellurian.Trains.Models.Drawings.ModuleRegistryData;
+using ModuleRegistryDimensions = Tellurian.Trains.Models.Drawings.ModuleRegistryDimensions;
+using ModuleShape = Tellurian.Trains.Models.Drawings.ModuleShape;
 using RailSystem = Tellurian.Trains.Models.Drawings.RailSystem;
 
 namespace ModulesRegistry.Services.Extensions;
@@ -6,6 +8,9 @@ namespace ModulesRegistry.Services.Extensions;
 /// <summary>What a module takes from its drawing when one is uploaded (<see cref="Implementations.ModuleDrawings"/>).</summary>
 public static class ModuleExtensionsForDrawings
 {
+    private const double LengthTolerance = 10;
+    private const double RelativeLengthTolerance = 0.02;
+
     extension(Module module)
     {
         /// <summary>
@@ -26,22 +31,8 @@ public static class ModuleExtensionsForDrawings
             module.IsTurntable = shared.IsTurntable;
             module.IsSignalModule = shared.IsSignalModule;
             if (shared.NumberOfThroughTracks is int throughTracks) module.NumberOfThroughTracks = (short)throughTracks;
-            if (shared.Measures is { } measures)
-            {
-                // The measures are taken along the drawing's main path. A drawing without one, such as a converted SketchUp drawing
-                // of a shape whose centre line can't be told, has no length and tells nothing of them: the module keeps its own
-                // (before 2.1.14 its radius, angle and straight were cleared).
-                if (measures.Length is double length)
-                {
-                    module.Radius = measures.Radius;
-                    module.Angle = measures.Angle;
-                    module.Straight = measures.Straight;
-                    module.Length = length;
-                    if (measures.Width is double width) module.Width = width;
-                }
-                if (measures.NumberOfSections > 0) module.NumberOfSections = (short)measures.NumberOfSections;
-                module.CorrectMeasures();
-            }
+            if (shared.Measures is { NumberOfSections: > 0 } measures) module.NumberOfSections = (short)measures.NumberOfSections;
+            if (shared.Dimensions is { } dimensions) module.TakeDimensions(dimensions);
             if (string.IsNullOrWhiteSpace(module.ConfigurationLabel)) module.ConfigurationLabel = shared.ConfigurationLabel;
             if (string.IsNullOrWhiteSpace(module.PackageLabel)) module.PackageLabel = shared.PackageLabel;
             if (string.IsNullOrWhiteSpace(module.Note)) module.Note = shared.Note;
@@ -49,6 +40,31 @@ public static class ModuleExtensionsForDrawings
             module.RepresentsUptoYear ??= (short?)shared.RepresentsUptoYear;
             module.SpeedLimit ??= (short?)shared.SpeedLimit;
         }
+
+        /// <summary>
+        /// Sets the module's dimensions to those of its drawing. A module they can't describe, such as one with more than two end plates,
+        /// gets only the length, and its drawing is referred to instead (<see cref="ModuleExtensions.HasDimensionsInDrawing"/>). When the
+        /// drawing doesn't tell the shape for sure, the module keeps the dimensions entered, unless the drawn length contradicts them.
+        /// </summary>
+        /// <returns>True when a dimension was changed.</returns>
+        public bool TakeDimensions(ModuleRegistryDimensions dimensions)
+        {
+            ArgumentNullException.ThrowIfNull(dimensions);
+            if (dimensions.Shape == ModuleShape.Unknown && (dimensions.Length is not double drawn || module.HasLengthNear(drawn))) return false;
+            var before = (module.Radius, module.Angle, module.Straight, module.Length, module.Width);
+            module.Radius = dimensions.Radius;
+            module.Angle = dimensions.Angle;
+            module.Straight = dimensions.Straight;
+            if (dimensions.Length is double length) module.Length = length;
+            // A regular module whose outline can't be told keeps its width.
+            if (dimensions.Shape != ModuleShape.Regular || dimensions.Width.HasValue) module.Width = dimensions.Width;
+            module.CorrectMeasures();
+            return before != (module.Radius, module.Angle, module.Straight, module.Length, module.Width);
+        }
+
+        /// <summary>Whether the dimensions entered give the drawn length: a track beside the centre line of a curve is a little longer or shorter.</summary>
+        private bool HasLengthNear(double drawnLength) =>
+            module.HasDimensions() && Math.Abs(module.TotalLength() - drawnLength) <= Math.Max(LengthTolerance, drawnLength * RelativeLengthTolerance);
     }
 
     extension(IQueryable<Module> modules)

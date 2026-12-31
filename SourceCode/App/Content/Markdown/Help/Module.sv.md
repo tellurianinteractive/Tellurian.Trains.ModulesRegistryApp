@@ -32,6 +32,7 @@ En modul kan vara en kurva, rak eller en kombination av båda. Modulens längd b
 - **Radie** och **Vinkel** för modulens kurvdel plus längden på den raka delen, **Rakt**.
 - Modulens totala längd beräknas av applikationen.
 - Du kan också ange modulens **Bredd**, som ska vara modulens bredaste del.
+- När modulen har en **modulritning** tas måtten från ritningen. En modul med fler än två ändplattor, eller med annan form än en raksträcka och en kurva, visar **Se ritning för mått** i stället.
 #### Spår igenom
 - Ett genomgående spår betyder en enkelspårig modul.
 - Två genomgående spår betyder en dubbelspårig modul.

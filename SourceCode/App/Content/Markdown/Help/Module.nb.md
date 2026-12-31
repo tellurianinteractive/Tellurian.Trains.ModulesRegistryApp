@@ -32,6 +32,7 @@ En modul kan være en kurve, rett eller en kombinasjon av begge. Modulens lengde
 - **Radius** og **Vinkel** for modulens kurvedel pluss lengden på den rette delen, **Rett**.
 - Modulens totale lengde beregnes av applikasjonen.
 - Du kan også angi modulens **Bredde**, som skal være modulens bredeste del.
+- Når modulen har en **modultegning**, tas målene fra tegningen. En modul med flere enn to endeplater, eller med en annen form enn en rett del og én kurve, viser **Se tegning for mål** i stedet.
 #### Spor gjennom
 - Ett gjennomgående spor betyr en enkeltsporet modul.
 - To gjennomgående spor betyr en dobbeltsporet modul.

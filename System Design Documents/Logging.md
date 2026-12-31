@@ -212,10 +212,11 @@ Saved data is not logged here but stored in the database table `ChangeLog` (step
 | `ChangeLogCleanup` | Daily 02:00 | Deletes `ChangeLog` rows older than `ChangeLog:MaxAgeDays` |
 | `MeetingCalendarImport` | Daily 03:00 | Brings the meetings of external calendars (`IMeetingCalendar`, today FREMO's `meetings.ical`) into `Meeting` (`MeetingImportService`): a meeting already there gets the calendar's id (`ExternalUid`), others are added, approved when the calendar has confirmed them and else planned, with the FREMO group of their country (created when missing), meetings the calendar confirms later are approved, meetings the calendar cancels are cancelled, and links to the calendar's site that have changed there are renewed. The summary per calendar: read, added, linked, cancelled, approved, without country, links renewed, groups created |
 | `MeetingPageImport` | Daily 03:10 | Reads the pages the upcoming meetings' links lead to, on the sites with an `IMeetingPageReader` (FREMO's meeting pages and Modulsyd's forum), and keeps what they say about the theme in `MeetingPage` as Markdown, without email addresses and phone numbers (`MeetingPageImportService`). A page that can't be read keeps its earlier text. The summary: pages read and failed; many failed ones mean that a site has changed its pages |
+| `ModuleDimensionsUpdate` | Once, with release 2.1.27 | Every module with a drawing takes its dimensions from it, as at an upload; the task can be removed when it has completed |
 | `UnreferencedDocumentCleanup` | 1st of the month 03:30 | Deletes documents that nothing refers to and that weren't changed in the last day |
 | `UserActivitySave` | Every 30 minutes and when the app stops | Adds the successful authentications counted in memory (`UserActivityRecorder`) to `UserActivity`: per user, month (UTC) and kind (1 sign-in, 2 API, 3 MCP). Saves the logins to `UserLogin` (user, time, type 1 interactive, 2 API, 3 MCP): every sign-in, and the first API and MCP call of each user in each hour (UTC); the hours are remembered in memory, so after a restart the first call in that hour is a login again. The rows of both are kept until the user is deleted |
 
-**Scheduled task events** (event ids 5001–5004, `Services/Diagnostics/ScheduledTaskLog.cs`):
+**Scheduled task events** (event ids 5001–5006, `Services/Diagnostics/ScheduledTaskLog.cs`):
 
 | Event id | Level | Event |
 |---|---|---|
@@ -223,6 +224,8 @@ Saved data is not logged here but stored in the database table `ChangeLog` (step
 | 5002 | Information | Task completed (task name, duration in ms, summary such as "2 unreferenced documents removed") |
 | 5003 | Error | Task failed (task name, exception) |
 | 5004 | Error | The tasks couldn't be run at all, for example when the database can't be reached |
+| 5005 | Information | A module took its dimensions from its drawing (module id, dimensions before and after), once with release 2.1.27; expected |
+| 5006 | Warning | A module couldn't take its dimensions from its drawing (module id, exception) |
 
 `UserActivitySave` logs 5001 and 5002 every 30 minutes while the app is awake; that is expected.
 

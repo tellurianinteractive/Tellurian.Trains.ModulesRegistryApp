@@ -32,6 +32,7 @@ A module can be a curve, a straight or a combination of both. The length of a mo
 - A **radius** and **angle** of curve part of module plus **straight** length part.
 - The total **length** of the module is calculated by the application.
 - You can also specify a module **width** that should be the widest part of the module.
+- When the module has a **module drawing**, its measures are taken from the drawing. A module with more than two end plates, or with another shape than a straight and one curve, shows **See drawing for dimensions** instead.
 #### Number of through tracks
 - One through track means a single track module.
 - Two through tracks means a double track module.

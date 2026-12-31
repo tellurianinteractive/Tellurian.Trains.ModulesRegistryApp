@@ -6,6 +6,7 @@ using ModulesRegistry.Services.Extensions;
 using ModulesRegistry.Services.Implementations;
 using System.Security.Claims;
 using System.Text;
+using Tellurian.Trains.Models.Drawings.Geometry;
 using Tellurian.Trains.Models.Drawings.Json;
 using ExportOptions = Tellurian.Trains.Models.Layouts.ExportOptions;
 using Tellurian.Trains.Models.Layouts.Json;
@@ -13,7 +14,11 @@ using DrawnModule = Tellurian.Trains.Models.Drawings.Module;
 using ExternalReferences = Tellurian.Trains.Models.Layouts.ExternalReferences;
 using Module = ModulesRegistry.Data.Module;
 using ModuleMeasures = Tellurian.Trains.Models.Drawings.ModuleMeasures;
+using ModuleRegistryDimensions = Tellurian.Trains.Models.Drawings.ModuleRegistryDimensions;
+using ModuleShape = Tellurian.Trains.Models.Drawings.ModuleShape;
 using ModuleRegistryData = Tellurian.Trains.Models.Drawings.ModuleRegistryData;
+using ModuleDrawing = Tellurian.Trains.Models.Drawings.ModuleDrawing;
+using PathDrawing = Tellurian.Trains.Models.Drawings.PathDrawing;
 using RailSystem = Tellurian.Trains.Models.Drawings.RailSystem;
 
 namespace ModulesRegistry.Services.Tests;
@@ -147,7 +152,8 @@ public sealed class ModuleDrawingTests
             RailSystems = [RailSystem.ThreeRail],
             IsDuckunder = true,
             NumberOfThroughTracks = 2,
-            Measures = new ModuleMeasures { Radius = 2000, Angle = 15, Length = 523.6, Width = 500, NumberOfSections = 2 },
+            Measures = new ModuleMeasures { NumberOfSections = 2 },
+            Dimensions = new() { Shape = ModuleShape.Regular, Radius = 2000, Angle = 15, Straight = 0, Length = 523.6, Width = 500 },
         };
 
         module.TakeFromDrawing(shared);
@@ -165,6 +171,58 @@ public sealed class ModuleDrawingTests
         Assert.AreEqual((short)80, module.SpeedLimit);
     }
 
+    /// <summary>
+    /// A straight module 1000 mm long and 500 mm wide, whose first side starts <paramref name="gap"/> mm from the corner of its end plate.
+    /// </summary>
+    private static byte[] StraightModuleFile(double gap) => ModuleFile(edit: m =>
+    {
+        m.PackageLabel = "Drawn package";
+        m.Drawing = new ModuleDrawing
+        {
+            EndPlates =
+            [
+                new() { Id = 1, Pose = new(Point.Origin, Angle.Half), Width = 500 },
+                new() { Id = 2, Pose = new(new(1000, 0), Angle.Zero), Width = 500 },
+            ],
+            MainPath = PathDrawing.Polyline([new(0, 0), new(1000, 0)]),
+            Sides =
+            [
+                new() { FromPlate = 1, ToPlate = 2, Path = PathDrawing.Polyline([new(0, -250 + gap), new(1000, -250)]) },
+                new() { FromPlate = 2, ToPlate = 1, Path = PathDrawing.Polyline([new(1000, 250), new(0, 250)]) },
+            ],
+        };
+    });
+
+    [TestMethod]
+    [DataRow(0, 500.0, DisplayName = "Sides that meet the end plates give the width")]
+    [DataRow(2, null, DisplayName = "A gap of 2 mm gives everything but the width")]
+    public void ADrawingIsReadAlsoWhenASideDoesNotMeetItsEndPlate(double gap, double? expectedWidth)
+    {
+        var shared = ModuleDrawings.SharedData(StraightModuleFile(gap));
+
+        Assert.IsNotNull(shared?.Measures);
+        Assert.AreEqual(1000, shared.Dimensions!.Straight);
+        Assert.AreEqual(expectedWidth, shared.Dimensions.Width);
+        Assert.AreEqual("Drawn package", shared.PackageLabel);
+    }
+
+    [TestMethod]
+    public async Task ADrawingWithASideThatDoesNotMeetItsEndPlateIsUploadedFromModuleDraw()
+    {
+        var file = StraightModuleFile(gap: 2);
+
+        var result = await Documents.SaveModuleDrawingAsync(Owner, ModuleId, file);
+
+        Assert.AreEqual(ModuleDrawingUploadStatus.Saved, result.Status);
+        var module = (await _factory.FindAsync<Module>(ModuleId))!;
+        Assert.AreEqual(1000, module.Length);
+        Assert.AreEqual(1000, module.Straight);
+        var stored = Read((await _factory.FindAsync<Document>(module.ModuleDrawingId!.Value))!.Content);
+        Assert.AreEqual("Tellby", stored.Name);
+        Assert.HasCount(2, stored.Drawing.Sides, "The drawing itself is stored as drawn.");
+        Assert.AreEqual(-248, stored.Drawing.Sides[0].Path.ToPath().Start.Y, 0.001);
+    }
+
     [TestMethod]
     public void TheMeasuresOfADrawingAreRounded()
     {
@@ -172,7 +230,7 @@ public sealed class ModuleDrawingTests
         var shared = new ModuleRegistryData
         {
             Name = "Drawn name",
-            Measures = new ModuleMeasures { Radius = 2999.9999999999995, Angle = 44.999999999999993, Straight = 120.00000000000001, Length = 2356.1944901923448, Width = 500.00000000000068 },
+            Dimensions = new() { Shape = ModuleShape.Regular, Radius = 2999.9999999999995, Angle = 44.999999999999993, Straight = 120.00000000000001, Length = 2356.1944901923448, Width = 500.00000000000068 },
         };
 
         module.TakeFromDrawing(shared);
@@ -185,19 +243,33 @@ public sealed class ModuleDrawingTests
     }
 
     [TestMethod]
-    public void ADrawingWithoutAMainPathLeavesTheMeasures()
+    [DataRow(null, DisplayName = "Without a drawn length")]
+    [DataRow(1180.0, DisplayName = "With a track beside the centre line")]
+    public void ADrawingThatDoesNotTellTheShapeLeavesTheDimensionsThatFitIt(double? drawnLength)
     {
-        var module = new Module { Radius = 2000, Angle = 30, Straight = 120, Length = 1167.2, Width = 520 };
-        var shared = new ModuleRegistryData { Name = "Drawn name", Measures = new ModuleMeasures { NumberOfSections = 2 } };
+        var module = new Module { ModuleDrawingId = 1, Radius = 2000, Angle = 30, Straight = 120, Length = 1167.2, Width = 520 };
 
-        module.TakeFromDrawing(shared);
+        Assert.IsFalse(module.TakeDimensions(new() { Shape = ModuleShape.Unknown, Length = drawnLength }));
 
-        Assert.AreEqual(2000, module.Radius);
-        Assert.AreEqual(30, module.Angle);
-        Assert.AreEqual(120, module.Straight);
-        Assert.AreEqual(1167.2, module.Length);
-        Assert.AreEqual(520, module.Width);
-        Assert.AreEqual((short)2, module.NumberOfSections, "Counted from the drawing, with or without a main path.");
+        Assert.AreEqual((2000, 30, 120, 1167.2, 520), (module.Radius, module.Angle, module.Straight, module.Length, module.Width));
+        Assert.IsFalse(module.HasDimensionsInDrawing());
+    }
+
+    [TestMethod]
+    [DataRow(ModuleShape.Unknown, DisplayName = "The drawn length contradicts them")]
+    [DataRow(ModuleShape.Irregular, DisplayName = "The shape can't be described")]
+    public void DimensionsThatDoNotDescribeTheModuleAreCleared(ModuleShape shape)
+    {
+        var module = new Module { ModuleDrawingId = 1, Radius = 2000, Angle = 30, Straight = 120, Length = 1167.2, Width = 520 };
+
+        Assert.IsTrue(module.TakeDimensions(new() { Shape = shape, Length = 1500 }));
+
+        Assert.AreEqual((null, null, null, 1500, null), (module.Radius, module.Angle, module.Straight, module.Length, module.Width));
+        Assert.IsTrue(module.HasDimensionsInDrawing());
+        Assert.AreEqual(1500, module.TotalLength());
+        Assert.Contains("1500mm", module.Description().Value);
+        module.ModuleDrawingId = null;
+        Assert.AreEqual(0, module.TotalLength(), "Without the drawing, the length is calculated again.");
     }
 
     [TestMethod]
@@ -205,7 +277,7 @@ public sealed class ModuleDrawingTests
     {
         var module = new Module { Radius = 2000, Angle = 30, Length = 1047 };
 
-        module.TakeFromDrawing(new ModuleRegistryData { Name = "Drawn name", Measures = new ModuleMeasures { Length = 1000, Straight = 1000, Angle = 0 } });
+        module.TakeFromDrawing(new ModuleRegistryData { Name = "Drawn name", Dimensions = new() { Shape = ModuleShape.Regular, Length = 1000, Straight = 1000 } });
 
         Assert.IsNull(module.Radius, "The drawing's main path is straight.");
         Assert.AreEqual(1000, module.Straight);

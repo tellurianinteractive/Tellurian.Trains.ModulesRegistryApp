@@ -72,10 +72,14 @@ public static class ModuleFormExtensions
             entity.Theme = form.Theme;
             entity.PrimaryThemeId = form.PrimaryThemeId ?? 0; // The service gives the standard's theme.
             entity.SecondaryThemeId = form.SecondaryThemeId;
-            entity.Radius = form.Radius;
-            entity.Angle = form.Angle;
-            entity.Straight = form.Straight;
-            entity.Width = form.Width;
+            // Not shown in the form, and so not posted, when only the drawing has them.
+            if (!entity.HasDimensionsInDrawing())
+            {
+                entity.Radius = form.Radius;
+                entity.Angle = form.Angle;
+                entity.Straight = form.Straight;
+                entity.Width = form.Width;
+            }
             entity.IsUnavailable = form.IsUnavailable;
             entity.IsStandAlone = form.IsStandAlone;
             entity.IsTurntable = form.IsTurntable;

@@ -63,8 +63,8 @@ public static class ModuleDrawings
     }
 
     /// <summary>
-    /// What the module file shares with the module's row, read and derived from it; null when it can't be read or an exit's end
-    /// profile isn't embedded in it.
+    /// What the module file shares with the module's row, read and derived from it; null when it can't be read, an exit's end
+    /// profile isn't embedded in it, or its geometry can't be worked out.
     /// </summary>
     public static ModuleRegistryData? SharedData(byte[] content)
     {
@@ -78,7 +78,7 @@ public static class ModuleDrawings
         {
             return ModuleRegistryData.From(file);
         }
-        catch (KeyNotFoundException)
+        catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException)
         {
             return null;
         }

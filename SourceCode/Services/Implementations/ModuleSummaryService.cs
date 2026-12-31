@@ -39,6 +39,8 @@ public sealed class ModuleSummaryService(IDbContextFactory<ModulesDbContext> fac
                 m.PrimaryThemeId,
                 m.RepresentsFromYear,
                 m.RepresentsUptoYear,
+                m.Length,
+                m.ModuleDrawingId,
                 m.Straight,
                 m.Radius,
                 m.Angle,
@@ -71,7 +73,7 @@ public sealed class ModuleSummaryService(IDbContextFactory<ModulesDbContext> fac
                 m.Id, m.FullName, m.ConfigurationLabel.OrNullIfEmpty, m.Scale, m.Standard,
                 [.. m.Countries.Where(c => c.HasValue).Select(c => c!.ToUpperInvariant()).Distinct().Order(StringComparer.Ordinal)],
                 ((Theme)m.PrimaryThemeId).ToString(), m.RepresentsFromYear, m.RepresentsUptoYear,
-                TotalLength(m.Straight, m.Radius, m.Angle), m.Straight, m.Radius, m.Angle, m.Width, m.NumberOfSections, m.NumberOfThroughTracks, m.SpeedLimit,
+                TotalLength(m.Straight, m.Radius, m.Angle, m.ModuleDrawingId.HasValue ? m.Length : 0.0), IsInDrawing(m.ModuleDrawingId, m.Straight, m.Radius, m.Angle), m.Straight, m.Radius, m.Angle, m.Width, m.NumberOfSections, m.NumberOfThroughTracks, m.SpeedLimit,
                 m.Is2R, m.Is3R, m.IsDuckunder, m.IsEndOfLine, m.IsEndProfileSwitcher, m.IsSignalModule, m.IsTurntable, m.IsUnavailable,
                 m.Station is null ? null : new ModuleStationReference(m.Station.Id, m.Station.FullName, m.Station.Signature, m.Station.IsPrimary),
                 [.. m.Exits.Select(e => new ModuleExitSummary(e.Label, e.Designation))]))
@@ -79,8 +81,13 @@ public sealed class ModuleSummaryService(IDbContextFactory<ModulesDbContext> fac
         return new(found.Count, [.. found.Take(Math.Max(0, limit))]);
     }
 
-    // As ModuleExtensions.TotalLength: the length of the curve, rounded to millimetres, and the straight part.
-    private static double TotalLength(double? straight, double? radius, double? angle) =>
+    // As ModuleExtensions.HasDimensionsInDrawing.
+    private static bool IsInDrawing(int? drawingId, double? straight, double? radius, double? angle) =>
+        drawingId.HasValue && !straight.HasValue && !(radius.HasValue && angle.HasValue);
+
+    // As ModuleExtensions.TotalLength: the length of the curve, rounded to millimetres, and the straight part, or else the drawing's.
+    private static double TotalLength(double? straight, double? radius, double? angle, double drawnLength) =>
+        !straight.HasValue && !(radius.HasValue && angle.HasValue) ? drawnLength :
         (angle.HasValue && radius.HasValue ? Math.Round(Math.PI * angle.Value * radius.Value / 180.0, 0) : 0.0) + (straight ?? 0.0);
 
     private static bool Contains(string? text, string value) => text?.Contains(value.Trim(), StringComparison.OrdinalIgnoreCase) == true;
@@ -94,12 +101,12 @@ public sealed record ModuleExitSummary(string Label, string? EndProfile);
 
 /// <summary>
 /// A module: its name and configuration, scale and standard, the countries of its owners, its theme, the years it represents (none for
-/// no limit), its length, straight part, radius and width in millimetres and angle in degrees, its number of sections and through
+/// no limit), its length, whether its other dimensions are only in its drawing, since a straight and a curve can't describe it, its straight part, radius and width in millimetres and angle in degrees, its number of sections and through
 /// tracks, its speed limit in km/h, its features, its station and its exits.
 /// </summary>
 public sealed record ModuleSummary(
     int Id, string Name, string? Configuration, string? Scale, string? Standard, IReadOnlyList<string> Countries, string Theme,
-    short? RepresentsFromYear, short? RepresentsUptoYear, double Length, double? Straight, double? Radius, double? Angle, double? Width,
+    short? RepresentsFromYear, short? RepresentsUptoYear, double Length, bool HasDimensionsOnlyInDrawing, double? Straight, double? Radius, double? Angle, double? Width,
     short? NumberOfSections, short NumberOfThroughTracks, short? SpeedLimit,
     bool Is2R, bool Is3R, bool IsDuckunder, bool IsEndOfLine, bool IsEndProfileSwitcher, bool IsSignalModule, bool IsTurntable, bool IsUnavailable,
     ModuleStationReference? Station, IReadOnlyList<ModuleExitSummary> Exits);

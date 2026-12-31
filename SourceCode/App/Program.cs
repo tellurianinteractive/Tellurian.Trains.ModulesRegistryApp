@@ -235,6 +235,7 @@ builder.Services.AddSingleton<ScheduledTaskRunner>();
 builder.Services.AddScoped<IScheduledTask, ChangeLogCleanupTask>();
 builder.Services.AddScoped<IScheduledTask, MeetingCalendarImportTask>();
 builder.Services.AddScoped<IScheduledTask, MeetingPageImportTask>();
+builder.Services.AddScoped<IScheduledTask, ModuleDimensionsUpdateTask>();
 builder.Services.AddScoped<IScheduledTask, UnreferencedDocumentCleanupTask>();
 builder.Services.AddScoped<IScheduledTask, UserActivitySaveTask>();
 // Only in production: the tasks delete data, and a local app may use the production database.

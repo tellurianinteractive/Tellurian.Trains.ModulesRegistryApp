@@ -26,6 +26,20 @@ public sealed class ModuleFormTests
     public void ModuleRoundTripChangesNothing() => AssertSameValues(ExistingModule(), ExistingModule().AsFormData().AsEntity(ExistingModule()));
 
     [TestMethod]
+    public void AModuleWithDimensionsOnlyInItsDrawingKeepsThem()
+    {
+        var existing = ExistingModule();
+        (existing.ModuleDrawingId, existing.Radius, existing.Angle, existing.Straight) = (10, null, null, null);
+        var form = existing.AsFormData();
+        form.Width = null; // Not in the form, so not posted.
+
+        form.AsEntity(existing);
+
+        Assert.AreEqual(500, existing.Width);
+        Assert.AreEqual(724, existing.TotalLength());
+    }
+
+    [TestMethod]
     public void EditKeepsWhatTheFormDoesNotOwn()
     {
         var existing = ExistingModule();

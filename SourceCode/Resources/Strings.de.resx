@@ -3468,4 +3468,10 @@
   <data name="System" xml:space="preserve">
     <value>System</value>
   </data>
+  <data name="Dimensions" xml:space="preserve">
+    <value>Maße</value>
+  </data>
+  <data name="SeeDrawingForDimensions" xml:space="preserve">
+    <value>Siehe Zeichnung für Maße</value>
+  </data>
 </root>

@@ -8,6 +8,16 @@ public sealed class TaskScheduleTests
     private static DateTimeOffset Utc(int year, int month, int day, int hour = 0, int minute = 0) => new(year, month, day, hour, minute, 0, TimeSpan.Zero);
 
     [TestMethod]
+    public void OnceIsDueUntilCompleted()
+    {
+        var run = new Data.ScheduledTaskRun { Name = "Task" };
+        Assert.IsTrue(ScheduledTaskRunner.IsDue(TaskSchedule.Once, null, Utc(2026, 12, 2)));
+        Assert.IsTrue(ScheduledTaskRunner.IsDue(TaskSchedule.Once, run, Utc(2026, 12, 2)));
+        run.LastCompletedAt = Utc(2026, 12, 2);
+        Assert.IsFalse(ScheduledTaskRunner.IsDue(TaskSchedule.Once, run, Utc(2027, 12, 2)));
+    }
+
+    [TestMethod]
     public void EveryIsCountedFromMidnight() =>
         Assert.AreEqual(Utc(2026, 12, 2, 10, 30), TaskSchedule.Every(TimeSpan.FromMinutes(30)).LatestDueTime(Utc(2026, 12, 2, 10, 47)));
 

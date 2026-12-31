@@ -1,6 +1,11 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.27
+Released 2026-12-31
+- A module's dimensions are taken from its drawing also when the drawing lacks a centre line, and are no longer cleared by such a drawing. Modules that already have a drawing are updated once.
+- A module that a straight and a curve can't describe, such as one with more than two end plates, shows *See drawing for dimensions* and its length.
+- Module drawings where a side doesn't quite meet an end plate can be uploaded.
 ## Release 2.1.26
 Released 2026-12-28
 - Module Draw gets the name of the participant each module of a meeting is registered on, who brings the module, and not only its owners.

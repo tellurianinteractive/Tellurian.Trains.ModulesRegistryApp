@@ -32,6 +32,7 @@ Ein Modul kann eine Kurve, eine Gerade oder eine Kombination aus beidem sein. Di
 - **Radius** und **Winkel** des Kurventeils plus der Länge des geraden Teils, **Gerade**.
 - Die Gesamtlänge des Moduls wird von der Anwendung berechnet.
 - Du kannst auch die **Breite** des Moduls angeben, gemessen an der breitesten Stelle.
+- Wenn das Modul eine **Modulzeichnung** hat, werden die Maße aus der Zeichnung übernommen. Ein Modul mit mehr als zwei Endplatten oder mit einer anderen Form als einer Geraden und einer Kurve zeigt stattdessen **Siehe Zeichnung für Maße**.
 #### Durchg. Gleise
 - Ein durchgehendes Gleis bedeutet ein eingleisiges Modul.
 - Zwei durchgehende Gleise bedeuten ein zweigleisiges Modul.
