@@ -1,6 +1,9 @@
 # Release Notes
 > Release notes are only published in English.
 The release notes are summaries of important changes and fixes in each release. 
+## Release 2.1.28
+Released 2027-01-01
+- The length of a module with *See drawing for dimensions* is the longest way along its tracks between two end plates. Existing modules are updated once.
 ## Release 2.1.27
 Released 2026-12-31
 - A module's dimensions are taken from its drawing also when the drawing lacks a centre line, and are no longer cleared by such a drawing. Modules that already have a drawing are updated once.

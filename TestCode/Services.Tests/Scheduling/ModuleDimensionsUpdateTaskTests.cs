@@ -8,13 +8,14 @@ using Tellurian.Trains.Models.Drawings.Json;
 using Tellurian.Trains.Models.Layouts;
 using Tellurian.Trains.Models.Layouts.Json;
 using DrawnModule = Tellurian.Trains.Models.Drawings.Module;
+using FlexTrack = Tellurian.Trains.Models.Drawings.FlexTrack;
 using Module = ModulesRegistry.Data.Module;
 using ModuleDrawing = Tellurian.Trains.Models.Drawings.ModuleDrawing;
 using PathDrawing = Tellurian.Trains.Models.Drawings.PathDrawing;
 
 namespace ModulesRegistry.Services.Tests.Scheduling;
 
-/// <summary>The dimensions of existing modules taken once from their drawings.</summary>
+/// <summary>The length of existing modules with dimensions only in their drawings, taken once from the drawings (issue 247).</summary>
 [TestClass]
 public sealed class ModuleDimensionsUpdateTaskTests
 {
@@ -32,15 +33,21 @@ public sealed class ModuleDimensionsUpdateTaskTests
     [TestCleanup]
     public void Cleanup() => _factory.Dispose();
 
-    private static byte[] Drawing(params Pose[] plates) => Encoding.UTF8.GetBytes(new ModuleExporter().Write(new ModuleFileContent
+    /// <summary>A module with three end plates and no main path, with a track from the first to the second or none.</summary>
+    private static byte[] Junction(double? trackLength) => Encoding.UTF8.GetBytes(new ModuleExporter().Write(new ModuleFileContent
     {
         Module = new DrawnModule
         {
             Name = "Drawn",
             Drawing = new ModuleDrawing
             {
-                EndPlates = [.. plates.Select((pose, i) => new Tellurian.Trains.Models.Drawings.ModuleEndPlate { Id = i + 1, Pose = pose, Width = 500 })],
-                MainPath = plates.Length > 2 ? PathDrawing.Polyline([new(0, 0), new(1500, 0)]) : null,
+                EndPlates =
+                [
+                    new() { Id = 1, Pose = new(Point.Origin, Angle.Half), Width = 100 },
+                    new() { Id = 2, Pose = new(new(trackLength ?? 1000, 0), Angle.Zero), Width = 100 },
+                    new() { Id = 3, Pose = new(new(500, 300), new(90)), Width = 100 },
+                ],
+                TrackElements = trackLength is double x ? [new FlexTrack { Id = 1, Path = PathDrawing.Polyline([new(0, 0), new(x, 0)]) }] : [],
             },
         },
     }, ExportOptions.Default));
@@ -53,27 +60,27 @@ public sealed class ModuleDimensionsUpdateTaskTests
         await _factory.SeedAsync(module);
     }
 
+    private async Task<double> LengthAsync(int id) => (await _factory.FindAsync<Module>(id))!.Length;
+
     [TestMethod]
-    public async Task ModulesTakeTheDimensionsOfTheirDrawings()
+    public async Task ModulesWithDimensionsOnlyInTheirDrawingsTakeTheLengthAlongTheTracks()
     {
-        Pose west = new(Point.Origin, Angle.Half), east = new(new(3000, 0), Angle.Zero), north = new(new(700, 300), new(90));
-        await SeedAsync(1, Drawing(west, east), m => m.Length = 3000); // Cleared by an earlier upload.
-        await SeedAsync(2, Drawing(west, east, north), m => { m.Straight = 1500; m.Length = 1500; m.Width = 1100; });
-        await SeedAsync(3, [1, 2, 3], m => { m.Straight = 700; m.Length = 700; });
-        await _factory.SeedAsync(new Module { Id = 4, FullName = "Without drawing", ScaleId = 1, StandardId = 1, Straight = 900, Length = 900 });
+        await SeedAsync(1, Junction(1361.1), m => m.Length = 497);
+        await SeedAsync(2, Junction(null), m => m.Length = 497);
+        await SeedAsync(3, [1, 2, 3], m => m.Length = 700);
+        await SeedAsync(4, Junction(1361.1), m => { m.Straight = 900; m.Length = 900; }); // Edited since.
+        await _factory.SeedAsync(new Module { Id = 5, FullName = "Without drawing", ScaleId = 1, StandardId = 1, Length = 800 });
 
         var summary = await new ModuleDimensionsUpdateTask(_factory, _logger).RunAsync(CancellationToken.None);
 
-        Assert.AreEqual("3 modules with drawings: 2 updated, 1 with dimensions only in the drawing, 1 could not be read", summary);
-        Assert.AreEqual(3000, (await _factory.FindAsync<Module>(1))!.Straight);
-        var junction = (await _factory.FindAsync<Module>(2))!;
-        Assert.IsTrue(junction.HasDimensionsInDrawing());
-        Assert.AreEqual(1500, junction.TotalLength());
-        Assert.IsNull(junction.Width);
-        Assert.AreEqual(700, (await _factory.FindAsync<Module>(3))!.Straight);
-        Assert.AreEqual(900, (await _factory.FindAsync<Module>(4))!.Straight);
+        Assert.AreEqual("3 modules with dimensions only in the drawing: 2 updated, 1 without a length, 1 could not be read", summary);
+        Assert.AreEqual(1361.1, await LengthAsync(1));
+        Assert.AreEqual(0, await LengthAsync(2), "No tracks join the end plates.");
+        Assert.AreEqual(700, await LengthAsync(3));
+        Assert.AreEqual(900, await LengthAsync(4));
+        Assert.AreEqual(800, await LengthAsync(5));
         var logged = _logger.Collector.GetSnapshot().Where(r => r.Id.Id == ScheduledTaskLog.ModuleDimensionsUpdatedEventId).ToList();
         Assert.HasCount(2, logged);
-        Assert.Contains("straight 1500, length 1500, width 1100", logged[1].Message, "The replaced dimensions can be found again.");
+        Assert.Contains("length 497", logged[0].Message, "The replaced length can be found again.");
     }
 }

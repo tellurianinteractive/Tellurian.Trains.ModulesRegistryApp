@@ -43,7 +43,7 @@ public static class ModuleExtensionsForDrawings
 
         /// <summary>
         /// Sets the module's dimensions to those of its drawing. A module they can't describe, such as one with more than two end plates,
-        /// gets only the length, and its drawing is referred to instead (<see cref="ModuleExtensions.HasDimensionsInDrawing"/>). When the
+        /// gets only the length along its tracks, and its drawing is referred to instead (<see cref="ModuleExtensions.HasDimensionsInDrawing"/>). When the
         /// drawing doesn't tell the shape for sure, the module keeps the dimensions entered, unless the drawn length contradicts them.
         /// </summary>
         /// <returns>True when a dimension was changed.</returns>
@@ -55,7 +55,7 @@ public static class ModuleExtensionsForDrawings
             module.Radius = dimensions.Radius;
             module.Angle = dimensions.Angle;
             module.Straight = dimensions.Straight;
-            if (dimensions.Length is double length) module.Length = length;
+            module.Length = dimensions.Length ?? 0; // None when no tracks join the end plates: an earlier length was of other dimensions.
             // A regular module whose outline can't be told keeps its width.
             if (dimensions.Shape != ModuleShape.Regular || dimensions.Width.HasValue) module.Width = dimensions.Width;
             module.CorrectMeasures();
